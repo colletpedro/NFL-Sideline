@@ -2,7 +2,13 @@ name: Web UI CI
 
 # CI do web-ui (web-ui/**). Sem secrets e sem rede além de `npm ci` (lockfile existente).
 #
-# Os testes que dependem de fontes privadas se pulam sozinhos. Nenhum teste foi editado.
+# `broadcast-journey/risk-outcomes/artifact.test.tsx` exige NFL_RISK_OUTCOMES_QA_STORE, um store
+# científico local (dados FTN CC BY-SA 4.0 não saem da máquina) que não existe no CI. O teste falha
+# de propósito, em vez de pular, quando a variável falta; por isso ele é EXCLUÍDO por caminho abaixo.
+# `broadcast-journey/progression/{Entry.test.tsx,model.test.ts}` leem `current.json` do store local
+# (NFL_PROGRESSION_QA_STORE; padrão = <repo>/editorial/local-artifacts/qb-progression-improvisation-lab-v1) e falham com ENOENT
+# sem ele (9 testes): também são EXCLUÍDOS por caminho (acrescentado pelo plano de divisão; medido em .work/04).
+# Os demais testes rodam; os que dependem de fontes privadas se pulam sozinhos. Nenhum teste foi editado.
 
 on:
   push:
@@ -40,7 +46,7 @@ jobs:
         run: npm --prefix web-ui run lint
 
       - name: Test
-        run: npm --prefix web-ui test
+        run: npm --prefix web-ui test -- --exclude broadcast-journey/risk-outcomes/artifact.test.tsx --exclude broadcast-journey/progression/Entry.test.tsx --exclude broadcast-journey/progression/model.test.ts
 
       - name: Build
         run: npm --prefix web-ui run build

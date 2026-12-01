@@ -1,0 +1,8 @@
+{
+  "byteIdentical": true,
+  "candidate": "<worktree:qb-progression-improvisation-lab-v1>/web-ui/dist",
+  "containsProgression": false,
+  "files": 5,
+  "passed": true,
+  "reference": "<worktree:qb-risk-outcomes-lab-v1>/web-ui/dist"
+}

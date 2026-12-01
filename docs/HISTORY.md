@@ -22,3 +22,15 @@ Este repositório foi republicado com histórico consolidado (7 PRs por área, a
 - Logos de times: os PNG de origem ESPN foram **substituídos por monogramas SVG gerados** (`web-ui/local-editorial/broadcast/monogram.ts`). A galeria de mídia (retratos, capacetes, catálogo)
   foi **removida** (`web-ui/broadcast-journey/media/`); a rota `?view=media` não existe. Documentos em `docs/plans/broadcast-{media-pilot-v4,discovery-assets-v3,...}` descrevem o piloto original (texto mantido; fontes/catálogo e imagens não).
 - Os `.md`/`.json` de evidência citam capturas e logs que não foram publicados (ver Convenções).
+
+## Pesquisa QB
+- **Emenda A1 (pino do v1).** O v1 foi congelado em d654bd65 (histórico original). `research/qb_risk_temporal_v2/tests/test_temporal.py::test_v1_code_and_document_paths_not_modified`
+  agora compara hashes de árvore git: `research/qb_interception_risk` = `329151beecd0c5da862f06f38a0cf0c7b8282c81` (idêntico ao original) e
+  `docs/plans/qb-interception-risk-baseline-v1` = `f122bd0cdeb5aee05ec5006e26be1b279c1dc04d` (original `b7463ddbdb506d8834e168f2c1b4816285b7d95a` menos os logs
+  `evidence/legacy-tests.log`, `evidence/offline-tests.log`, `evidence/tests-final.log`, não publicados).
+- **Código congelado sem anonimização** (conferido contra stores reais por sha256/`verified_freeze`): `research/qb_expected_interceptions/common.py`, `research/qb_structure_production/common.py`,
+  `research/qb_interception_risk/{acquire,check_isolation}.py`, `research/qb_risk_temporal_v2/isolation.py` e todo `docs/plans/qb-interception-risk-baseline-v1/`. Eles ainda contêm caminhos da máquina original.
+- Scripts de verificação histórica (leem `git rev-parse HEAD` de worktrees originais): `research/qb_interception_risk/check_isolation.py`, `research/qb_risk_lab/check_isolation.py`,
+  `research/qb_risk_temporal_v2/isolation.py`, `research/qb_risk_outcomes_lab/preservation.py`, `research/qb_structure_production/preservation.py`, `research/qb_expected_interceptions/isolation.py`.
+- Dados FTN (CC BY-SA 4.0) e nflverse (CC BY 4.0): ver `NOTICE.md`. Os stores científicos completos não são publicados.
+- Testes que exigem stores reais pulam (ou são desselecionados em `.github/workflows/research-ci.yml` e `web-ui-ci.yml`).

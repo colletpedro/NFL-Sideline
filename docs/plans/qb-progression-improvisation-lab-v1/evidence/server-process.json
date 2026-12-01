@@ -1,0 +1,10 @@
+{
+  "pid": 83548,
+  "cwd": "<worktree:qb-progression-improvisation-lab-v1>",
+  "port": 18127,
+  "command": [
+    "node",
+    "web-ui/scripts/progression-dev.mjs"
+  ],
+  "ownServerRestartedWithReferenceSourceConfigs": true
+}
