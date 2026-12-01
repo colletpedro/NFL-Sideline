@@ -132,3 +132,21 @@
   (pai `5522cda5…`, v6); ratings `elo` RMSE 13,07725 (pai `b4d73b66…`, v3); WP `logit_combo` 0,63344
   (pai `a95b504f…`, v6). Suíte: 223 verdes.
 - `prospective/freeze.json` gravado às 20:48Z com ep v6, ratings v3, wp-pregame v6 — nenhum dado ≥ corte visto.
+
+## Avaliação prospectiva — semana 12 de 2026 (01/12/2026)
+
+- Aquisição `15e4fb48…` (2026 até a semana 12, último jogo em 2026-11-30); build `62a52f12…`. Champions
+  conferidos contra `prospective/freeze.json` (ep v6, ratings v3, wp-pregame v6; versão e `params_sha256`).
+- Resultados (`role=prospective` no MLflow), só dados com kickoff ≥ 2026-11-25T00:00Z:
+
+  | Modelo | n | Champion | Referência |
+  |---|---|---|---|
+  | WP pré-jogo | 16 jogos | log loss 0,602, Brier 0,210, acerto 10/16 | mercado 0,621; moeda 0,693 |
+  | Ratings | 16 jogos | RMSE 11,36, MAE 8,22, acerto 10/16 | spread 11,41; zero 12,44 |
+  | EP | 2.312 jogadas | log loss 1,318, viés −0,30 | nflverse 1,308, viés −0,35 |
+
+- Leitura: 16 jogos são insuficientes para afirmar vantagem sobre o mercado (no backtest de 2.381 jogos o
+  mercado foi melhor). Nas 6 discordâncias > 10 pp entre WP e mercado, o lado do modelo acertou 2. O viés
+  negativo do EP aparece também no nflverse (semana de pontuação baixa).
+- Próximo: repetir a cada semana fechada (`cli.py acquire --season 2026`, `build`, `prospective <modelo>`),
+  sem alterar os champions congelados.
