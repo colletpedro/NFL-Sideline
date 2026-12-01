@@ -1,0 +1,25 @@
+{
+  "cutoff_utc": "2026-11-25T00:00:00Z",
+  "decision": "H-D15",
+  "models": {
+    "ep": {
+      "champion_version": "6",
+      "experiment": "hub-ep",
+      "params_sha256": "776f9a2e795af7ed6df6087f71e9bf3f1271da28a7d6fe2a3d659201658fa12d",
+      "selected_model": "logit_hinge_hl4"
+    },
+    "ratings": {
+      "champion_version": "3",
+      "experiment": "hub-ratings",
+      "params_sha256": "de248fb1e6b29844921147ee550e2ff90ad13fb49e9a3532ef11ceaf64e115c8",
+      "selected_model": "elo"
+    },
+    "wp_pregame": {
+      "champion_version": "6",
+      "experiment": "hub-wp-pregame",
+      "params_sha256": "730aa9d216bf72dcd8bc36b9e12ae049c705535aab3cfad85399cdc512ec8172",
+      "selected_model": "logit_combo"
+    }
+  },
+  "status": "congelado em 2026-11-25T20:48:32Z (\u00faltimo modelo: wp_pregame)"
+}

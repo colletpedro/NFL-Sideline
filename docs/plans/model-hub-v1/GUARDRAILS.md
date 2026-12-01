@@ -39,3 +39,5 @@ M é resolvido por `git rev-parse --git-common-dir`. Nenhum caminho absoluto fic
 - `mlflow ui` só em `127.0.0.1`.
 - Agentes não rodam `git commit/push/checkout/reset/stash/rebase`. Commits só pelo orquestrador a pedido do dono.
 - Não abrir `.env`. Dados FTN não são usados nesta revisão.
+- Publicação: nenhuma superfície pública (site, JSON publicado, cartão, texto gerado) pode rotular a diferença modelo − mercado como edge, vantagem ou valor. O campo se chama `model_minus_market_pp` e vem sempre com o aviso de que não é vantagem de aposta, de que o modelo superestima o mandante em cerca de 2,5 pp e de que não vê lesões nem quarterback; diferenças acima de 10 pp levam `large_disagreement` ("provável informação que o modelo não tem"). Não se mostra favorito, confiança ou edge sem probabilidade justa válida (AGENTS.md).
+- Avaliação prospectiva (H-D15): o corte `2026-11-25T00:00:00Z` não muda; nenhum modelo, hiperparâmetro ou regra é escolhido com dados de kickoff >= corte, e o champion avaliado é o do `prospective/freeze.json`.

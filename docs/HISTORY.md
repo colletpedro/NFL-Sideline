@@ -38,3 +38,6 @@ Este repositório foi republicado com histórico consolidado (7 PRs por área, a
 ## MLflow
 - `research/mlflow_tracking` indexa os experimentos QB num MLflow local (ADR-011). As tags `git_commit`/`git_dirty` refletem o repositório onde o importador roda; os pinos de sha256 de
   `registry.py` (M3.json, final-model.json, model.py v1) referem-se a arquivos versionados que **não podem ser alterados** (ver plano de publicação, `history-pins.md` §B).
+
+## Model hub
+- `research/model_hub/tests/test_prospective.py` foi ajustado em 1 linha: o `freeze.json` final (79fcaad) tem status “congelado em …”, não “PROVISORIO”.
