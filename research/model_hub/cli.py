@@ -6,6 +6,7 @@ o parser e define ``func``. Outros módulos (backtest/register) acrescentam o se
     cli.py build [--acquisition ID] [--allow-partial] [--home DIR]
     cli.py status [--home DIR]
     cli.py backtest|register|predict|card ep [--build ID] [--home DIR]   (modelos em models/)
+    cli.py prospective ep|ratings|wp_pregame [--freeze] [--build ID] [--home DIR]   (H-D15: champion congelado, kickoff >= corte)
 
 Erros vão para stderr com exit 2.
 """
@@ -157,6 +158,22 @@ def _card_args(p):
 
 
 _model_command("card", "gera o cartão do modelo em Markdown", _card_args)
+
+
+@register_command("prospective")
+def add_prospective(sub):
+    from models import MODELS
+    p = sub.add_parser("prospective", help="avalia o champion CONGELADO só em jogos com kickoff >= corte (H-D15)")
+    p.add_argument("model", choices=sorted(MODELS))
+    p.add_argument("--build", help="id (ou prefixo) do build; padrão: o atual")
+    p.add_argument("--freeze", action="store_true",
+                   help="grava o champion atual no prospective/freeze.json (recusado se já houver dado >= corte)")
+    _add_home(p)
+
+    def run(args):
+        import prospective
+        prospective.cmd_prospective(args)
+    p.set_defaults(func=run)
 
 
 def main(argv: list[str] | None = None) -> int:

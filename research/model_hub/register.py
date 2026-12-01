@@ -83,12 +83,12 @@ def _check_selected(client: MlflowClient, source, source_run_id: str, model_name
 
 def register_json_model(model_key: str, code_path, params: dict, input_example, source_run_id: str, *,
                         model_name: str, hyperparams: dict, train_data_sha256: str,
-                        alias: str = ALIAS, require_beats_baselines: bool = True) -> dict:
+                        alias: str = ALIAS, require_beats_baselines: bool = True, signature=None) -> dict:
     """Registra `hub-<model_key>` e aponta `alias`. Devolve {name, version, run_id, params_sha256, ...}.
 
     `params` é o JSON do modelo AJUSTADO (artefato `params.json`); `code_path` é o arquivo de pyfunc (com
     `set_model`), cujo sha256 vira `model_code_sha256`. As tags obrigatórias do hub são copiadas do pai de origem
-    (role=final).
+    (role=final). `signature` (opcional) substitui a inferida do exemplo, p.ex. para colunas opcionais.
 
     Prova de correspondência com o backtest: `model_name` deve ser o `selected_model` do pai e `hyperparams`
     (o `params()` do modelo) idênticos aos gravados no `config.json` do pai para esse modelo. NÃO se exige igualdade
@@ -121,7 +121,7 @@ def register_json_model(model_key: str, code_path, params: dict, input_example, 
                 mlflow.pyfunc.log_model(
                     name=name, python_model=str(code_path),
                     artifacts={"params_json": str(pj), "params_sha256": str(ps)},
-                    input_example=input_example, pip_requirements=pinned_requirements(), registered_model_name=name)
+                    input_example=input_example, signature=signature, pip_requirements=pinned_requirements(), registered_model_name=name)
             found = [v for v in client.search_model_versions(f"name = '{name}'") if v.run_id == run_id]
             if len(found) != 1:
                 raise RegisterError("versão do modelo não encontrada após log_model")

@@ -35,6 +35,18 @@ def test_refuses_non_hub_experiment():
         hubtrack.experiment_name("../x")
 
 
+def test_prospective_role_is_valid_and_writable():
+    assert "prospective" in hubtrack.ROLES
+    t = _tags(role="prospective")
+    hubtrack.validate_tags(t)
+    hubtrack.configure()
+    run_id = hubtrack.start_run("toy", t)
+    hubtrack.log_metrics(run_id, {"n": 3.0})
+    hubtrack.finish_run(run_id)
+    got = MlflowClient().get_run(run_id)
+    assert got.data.tags["role"] == "prospective" and got.info.status == "FINISHED"
+
+
 def test_required_tags_and_git_fields():
     t = _tags()
     assert set(hubtrack.REQUIRED_TAGS) <= set(t)

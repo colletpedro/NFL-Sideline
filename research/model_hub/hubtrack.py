@@ -19,7 +19,7 @@ tracking = hubpaths.tracking
 
 HARNESS_VERSION = "0.2.0"
 EXPERIMENT_PREFIX = "hub-"
-ROLES = ("parent", "candidate", "baseline", "reference", "final")
+ROLES = ("parent", "candidate", "baseline", "reference", "final", "prospective")
 REQUIRED_TAGS = (
     "model_key",
     "role",
