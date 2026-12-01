@@ -13,3 +13,7 @@ Este repositório foi republicado com histórico consolidado (7 PRs por área, a
   quebrados de propósito. A lista exata está nos manifestos por ramo (`exclusions.txt` do plano de publicação).
 - **Calendário hermético**: `scripts/test_local_calendar.py` usa `scripts/fixtures/schedules-2025-reg.csv` (272 jogos REG 2025, dado público nflverse) em vez dos
   Parquets locais. `editorial/coverage-clarity-v1/calendar-evidence.json` e `scripts/evaluate_coverage.py` ainda citam path/sha256 dos Parquets originais: são verificação histórica.
+
+## Métricas (E5)
+- `docs/plans/metrics/e5b-2/postgres_tests/` exige PostgreSQL nativo e não roda em CI (erros de conexão sem banco são esperados); as provas reais estão nos relatórios do diretório.
+- Scripts `docs/plans/metrics/*/{verify,proof,database_proof,recover}.py` e `contracts/metrics/consumption-e5c1-v1/verify.py::check_preservation` comparam com commits-base do histórico original: verificação histórica.
