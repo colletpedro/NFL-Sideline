@@ -21,7 +21,9 @@ Caminhos absolutos locais foram trocados por marcadores (<repo>, <worktree:nome>
 
 | arquivo | sha256 antigo | sha256 novo |
 |---|---|---|
-| `.github/workflows/research-ci.yml` | `c829a0b21700a614682dec8c4ba61dd11437917b99412413489d2555692d74b4` | `f81ce28c32459f92676d37f7ba84a1935d84f32fd30811ee5e5536fbf0c5e2d1` |
+| `.claude/agents/mlflow-implementer.md` | `88ab81dc551da4b6b074cc898b97bc124625f400ef332ed6d21980f441577746` | `0fccc918da9b05f67c8a6aee2c6be7bb2cb73133295377f6507af07734d579ea` |
+| `.claude/agents/mlflow-scout.md` | `0bfdfb4ca16dacd4b458ea7b0c51cfab3fe790fd5cb486bd176d01b018fd5654` | `919aaf677e8f338fe4b7c7628c830232516c3775e90072662e4103df1bff0b1b` |
+| `.github/workflows/research-ci.yml` | `8aa0813a18ba6f7b231383ae55333b048b73541ffa509006fa15fb16c0fadb35` | `4f6b96710dd3e58e8c1c814605cf3b3dd02afad2d8ef30ef3ba29f4c339290be` |
 | `contracts/metrics/e5a-v1/PROVENANCE.md` | `eae1109f96a2f2b89b821a80dc52e82f7ceeb160d092e81fa56be159590843e2` | `39555455cddc444263355369f26e13569e801358c165b5abbebe8496d0ad6766` |
 | `contracts/metrics/e5a-v1/REPORT.md` | `a5f47c3497abf18410ade5cbad688c88ec2a4041ef88ccb9ebc1c02939f86e82` | `1844e1e442b14b095edae669d31eab08a398878649f258e08135db559a507f9a` |
 | `contracts/metrics/e5a-v1/local-audit.json` | `122a14e771d77285a30a496928692cee7e1eb446bbe2e5d62f7ce1f274dd5a6f` | `8bc6d9db4cfdff8473824a144863fe0a2669790961717730d8a1f8c0b121df5b` |
@@ -218,6 +220,10 @@ Caminhos absolutos locais foram trocados por marcadores (<repo>, <worktree:nome>
 | `docs/plans/metrics/identities-e5b34/examples/materialized/input.json` | `ec571bfdb233dfcb6ad980609a722dafed64fde081bb5a95c1504866276e74b1` | `bd44eb09d9a917f3f59ad0e21ee80b660f4451b6346a72a30fc90042a652d3b5` |
 | `docs/plans/metrics/identities-e5b34/examples/materialized/lineage.json` | `a20fde79d84a19b91f5cd68fc63cc73052ec9be095762ac5ef6e333ee779734e` | `6397072dcf38357fc4d71007909dff7685bdce00a3a08bbde48af652fc44d564` |
 | `docs/plans/metrics/identities-e5b34-review/database-proof.json` | `590a50dd32ff6a9941c10a462f6e48082c2d3bc7d082022e4ddfe1ebfbd0b28e` | `b535a631b2e3ce18f92e05970b9231ff4044b226e37c4700a18582c710a0301d` |
+| `docs/plans/mlflow-tracking-v1/GUARDRAILS.md` | `1bf67422b92e78caf5d9bb62eb1b08846e20f0c59b943d75ed3f45d2b8a43a36` | `a95dec721b89200523f3771ebe6fee6f3b233ddb8c01fdce6366ab5fc3ea9ae6` |
+| `docs/plans/mlflow-tracking-v1/facts/v1-store.md` | `3bf82fbf98acd05b3359591d5e7176a09c4a8cab97bd44415ff24c51056dd194` | `5476c66530b0c6834307ef890e8587a972ee16aaa156d8e48cc889c1b5e9c74c` |
+| `docs/plans/mlflow-tracking-v1/facts/v2-store.md` | `4f3df0b6e7439f321c739577dd5f25344ae65a81e817f26dbedb57c2ba2e52cd` | `95ed8434d1efd91f4288f16e659f4c3d6ce55685ee9d9f3615e295b9446b65f6` |
+| `docs/plans/mlflow-tracking-v1/facts/xint-and-labs.md` | `47f77b71dbc1b0bf283a0b9f405e6f7407c7c489528ec0068ad62e369f3d54f6` | `da0fde639bdb3504b02531b8ae687f90df64b8317a0a3c00e5c8bff7e8af4155` |
 | `docs/plans/qb-expected-interceptions-v1/HANDOFF.md` | `f9e86038e5683222e3d354e85bd5e0fba034bbf66b66e0ccf26bb9937a0a7bfa` | `f7bc5a928e3f061d797621fe0d2af38c6ee17545c56fa2586559074a20622ad1` |
 | `docs/plans/qb-expected-interceptions-v1/README.md` | `2558b7746690a86154d37a88399597afde30d083b59d69382c82220faf96f7b0` | `3672faf366f2148d12dd6604cc6cddb747944fd50738fffd461812beb89e4e63` |
 | `docs/plans/qb-expected-interceptions-v1/REPORT.md` | `7b41c3a255dd27c33550d81102a4a50202dc5b0e6a3cf70ae5e096ce210c538a` | `034bae52438e909c20397a78df0d7182579877ab1fbe1f2b27f5cadf22546051` |

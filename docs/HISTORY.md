@@ -34,3 +34,7 @@ Este repositório foi republicado com histórico consolidado (7 PRs por área, a
   `research/qb_risk_temporal_v2/isolation.py`, `research/qb_risk_outcomes_lab/preservation.py`, `research/qb_structure_production/preservation.py`, `research/qb_expected_interceptions/isolation.py`.
 - Dados FTN (CC BY-SA 4.0) e nflverse (CC BY 4.0): ver `NOTICE.md`. Os stores científicos completos não são publicados.
 - Testes que exigem stores reais pulam (ou são desselecionados em `.github/workflows/research-ci.yml` e `web-ui-ci.yml`).
+
+## MLflow
+- `research/mlflow_tracking` indexa os experimentos QB num MLflow local (ADR-011). As tags `git_commit`/`git_dirty` refletem o repositório onde o importador roda; os pinos de sha256 de
+  `registry.py` (M3.json, final-model.json, model.py v1) referem-se a arquivos versionados que **não podem ser alterados** (ver plano de publicação, `history-pins.md` §B).
