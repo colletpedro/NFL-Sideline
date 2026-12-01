@@ -1,0 +1,42 @@
+name: ETL CI
+
+# CI do ETL (etl-pipeline/**). Offline: sem secrets, sem banco e sem rede além de `pip install`.
+# Os testes que dependem de dados privados locais (story, W12, red zone EPA, curva de placar, bundles
+# de temporada/time) se pulam sozinhos com `pytest.skip` quando a variável/arquivo não existe; `-rs`
+# lista cada skip no log. Nada é desselecionado.
+
+on:
+  push:
+    paths:
+      - "etl-pipeline/**"
+      - ".github/workflows/etl-ci.yml"
+  pull_request:
+    paths:
+      - "etl-pipeline/**"
+      - ".github/workflows/etl-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: etl-pipeline/pyproject.toml
+
+      - name: Install dependencies
+        run: pip install -e "etl-pipeline[test]"
+
+      - name: Test ETL
+        run: python -m pytest etl-pipeline -q -rs
