@@ -4,11 +4,24 @@ Caminhos absolutos locais foram trocados por marcadores (<repo>, <worktree:nome>
 
 ## Mantidos sem alteração (exceções)
 
+- `docs/plans/qb-interception-risk-baseline-v1/CHECKPOINTS.md` — KEEP — prefixo: todos os arquivos v1 com 'pedrocollet' (CHECKPOINTS.md, DATA-AUDIT.md, README.md, evidence/{isolation,recovery-receipt,sources,verification}.json) cobertos pelo pino de árvore P1 (history-pins.md); manifestos de outras áreas pinam sha256 desses arquivos
+- `docs/plans/qb-interception-risk-baseline-v1/DATA-AUDIT.md` — KEEP — prefixo: todos os arquivos v1 com 'pedrocollet' (CHECKPOINTS.md, DATA-AUDIT.md, README.md, evidence/{isolation,recovery-receipt,sources,verification}.json) cobertos pelo pino de árvore P1 (history-pins.md); manifestos de outras áreas pinam sha256 desses arquivos
+- `docs/plans/qb-interception-risk-baseline-v1/README.md` — KEEP — prefixo: todos os arquivos v1 com 'pedrocollet' (CHECKPOINTS.md, DATA-AUDIT.md, README.md, evidence/{isolation,recovery-receipt,sources,verification}.json) cobertos pelo pino de árvore P1 (history-pins.md); manifestos de outras áreas pinam sha256 desses arquivos
+- `docs/plans/qb-interception-risk-baseline-v1/evidence/isolation.json` — KEEP — prefixo: todos os arquivos v1 com 'pedrocollet' (CHECKPOINTS.md, DATA-AUDIT.md, README.md, evidence/{isolation,recovery-receipt,sources,verification}.json) cobertos pelo pino de árvore P1 (history-pins.md); manifestos de outras áreas pinam sha256 desses arquivos
+- `docs/plans/qb-interception-risk-baseline-v1/evidence/recovery-receipt.json` — KEEP — prefixo: todos os arquivos v1 com 'pedrocollet' (CHECKPOINTS.md, DATA-AUDIT.md, README.md, evidence/{isolation,recovery-receipt,sources,verification}.json) cobertos pelo pino de árvore P1 (history-pins.md); manifestos de outras áreas pinam sha256 desses arquivos
+- `docs/plans/qb-interception-risk-baseline-v1/evidence/sources.json` — KEEP — prefixo: todos os arquivos v1 com 'pedrocollet' (CHECKPOINTS.md, DATA-AUDIT.md, README.md, evidence/{isolation,recovery-receipt,sources,verification}.json) cobertos pelo pino de árvore P1 (history-pins.md); manifestos de outras áreas pinam sha256 desses arquivos
+- `docs/plans/qb-interception-risk-baseline-v1/evidence/verification.json` — KEEP — prefixo: todos os arquivos v1 com 'pedrocollet' (CHECKPOINTS.md, DATA-AUDIT.md, README.md, evidence/{isolation,recovery-receipt,sources,verification}.json) cobertos pelo pino de árvore P1 (history-pins.md); manifestos de outras áreas pinam sha256 desses arquivos
+- `research/qb_expected_interceptions/common.py` — KEEP — código congelado (freeze.json do store xint registra seu sha256; docs/plans/qb-expected-interceptions-v1/evidence/{freeze,fixed,consumer-index}.json e mlflow-tracking-v1/facts/xint-and-labs.md o citam); run.py::verified_freeze/mlflow import_xint.py conferem code_sha256
+- `research/qb_interception_risk/acquire.py` — KEEP — código congelado v1 (mlflow-tracking-v1/facts/v1-store.md pina o sha256); coberto pelo pino de árvore de test_temporal
+- `research/qb_interception_risk/check_isolation.py` — KEEP — código congelado v1; coberto pelo pino de árvore de test_temporal
+- `research/qb_risk_temporal_v2/isolation.py` — KEEP — pinado por mlflow-tracking-v1/facts/v2-store.md (sha256) e contém BASE d654bd6; verificação histórica
+- `research/qb_structure_production/common.py` — KEEP — código congelado (qb-structure-production-v1/evidence/package-fixed.json e qb-progression-improvisation-lab-v1/evidence/package-index.json pinam seu sha256)
 
 ## Arquivos alterados (sha256 antigo -> novo)
 
 | arquivo | sha256 antigo | sha256 novo |
 |---|---|---|
+| `.github/workflows/research-ci.yml` | `c829a0b21700a614682dec8c4ba61dd11437917b99412413489d2555692d74b4` | `f81ce28c32459f92676d37f7ba84a1935d84f32fd30811ee5e5536fbf0c5e2d1` |
 | `contracts/metrics/e5a-v1/PROVENANCE.md` | `eae1109f96a2f2b89b821a80dc52e82f7ceeb160d092e81fa56be159590843e2` | `39555455cddc444263355369f26e13569e801358c165b5abbebe8496d0ad6766` |
 | `contracts/metrics/e5a-v1/REPORT.md` | `a5f47c3497abf18410ade5cbad688c88ec2a4041ef88ccb9ebc1c02939f86e82` | `1844e1e442b14b095edae669d31eab08a398878649f258e08135db559a507f9a` |
 | `contracts/metrics/e5a-v1/local-audit.json` | `122a14e771d77285a30a496928692cee7e1eb446bbe2e5d62f7ce1f274dd5a6f` | `8bc6d9db4cfdff8473824a144863fe0a2669790961717730d8a1f8c0b121df5b` |
@@ -205,5 +218,70 @@ Caminhos absolutos locais foram trocados por marcadores (<repo>, <worktree:nome>
 | `docs/plans/metrics/identities-e5b34/examples/materialized/input.json` | `ec571bfdb233dfcb6ad980609a722dafed64fde081bb5a95c1504866276e74b1` | `bd44eb09d9a917f3f59ad0e21ee80b660f4451b6346a72a30fc90042a652d3b5` |
 | `docs/plans/metrics/identities-e5b34/examples/materialized/lineage.json` | `a20fde79d84a19b91f5cd68fc63cc73052ec9be095762ac5ef6e333ee779734e` | `6397072dcf38357fc4d71007909dff7685bdce00a3a08bbde48af652fc44d564` |
 | `docs/plans/metrics/identities-e5b34-review/database-proof.json` | `590a50dd32ff6a9941c10a462f6e48082c2d3bc7d082022e4ddfe1ebfbd0b28e` | `b535a631b2e3ce18f92e05970b9231ff4044b226e37c4700a18582c710a0301d` |
+| `docs/plans/qb-expected-interceptions-v1/HANDOFF.md` | `f9e86038e5683222e3d354e85bd5e0fba034bbf66b66e0ccf26bb9937a0a7bfa` | `f7bc5a928e3f061d797621fe0d2af38c6ee17545c56fa2586559074a20622ad1` |
+| `docs/plans/qb-expected-interceptions-v1/README.md` | `2558b7746690a86154d37a88399597afde30d083b59d69382c82220faf96f7b0` | `3672faf366f2148d12dd6604cc6cddb747944fd50738fffd461812beb89e4e63` |
+| `docs/plans/qb-expected-interceptions-v1/REPORT.md` | `7b41c3a255dd27c33550d81102a4a50202dc5b0e6a3cf70ae5e096ce210c538a` | `034bae52438e909c20397a78df0d7182579877ab1fbe1f2b27f5cadf22546051` |
+| `docs/plans/qb-expected-interceptions-v1/evidence/isolation.json` | `dafcfc5a58f9cb1adb88a388aec80473324b103057c1aeb68ca2bf14f008859d` | `53ad6e0580630cd241242f89c0a4796c3d71fea530c822dba1d6afa58f52e449` |
+| `docs/plans/qb-expected-interceptions-v1/evidence/package-manifest.json` | `0763c79a22dfd78de858c97e490e88201d7f4d8a53a5403acd2e25a9c5942e5b` | `0588cb19bd7a8bad790d5b47bd5789e25db6dd06c4968471ba47695b6a30e3cd` |
+| `docs/plans/qb-expected-interceptions-v1/evidence/preservation-before.json` | `7010d1209e0e8d1b42ffc2c7a20b671417b9dfccc31f3f084a8a86991d104bdb` | `c52912e6a69b47dce9ffabf0f489ae8a604f99ef2f6ce5c6d733ea203c5fbb36` |
+| `docs/plans/qb-expected-interceptions-v1/evidence/recovery.json` | `238d9fe9206867fb39a5887e2bd0c9181bdaada38d14c03af97c2bd02383f0cd` | `70b5253a81ac9b1825a666c605cf77042fb22f5411cb7d022d5748fa0eed57c1` |
+| `docs/plans/qb-progression-improvisation-lab-v1/README.md` | `03cc6dd212e322d0f453c4f576448e34aa890bf442f2dbf9fc8498d2b8f7d000` | `b4c5198c2d154960f9155a58269d3adf0af646ffad5ed4f98ef6b2b4cef5d7f3` |
+| `docs/plans/qb-progression-improvisation-lab-v1/checks/frontend.json` | `b170d9c209efb84d06a168665cbe4ccdc60dccea5aa94f18683d22fd8722f08b` | `f79fae85b975052056d3f1a5b7edf28a95e9baa85a0d4601e1a22d0edf0eb89c` |
+| `docs/plans/qb-progression-improvisation-lab-v1/checks.sh` | `223e70ab55adbd780a160eb92d58c05724e9a98e2407c53ec7880380027f9139` | `90ac01eea29974c04c92b63458d46a91638c6022a9cdbb91f4b13b462986bf4e` |
+| `docs/plans/qb-progression-improvisation-lab-v1/evidence/public-build-isolation.json` | `de147e139605de72d81462abe6e50f9e23eeef048c994045358a7e345758716a` | `540cd1f297b7cb3e4ec567b5292ee47a96d28f32704f7898990118039f01f741` |
+| `docs/plans/qb-progression-improvisation-lab-v1/evidence/recovery.json` | `c74aa3a96d888bd79b6c18ef96c104190e95d3ff81ac30d56223f2e297b0f20a` | `feca3bc2340904528f4948908b4404fdc3555d89b57259ee2aca9343cad886bf` |
+| `docs/plans/qb-progression-improvisation-lab-v1/evidence/server-process.json` | `1c4e9cce2df5eb20e93aca6605a1ee78ea5fd04f5f4d2aa36e4d4e2185ed1dc8` | `cb3002b2ddac3833885eee3819a1ed6f1c09348f60c0363a34afb0dcd3149da2` |
+| `docs/plans/qb-progression-improvisation-lab-v1/run-local.sh` | `5181fa0c4d8505907e631895d0a12f6ac67ffd223e67ffe173218a59733181d2` | `b5e9b7b1c98eaf6c83ace9160065e4eda7668e0dc42f7fc147372872c824ddc8` |
+| `docs/plans/qb-risk-lab-chart-focus-v3/README.md` | `2eaa6565036204b7433bf055165f4c743d47136c024247dc3a0a7b0642326ef2` | `52633092f28b07b7d9a3d9d521db334c1d7506a3d50208819847492eb0b34104` |
+| `docs/plans/qb-risk-lab-chart-focus-v3/checks/frontend.json` | `9dd41ad1f8b3de6669267b5e3213013379338c4463d01cf587c3dd041817e4ad` | `6be7d2b37773dd379eb20e70ddb01b8ed6bc23a9335546b76d32ed17e23c025c` |
+| `docs/plans/qb-risk-lab-chart-focus-v3/checks.sh` | `e587c3bb74e6ddaa9ad26df19f0c481fa35b0d3ce5657a42282d2e7ba88ce7c7` | `45368087374612392e04527511653a069476a17ed7a3e0a101e7b37fe9ccc677` |
+| `docs/plans/qb-risk-lab-chart-focus-v3/evidence/inputs-before.json` | `6ca2ad99b26c821970e4c397af37de317eaffb9d7019d728cb29d493fe9219c4` | `61c2768eea087695090c82ad60d9d1e242af1474244960a803dccb772be3c47a` |
+| `docs/plans/qb-risk-lab-chart-focus-v3/run-local.sh` | `7b92f085d3defa8e9fd1a3c390d9f493f30185e1ce22af930f63e5456184074b` | `4f85d63b2bf39211079db16d03eb68b4c6ca7efeb7cdea16deaa5a37ddb63ae0` |
+| `docs/plans/qb-risk-lab-chart-focus-v3/verify.py` | `04306e936bb77cd861246fa4c8f8e98781cec78756143fab0a4a8cce32786480` | `c0a8105e714687ed602de082da74c54fbba1b73ca9738b1a753f8dd83cca2efe` |
+| `docs/plans/qb-risk-lab-communication-v2/README.md` | `904daf30447a5ef22c2171212e409a2c079082236fd416d9c52d4d8af978257d` | `83871bf12c49a28aaa1d0668c1a2afab53dd6b438c7d600784de0e12b21e9de4` |
+| `docs/plans/qb-risk-lab-communication-v2/checks/frontend.json` | `0b6cf1e3bf132c43bbb6de6b95b97bf24ff9f186aebaa1e806b8503aae117e4e` | `2e295944a25892cf14b68575145fde548620fc052a2c4334eb9f8d1bd792e1bb` |
+| `docs/plans/qb-risk-lab-communication-v2/checks.sh` | `ffd1e6780abd9fb3be152e2d3e6ed9253f52b4ba166eff190def51de97a852b4` | `f7d4dd2d15ea40252c8bc299eddb0a48b2a1b7663954a0e5988aa99a7fe0a11e` |
+| `docs/plans/qb-risk-lab-communication-v2/evidence/inputs-before.json` | `6ca2ad99b26c821970e4c397af37de317eaffb9d7019d728cb29d493fe9219c4` | `61c2768eea087695090c82ad60d9d1e242af1474244960a803dccb772be3c47a` |
+| `docs/plans/qb-risk-lab-communication-v2/run-local.sh` | `7b92f085d3defa8e9fd1a3c390d9f493f30185e1ce22af930f63e5456184074b` | `4f85d63b2bf39211079db16d03eb68b4c6ca7efeb7cdea16deaa5a37ddb63ae0` |
+| `docs/plans/qb-risk-lab-communication-v2/verify.py` | `19be9170ca25bc6d3502fba50cb94fd469d3dab5dd2eea161ca0df765e8a3bd9` | `6a24d504ee7ab52308bac50bb709481b8d4f5d072d7c981e18b5d4d70e5a6efb` |
+| `docs/plans/qb-risk-lab-v1/HANDOFF.md` | `b7a4b699eb5ea39b0d67c5c18bee3a12a76d748b19891c27fcb6d84ce97236e5` | `f4d870a47f26bbe0c3854ab60f811e76aa7b9e2e78f6f8cddc2b58a77cd0c8de` |
+| `docs/plans/qb-risk-lab-v1/README.md` | `ea9a033d228038b28b0e8473c48628ba88829d6b044ef7e02b242a5210710022` | `a2ec3141cd373b16f6a2c0804370348d55c4c3cba2542afde16759dc24060078` |
+| `docs/plans/qb-risk-lab-v1/build-local.sh` | `699c7aec9eadb2b0b544940a0db98d93543c82e8237884401794ca52c6a4b31d` | `ae5a4e016ba6184e75cfb85e03931de93240c36cfc5da8edf8e098f1788815f2` |
+| `docs/plans/qb-risk-lab-v1/evidence/isolation.json` | `9fe03ddb9a1750a53b6fa2ee07df71635b3e690d94f1e8f3c9f99ccd9431eb0f` | `bb9eab9102f60e9435d815c6bb63bf0759e16aab175b9eaea493e95fe97d3426` |
+| `docs/plans/qb-risk-lab-v1/evidence/recovery.json` | `7406222aaa24ece9539821a28ee0c2f1e28d313f2454eba599d09e5b25225bb7` | `9db236002b696b14414d2cdcbe0b9c00ccabb69ae2d4fa007aabd72c12bcfc1f` |
+| `docs/plans/qb-risk-lab-v1/reproduce.sh` | `23be6a82348d472430e41468044aefeb9cca93b2900548f208263975e6ce9836` | `707eb55cf6a67a86f321583a3de9d6ba324e4b555021da756b08ae733ff51b98` |
+| `docs/plans/qb-risk-lab-v1/run-local.sh` | `7b92f085d3defa8e9fd1a3c390d9f493f30185e1ce22af930f63e5456184074b` | `4f85d63b2bf39211079db16d03eb68b4c6ca7efeb7cdea16deaa5a37ddb63ae0` |
+| `docs/plans/qb-risk-lab-v1/update.sh` | `81031aef118a77563f3e8085363a38b0905e9a2710cdbddf6d24091a0c063227` | `4c84e121af59b35a32bb9adab33fafe3ec2e788884d2f24e74173c39de6df251` |
+| `docs/plans/qb-risk-outcomes-lab-v1/README.md` | `5354433bade6cdb4b9343d60e2c39e45422fc33678f0ebd385458ba03d13d2b3` | `0d53ea142409133c4ee21e7e71bfa8598e2dff27c8c9dcc628ca30ae137bd024` |
+| `docs/plans/qb-risk-outcomes-lab-v1/build-local.sh` | `dc385108000244f90fd68aad8a8ec0ee6b51c44f8a79dfbcb86de4f548eb2a03` | `ab6cef3daab79b6b015b867552f754c7d88780ba2d049412d9834db04173d72e` |
+| `docs/plans/qb-risk-outcomes-lab-v1/checks/frontend.json` | `597e4a29761085b5d676b3f5ebe96cee2afe43e4ea47fffb8b2707dbe6d81b7f` | `23705842e59dc03a1591e2e2e6b28a1e934e1f3c9f336d58c4c61bf73006a6e9` |
+| `docs/plans/qb-risk-outcomes-lab-v1/checks.sh` | `e349537e9d70a5c67c897075d1e1ad6b4c7b8531d8f874ce4f6b63f7be9bffcb` | `8379e4ce2282e3e7092ea7a81063e1ad512ef0912303bf290017c42112e78a80` |
+| `docs/plans/qb-risk-outcomes-lab-v1/evidence/browser-console.json` | `8d89f81ea63f0609e91fe92774e6018111580b3af289c17f2430961e1c0e4567` | `be7b42c3af89dec361f2614fd743171e54f0ca23a9770d146a0dba342c2fb749` |
+| `docs/plans/qb-risk-outcomes-lab-v1/evidence/browser-final.json` | `69464a40735ec2f372736c646de2d79a4c2ac60ef2e9184b499709e9cacdef6a` | `27234c3ad1b1ffb2e8e8cb5babc488191ff45daff0127e577c364843c62794ac` |
+| `docs/plans/qb-risk-outcomes-lab-v1/evidence/preservation-before.json` | `8d4a08308af8d87355bc96794f3fa31edd46ff77f2025620a00131c32bcd9d4d` | `0941e7a48938ac90e53fac1832a68a4949494083eb0e2f9524c194fe3ddf7572` |
+| `docs/plans/qb-risk-outcomes-lab-v1/evidence/preservation-final.json` | `e770558185c5e61038eda389ced4c80b602a203953a0ad5aa67fc5d19aa7bf90` | `dfa06bc3c10cfd3f37e68f93fc7238eeaca345b0340137e78e90513ac477cfe4` |
+| `docs/plans/qb-risk-outcomes-lab-v1/evidence/preservation-initial.json` | `e770558185c5e61038eda389ced4c80b602a203953a0ad5aa67fc5d19aa7bf90` | `dfa06bc3c10cfd3f37e68f93fc7238eeaca345b0340137e78e90513ac477cfe4` |
+| `docs/plans/qb-risk-outcomes-lab-v1/evidence/verification.json` | `c1ab16567d4c21e614d2b707f9bb2a33f173c4f9d364f82997a1d2ead3363303` | `be61751ce57b13eaa16f6be500ca49046522583cedf44d48f3bd873ae326a9c4` |
+| `docs/plans/qb-risk-outcomes-lab-v1/run-local.sh` | `56796b7717843a4cd09d57872c5d01e6fd24dc1335b2f83a592f393aa13f6988` | `f34c74deed58dad3e9a4b97cfb3119c68f2acb0f00e515eaf65be5008abaefe1` |
+| `docs/plans/qb-risk-temporal-calibration-v2/README.md` | `f0b4353cf96cd1f7d7dd8988b3bcc6b5420fc82da21c65de340cb4e90565c4b1` | `fcb70f1231348a2849620eb9565768517e5c4e2e9bfddec0c1bd69568ba5459d` |
+| `docs/plans/qb-risk-temporal-calibration-v2/evidence/isolation.json` | `082eedcce0cb58e827f79bdb8fbdce2c07250ae7a30cb2bb5ccef58753966aeb` | `c2ab4726ccbf4352b7a3c3c9cc7628fc1647dc1c80ff266bf278168664a87183` |
+| `docs/plans/qb-risk-temporal-calibration-v2/evidence/recovery-receipt.json` | `dd04f3b8c7079ec01cdd1aed7af646403e5bb5410b4074f20d5dc7e1d29ea0c9` | `eb8be9bbe95e0dfcc6b075fcf274b8d61b0f7837cc60be59c36d8f756092c793` |
+| `docs/plans/qb-risk-temporal-calibration-v2/evidence/v1-sources.json` | `9a8274510ef2231e8b12e5181b905326cce5abf3867eeb6d93da6f4876fdc729` | `0793661d4500006e4d72d5669e8829592d883f53ffd18b5fee9be41ee1cf9af7` |
+| `docs/plans/qb-risk-temporal-calibration-v2/evidence/verification.json` | `6e8bba71522ec368d4748e6c1694ed78084f3dbc9c1c509754780b4107f34981` | `5ba10ea9f9f10728f2ba03d3ffece1409d416cc03f79aa39f067d0e044d76a3d` |
+| `docs/plans/qb-structure-production-v1/HANDOFF.md` | `1ca7f154cb8185ce18520cf79f1a6e10bcd48e4cfe68d48060050eab8dbc019b` | `40b1c07cf4bd0a2b60ddfc2a9797ea544733c22598d70928c6c26a821de8ff71` |
+| `docs/plans/qb-structure-production-v1/README.md` | `8da94a8a630955fc2c052e2793f253583968ad3dd7471a4177fca544f842a499` | `5c73073822a93ea06acc52b8e39b63c281122e3cc1b180ea339a6727187f4145` |
+| `docs/plans/qb-structure-production-v1/REPORT.md` | `245aa2a40185b0494339473c549b1071c968dcbedd1c510965f13254a4e2a456` | `caed3c2b54e6067a989849aa55a4645ef3cef6c541adb76f92a71c4ee6fae6e0` |
+| `docs/plans/qb-structure-production-v1/evidence/delivery-recovery.json` | `d1801537b271bc6004360bb5cc08f918ebfb4c42520b6bc80a366eda312a79fa` | `aa32cf447e4832b03be6c4a7c2a63f851af932f4fdead5d9ae0eda2e576cafac` |
+| `docs/plans/qb-structure-production-v1/evidence/package-index.json` | `182bb03498516680d8c42275efce44c22e6846a304fb7793c0216cc59b313561` | `5eebfdd175d51bf4d913b53a8195f682f09453e12c26704a9c650a756411f0fd` |
+| `docs/plans/qb-structure-production-v1/evidence/recovery.json` | `24319d27601927fb99457563369c23bd2f046114602230637eb4a10841e05b26` | `9c31834479cc5fd7e52301b368d348cd742a563b8c9e54559d8ff1a873d21cfb` |
 | `docs/visual-reference/v1/SCREENS.md` | `ab7ea21eefcb5a0844fd7a9d1ee20581b8669ae4cb9ef3c1df9777e16ca4cc0c` | `7e5c2c41eb94f04ca5ff5d579d033b9ed211305ed42ccb29bf56b7e368fb9889` |
+| `research/qb_risk_lab/check_isolation.py` | `a15f4806be8db3a9016622fc33d58e504f92a0e49834d239cc5221ddae75f97f` | `c0f426c8fe2d63f3f626e3b7b4eda1df9e71a37f74343e516eb90b15f36e68d8` |
+| `research/qb_risk_lab/pipeline.py` | `b8e3c71c2065fd06d30fc583da7257cb07cc8a4dd071c6d7474b87543099c50c` | `f8ee9fd0378e3b5a2e5f4fd50cba58eec7541708e4051ee8df9971e781d8fcab` |
+| `research/qb_risk_outcomes_lab/package.py` | `30119666a7addc5487dc2f376145b88b4ba7f8e81f550901ae11f522eb0c2942` | `2a6964f6d184c1c1b82836929c5a7c4e8ed7d68f73b5239bdd805624099542a5` |
+| `research/qb_risk_outcomes_lab/preservation.py` | `3006b5be51a312790b898a885c97acde0f635d036f58af515e245c31e148e381` | `13b42b5548d18f98fd8adb920ebd3171daeb7ab03bc623dc8d6639d079124d66` |
+| `research/qb_structure_production/preservation.py` | `b8b4d5be06623e61352c119ebe234ddabee17640aaa6dbf87b650d63ed93feb1` | `36e112305bcdd02599065a262b5472a9b64bb46cad43252dadcc0db15156f872` |
 | `web-ui/broadcast-experience/README.md` | `337351eb310da7e5928e5f16696d5dd86e66ad2ad7d3bb8813c5ae66b934c395` | `8198866ab6f47e5b9dde10a5ae4d3ddafcb387170c5e79050affa2e0df9e17cf` |
+| `web-ui/broadcast-journey/progression/test-fixture.ts` | `28ade712e8c93552dc8196ca8bfab16675baf8ec428415896a880d45b4180618` | `b0ab8d50285101ecf9951d8dd665085506a076c878623a536d72e5ad7ca6fcec` |
+| `web-ui/vite.progression.config.ts` | `63a7849552bc3f0b82bf7a16e859c00bf0acf9a43af533cd5209473e031ebaa0` | `06715441ea85d4584c60538893bb1ca72e2a112aef080d09b159bfd8aa37e9b6` |
+| `web-ui/vite.risk-lab.config.ts` | `686de3bbacc8759f46bb2909d9b5d03185cd1210e9d4622dd58382a0e7134cfe` | `5657c0bcbfb28bf53fb693ca839a7b7d89608c1504fcfb7dc3dc9d5594f4a5da` |
+| `web-ui/vite.risk-outcomes.config.ts` | `bf65a6b628ae12314300dd56dd3984c55d2e2b16487bc691b1ea9cc5d30f4f56` | `6f0f64dc41f575c02b4298924ac5a8b5b3b137dad8ffe4ee671562dbe9ff51fc` |
