@@ -1,5 +1,6 @@
 # Ambiente virtual
 .venv/
+web-ui/experience-dist/
 
 # Dados locais gerados pela extração (Fase 1)
 etl-pipeline/data/
@@ -57,3 +58,42 @@ editorial/local-interface-v1/runtime/
 /editorial/local-artifacts/real-recovery/
 /editorial/local-artifacts/backups/
 /editorial/local-artifacts/operations/
+
+web-ui/real-dist/
+
+web-ui/journey-dist/
+
+# Complete private W1–2 observation bundles; reproducible selection in docs/plans.
+/editorial/local-artifacts/broadcast-w12-expansion-v1/
+
+# Complete private situational-v1 artifacts; active durable path is operator-configured.
+/editorial/local-artifacts/broadcast-situational-w12-v1/
+
+# Build isolado da leitura piloto; nenhum snapshot privado versionado.
+web-ui/matchup-dist/
+
+# Build privado dos 32 confrontos W1–2.
+web-ui/w12-dist/
+
+/editorial/local-artifacts/broadcast-matchup-w12-v1/
+
+# Build experimental do percurso hub/time W1–2.
+web-ui/hub-team-dist/
+
+/editorial/local-artifacts/broadcast-hub-team-w12-v1/
+
+web-ui/reading-polish-dist/
+
+web-ui/ranking-redzone-dist/
+
+web-ui/redzone-epa-dist/
+/editorial/local-artifacts/broadcast-redzone-epa-v1/
+
+# Private seven-week source/projection and isolated build.
+/editorial/local-artifacts/broadcast-w1-7-v1/
+web-ui/season-dist/
+
+web-ui/story-dist/
+/editorial/local-artifacts/broadcast-season-timeline-v1/
+web-ui/curve-dist/
+/editorial/local-artifacts/broadcast-score-curve-v2/

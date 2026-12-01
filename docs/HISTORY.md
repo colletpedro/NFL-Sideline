@@ -17,3 +17,8 @@ Este repositório foi republicado com histórico consolidado (7 PRs por área, a
 ## Métricas (E5)
 - `docs/plans/metrics/e5b-2/postgres_tests/` exige PostgreSQL nativo e não roda em CI (erros de conexão sem banco são esperados); as provas reais estão nos relatórios do diretório.
 - Scripts `docs/plans/metrics/*/{verify,proof,database_proof,recover}.py` e `contracts/metrics/consumption-e5c1-v1/verify.py::check_preservation` comparam com commits-base do histórico original: verificação histórica.
+
+## Experiência broadcast
+- Logos de times: os PNG de origem ESPN foram **substituídos por monogramas SVG gerados** (`web-ui/local-editorial/broadcast/monogram.ts`). A galeria de mídia (retratos, capacetes, catálogo)
+  foi **removida** (`web-ui/broadcast-journey/media/`); a rota `?view=media` não existe. Documentos em `docs/plans/broadcast-{media-pilot-v4,discovery-assets-v3,...}` descrevem o piloto original (texto mantido; fontes/catálogo e imagens não).
+- Os `.md`/`.json` de evidência citam capturas e logs que não foram publicados (ver Convenções).

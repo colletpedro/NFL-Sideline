@@ -1,0 +1,46 @@
+name: Web UI CI
+
+# CI do web-ui (web-ui/**). Sem secrets e sem rede além de `npm ci` (lockfile existente).
+#
+# Os testes que dependem de fontes privadas se pulam sozinhos. Nenhum teste foi editado.
+
+on:
+  push:
+    paths:
+      - "web-ui/**"
+      - ".github/workflows/web-ui-ci.yml"
+  pull_request:
+    paths:
+      - "web-ui/**"
+      - ".github/workflows/web-ui-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm --prefix web-ui ci
+
+      - name: Lint
+        run: npm --prefix web-ui run lint
+
+      - name: Test
+        run: npm --prefix web-ui test
+
+      - name: Build
+        run: npm --prefix web-ui run build
