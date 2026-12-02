@@ -44,7 +44,10 @@ cobre os dados, os arquivos derivados de dados nem mídias de terceiros: esses s
 ## Imagens e mídias de terceiros
 
 Imagens e mídias de terceiros (logos, fotos e similares) não são licenciadas por este NOTICE e ficam fora
-das licenças acima; o tratamento delas será decidido à parte.
+das licenças acima. Os logos dos times são carregados diretamente do CDN público da ESPN
+(`a.espncdn.com/i/teamlogos/nfl/`, decisão do dono em 2026-12-02); nenhuma imagem é copiada para o
+repositório e as marcas pertencem aos seus titulares. Se a imagem não carregar, a interface mostra uma
+marca local com a sigla do time.
 
 ## Perguntas abertas para o dono
 

@@ -141,7 +141,29 @@ describe("model detail", () => {
     const row = host.querySelector("#next-week .mh-wp-row");
     expect(row?.textContent).toContain("No valid market");
     expect(row?.querySelector(".mh-gap-flag")).toBeNull();
-    expect(row?.querySelector(".mh-track-market")).toBeNull();
+    expect(row?.querySelectorAll(".mh-chance-bar")).toHaveLength(1);
+  });
+
+  it("names both teams and explains the model-market difference in plain words", async () => {
+    await render("/models/wp_pregame", new ModelHubClient(stubFetch() as unknown as typeof fetch));
+    const game = wpJson.upcoming!.games.find((g) => g.pHomeMarket !== null && g.pHomeModel !== null)!;
+    const row = [...host.querySelectorAll("#next-week .mh-wp-row")].find((r) =>
+      r.getAttribute("aria-label")?.startsWith(`${game.away} `) && r.getAttribute("aria-label")?.includes(` ${game.home}.`))!;
+    const mHome = Math.round(game.pHomeModel! * 100);
+    const kHome = Math.round(game.pHomeMarket! * 100);
+    const label = row.getAttribute("aria-label") ?? "";
+    expect(label).toContain(`model: ${game.away} ${100 - mHome}%, ${game.home} ${mHome}%`);
+    expect(label).toContain(`market: ${game.away} ${100 - kHome}%, ${game.home} ${kHome}%`);
+    const text = row.textContent ?? "";
+    if (mHome === kHome) {
+      expect(text).toContain("Model and market agree");
+    } else {
+      const team = mHome > kHome ? game.home : game.away;
+      const [mt, kt] = mHome > kHome ? [mHome, kHome] : [100 - mHome, 100 - kHome];
+      expect(text).toContain(`The model gives ${team} a ${mt}% chance; the market, ${kt}%.`);
+      expect(text).toContain(`${Math.abs(mHome - kHome)} point`);
+    }
+    expect(text).not.toMatch(/\bpp\b/);
   });
 
   it("renders the win-probability model with prospective games and the backtest table", async () => {

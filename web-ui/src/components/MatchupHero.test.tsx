@@ -151,18 +151,21 @@ describe("MatchupHero score presentation", () => {
   });
 });
 
-describe("team marks", () => {
-  it("draws locally generated marks and never loads third-party logo images", () => {
+describe("team logos", () => {
+  it("uses the logo URL from the data", () => {
     const logo = "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png";
-    const html = renderHero({
-      awayTeam: { ...game.awayTeam, logoUrl: logo },
-      homeTeam: { ...game.homeTeam, logoUrl: logo },
-    });
+    const html = renderHero({ homeTeam: { ...game.homeTeam, logoUrl: logo } });
+    expect(html).toContain(`src="${logo}"`);
+  });
 
-    expect(html).not.toContain("<img");
-    expect(html).not.toContain("espncdn");
+  it("derives the ESPN logo from the abbreviation when the data has none", () => {
+    const html = renderHero({});
+    expect(html).toContain('src="https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"');
+  });
+
+  it("falls back to a local mark for an unknown team", () => {
+    const html = renderHero({ awayTeam: { ...game.awayTeam, teamAbbr: "XYZ", logoUrl: null } });
     expect(html).toContain('<span class="team-mark mu-logo"');
-    expect(html).toContain(">NE</span>");
-    expect(html).toContain(">SEA</span>");
+    expect(html).toContain(">XYZ</span>");
   });
 });

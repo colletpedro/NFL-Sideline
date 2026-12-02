@@ -34,7 +34,7 @@ function GameRow({ row }: GameRowProps) {
             {game.awayTeam.teamAbbr} · Away
           </span>
         </span>
-        <TeamMark abbr={game.awayTeam.teamAbbr} className="gr-logo" />
+        <TeamMark abbr={game.awayTeam.teamAbbr} logoUrl={game.awayTeam.logoUrl} className="gr-logo" />
       </span>
 
       <span className="gr-mid">
@@ -63,7 +63,7 @@ function GameRow({ row }: GameRowProps) {
             {game.homeTeam.teamAbbr} · Home
           </span>
         </span>
-        <TeamMark abbr={game.homeTeam.teamAbbr} className="gr-logo" />
+        <TeamMark abbr={game.homeTeam.teamAbbr} logoUrl={game.homeTeam.logoUrl} className="gr-logo" />
       </span>
 
       <span className="gr-rail">

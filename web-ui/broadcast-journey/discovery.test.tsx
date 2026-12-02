@@ -34,7 +34,7 @@ describe('discovery of existing calendar games', () => {
     expect(searchGames(games, 'LAR')).toEqual(searchGames(games, 'Rams'));
     expect(searchGames(games, 'WSH')).toEqual(searchGames(games, 'Commanders'));
     expect(teamIdentity('LAR').id).toBe('LAR'); expect(teamIdentity('LAR').logo).toBe('');
-    for (const t of Object.values(teamIdentities)) { expect(t.logo).not.toMatch(/^https?:/); expect(t.logo).not.toBe(''); }
+    for (const t of Object.values(teamIdentities)) { expect(t.logo).toMatch(/^https:\/\/a\.espncdn\.com\/i\/teamlogos\/nfl\//); }
   });
   it('selects at most three available destinations and never repeats them in the archive', () => {
     const week = games.filter(g => g.week === 1), a = archive(doc(bal));

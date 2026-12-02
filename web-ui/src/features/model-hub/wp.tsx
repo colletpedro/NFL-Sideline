@@ -1,58 +1,115 @@
-import { gameDate, kickoffLabel, modelSideWon, pct, signed, shortDate, type WpDetail, type WpGame } from "../../services/modelHub";
+import { gameDate, kickoffLabel, modelSideWon, shortDate, type WpDetail, type WpGame } from "../../services/modelHub";
 import { CalibrationChart, IntervalPlot, Section, SeriesChart, TeamTag } from "./parts";
 
-/** Home-win probability on a 0–100 track: model (filled) and market (ring), never a "pick". */
-export function ProbTrack({ game }: { game: WpGame }) {
-  const m = game.pHomeModel;
-  const k = game.pHomeMarket;
+/** Rounded chances that always add up to 100 for the two teams. */
+function split(pHome: number): { home: number; away: number } {
+  const home = Math.round(pHome * 100);
+  return { home, away: 100 - home };
+}
+
+/** One labelled bar: away team's chance on the left, home team's on the right. */
+function ChanceBar({ label, sub, kind, game, p }: {
+  label: string; sub: string; kind: "model" | "market"; game: WpGame; p: number | null;
+}) {
+  if (p === null) {
+    return (
+      <div className="mh-chance none">
+        <span className="mh-chance-label">{label}<small>{sub}</small></span>
+        <span className="mh-chance-empty">No valid market line for this game</span>
+      </div>
+    );
+  }
+  const s = split(p);
+  const lead = s.home === s.away ? "even" : s.home > s.away ? "home" : "away";
   return (
-    <div className="mh-track" aria-hidden="true">
-      <span className="mh-track-mid" />
-      {m !== null && k !== null && (
-        <span className="mh-track-gap" style={{ left: `${Math.min(m, k) * 100}%`, width: `${Math.abs(m - k) * 100}%` }} />
-      )}
-      {k !== null && <span className="mh-track-market" style={{ left: `${k * 100}%` }} />}
-      {m !== null && <span className="mh-track-model" style={{ left: `${m * 100}%` }} />}
+    <div className={`mh-chance ${kind} lead-${lead}`}>
+      <span className="mh-chance-label">{label}<small>{sub}</small></span>
+      <span className="mh-chance-n away"><em>{game.away}</em>{s.away}%</span>
+      <span className="mh-chance-bar" aria-hidden="true">
+        <span className="away" style={{ width: `${s.away}%` }} />
+        <span className="home" style={{ width: `${s.home}%` }} />
+      </span>
+      <span className="mh-chance-n home">{s.home}%<em>{game.home}</em></span>
     </div>
   );
 }
 
+/** Plain-language comparison of the two forecasts. Never framed as an edge or a bet. */
+function Comparison({ game, threshold }: { game: WpGame; threshold: number }) {
+  if (game.pHomeModel === null || game.pHomeMarket === null) {
+    return <p className="mh-compare">Without a market line there is nothing to compare the model with.</p>;
+  }
+  const m = split(game.pHomeModel);
+  const k = split(game.pHomeMarket);
+  const diff = m.home - k.home;
+  if (diff === 0) {
+    return <p className="mh-compare">Model and market agree on this game.</p>;
+  }
+  const team = diff > 0 ? game.home : game.away;
+  const mt = diff > 0 ? m.home : m.away;
+  const kt = diff > 0 ? k.home : k.away;
+  const big = Math.abs(game.modelMinusMarketPp ?? diff) > threshold;
+  return (
+    <div className="mh-compare">
+      <p>
+        The model gives <b>{team}</b> a <b>{mt}%</b> chance; the market, <b>{kt}%</b>.{" "}
+        <span className="mh-compare-diff">That is {Math.abs(diff)} {Math.abs(diff) === 1 ? "point" : "points"} more for {team}.</span>
+      </p>
+      {big && (
+        <p className="mh-compare-big">
+          <span className="mh-gap-flag">Big difference</span>
+          Gaps this big usually mean the market knows something the model can&apos;t see, such as injuries or lineup news.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Outcome({ game }: { game: WpGame }) {
+  const side = modelSideWon(game.pHomeModel, game.homeWon);
+  const winner = game.homeWon ? game.home : game.away;
+  return (
+    <p className="mh-result">
+      <span className="mh-result-score">Final · {game.away} {game.awayScore}, {game.home} {game.homeScore}</span>
+      {side === null ? (
+        <span className="mh-outcome">The model saw it as a toss-up</span>
+      ) : (
+        <span className={`mh-outcome ${side ? "hit" : "miss"}`}>
+          {side ? `The model's favorite, ${winner}, won` : `The model's favorite lost; ${winner} won`}
+        </span>
+      )}
+    </p>
+  );
+}
+
+function chanceText(game: WpGame, p: number | null): string {
+  if (p === null) return "unavailable";
+  const s = split(p);
+  return `${game.away} ${s.away}%, ${game.home} ${s.home}%`;
+}
+
 export function WpGameRow({ game, threshold }: { game: WpGame; threshold: number }) {
   const done = game.homeScore !== null && game.awayScore !== null;
-  const side = done ? modelSideWon(game.pHomeModel, game.homeWon) : null;
-  const label = `${game.away} at ${game.home}: model ${pct(game.pHomeModel)} home win, market ${
-    game.pHomeMarket === null ? "unavailable" : pct(game.pHomeMarket)}`;
+  const label = `${game.away} ${game.neutral ? "vs" : "at"} ${game.home}. Chance to win, model: ${chanceText(game, game.pHomeModel)}; market: ${chanceText(game, game.pHomeMarket)}`;
   return (
     <li className={`mh-wp-row ${game.largeGap ? "gap" : ""}`} aria-label={label}>
-      <div className="mh-wp-teams">
-        <TeamTag team={game.away} strong={done && game.homeWon === false} />
+      <div className="mh-wp-head">
+        <span className="mh-wp-side away">
+          <TeamTag team={game.away} strong={!done || game.homeWon === false} />
+        </span>
         <span className="mh-at">{game.neutral ? "vs" : "@"}</span>
-        <TeamTag team={game.home} strong={done && game.homeWon === true} />
-        <span className="mh-wp-when">
-          {done ? `${game.awayScore}–${game.homeScore} · ${gameDate(game.kickoffUtc)}` : kickoffLabel(game.kickoffUtc)}
+        <span className="mh-wp-side home">
+          <TeamTag team={game.home} strong={!done || game.homeWon === true} />
         </span>
+        <span className="mh-wp-when">{done ? gameDate(game.kickoffUtc) : kickoffLabel(game.kickoffUtc)}</span>
       </div>
-      <div className="mh-wp-probs">
-        <span className="mh-wp-p model"><b>{pct(game.pHomeModel)}</b> model</span>
-        <ProbTrack game={game} />
-        <span className="mh-wp-p mkt">
-          <b>{game.pHomeMarket === null ? "—" : pct(game.pHomeMarket)}</b> market
-        </span>
+      <div className="mh-wp-bars">
+        <ChanceBar label="Our model" sub="results & form" kind="model" game={game} p={game.pHomeModel} />
+        <ChanceBar label="Market" sub="betting odds" kind="market" game={game} p={game.pHomeMarket} />
       </div>
-      <div className="mh-wp-gap">
-        {game.modelMinusMarketPp === null ? (
-          <span className="mh-muted">No valid market</span>
-        ) : (
-          <>
-            <span className="mh-gap-num">
-              {signed(game.modelMinusMarketPp, 0)} pp <span className="mh-gap-what">model − market</span>
-            </span>
-            {Math.abs(game.modelMinusMarketPp) > threshold && <span className="mh-gap-flag">Likely info the model lacks</span>}
-          </>
-        )}
-        {done && side !== null && (
-          <span className={`mh-outcome ${side ? "hit" : "miss"}`}>{side ? "Model side won" : "Model side lost"}</span>
-        )}
+      <div className="mh-wp-read">
+        <Comparison game={game} threshold={threshold} />
+        {done && <Outcome game={game} />}
       </div>
     </li>
   );
@@ -61,11 +118,10 @@ export function WpGameRow({ game, threshold }: { game: WpGame; threshold: number
 export function WpBoard({ games, threshold, notice }: { games: WpGame[]; threshold: number; notice: string }) {
   return (
     <>
-      <div className="mh-legend" aria-hidden="true">
-        <span><i className="mh-key model" /> Model</span>
-        <span><i className="mh-key mkt" /> Market, vig removed</span>
-        <span>Track = home win probability, 0–100%</span>
-      </div>
+      <p className="mh-wp-intro">
+        Each bar splits one game between the two teams: the longer, brighter side has the better chance to win. The top bar is
+        our model, the bottom bar is the betting market, with the bookmaker&apos;s cut removed so both sides add up to 100%.
+      </p>
       <ul className="mh-wp-list">
         {games.map((g) => <WpGameRow key={g.gameId} game={g} threshold={threshold} />)}
       </ul>

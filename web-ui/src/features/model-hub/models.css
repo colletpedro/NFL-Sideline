@@ -361,12 +361,6 @@
   outline-offset: 2px;
 }
 
-.mh-gap-what {
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
 
 .mh-card-link:focus-visible {
   outline: 2px solid var(--accent);
@@ -473,11 +467,20 @@
   color: var(--white);
 }
 
-.mh-team-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  flex: none;
+.mh-team-logo {
+  width: 22px;
+  height: 22px;
+  font-size: 7px;
+  border-width: 1.5px;
+}
+
+img.mh-team-logo {
+  background: transparent;
+}
+
+.mh-wp-head .mh-team-logo {
+  width: 28px;
+  height: 28px;
 }
 
 .mh-at {
@@ -500,36 +503,11 @@ td .mh-sub {
 
 /* ---------------- WP board ---------------- */
 
-.mh-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.mh-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.mh-key {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.mh-key.model {
-  background: var(--accent);
-}
-
-.mh-key.mkt {
-  border: 2px solid var(--text);
+.mh-wp-intro {
+  max-width: 68ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-2);
 }
 
 .mh-wp-list {
@@ -538,138 +516,166 @@ td .mh-sub {
 
 .mh-wp-row {
   display: grid;
-  grid-template-columns: minmax(200px, 1.1fr) minmax(260px, 1.6fr) minmax(170px, 0.9fr);
-  gap: 10px 24px;
-  align-items: center;
-  padding: 12px 4px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
+  grid-template-areas: "head head" "bars read";
+  gap: 12px 32px;
+  align-items: start;
+  padding: 16px 4px 18px;
   border-bottom: 1px solid var(--divider-soft);
 }
 
 .mh-wp-row.gap {
-  background: linear-gradient(90deg, transparent, rgba(244, 245, 247, 0.025));
+  background: linear-gradient(90deg, transparent, rgba(244, 245, 247, 0.03));
 }
 
-.mh-wp-teams {
+.mh-wp-head {
+  grid-area: head;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 4px 10px;
+}
+
+.mh-wp-head .mh-team {
+  font-size: 16px;
 }
 
 .mh-wp-when {
-  flex-basis: 100%;
+  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--text-3);
 }
 
-.mh-wp-probs {
+.mh-wp-bars {
+  grid-area: bars;
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr) 74px;
-  align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.mh-wp-p {
+.mh-chance {
+  display: grid;
+  grid-template-columns: 96px 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 10px;
+}
+
+.mh-chance-label {
   display: flex;
   flex-direction: column;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.mh-chance-label small {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-weight: 400;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 
-.mh-wp-p b {
+.mh-chance-n {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: 0;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  white-space: nowrap;
 }
 
-.mh-wp-p.model b {
-  color: var(--accent);
-}
-
-.mh-wp-p.mkt {
-  text-align: right;
-  align-items: flex-end;
-}
-
-.mh-wp-p.mkt b {
-  color: var(--text);
-}
-
-.mh-track {
-  position: relative;
-  height: 22px;
-}
-
-.mh-track::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 10px;
-  height: 2px;
-  background: var(--surface-3);
-  border-radius: 1px;
-}
-
-.mh-track-mid {
-  position: absolute;
-  left: 50%;
-  top: 4px;
-  width: 1px;
-  height: 14px;
-  background: var(--text-3);
-}
-
-.mh-track-gap {
-  position: absolute;
-  top: 10px;
-  height: 2px;
-  background: rgba(215, 255, 63, 0.45);
-}
-
-.mh-track-model,
-.mh-track-market {
-  position: absolute;
-  top: 5px;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-radius: 50%;
-}
-
-.mh-track-model {
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-
-.mh-track-market {
-  border: 2px solid var(--text);
-  background: var(--bg);
-}
-
-.mh-wp-gap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  text-align: right;
-}
-
-.mh-gap-num {
+.mh-chance-n em {
+  font-style: normal;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+
+.mh-chance-n.home {
+  justify-content: flex-end;
+}
+
+.mh-chance.lead-away .mh-chance-n.away,
+.mh-chance.lead-home .mh-chance-n.home {
+  color: var(--white);
+}
+
+.mh-chance-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mh-chance-bar > span {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  background: var(--surface-3);
+}
+
+.mh-chance.model.lead-away .mh-chance-bar .away,
+.mh-chance.model.lead-home .mh-chance-bar .home {
+  background: var(--accent);
+}
+
+.mh-chance.market.lead-away .mh-chance-bar .away,
+.mh-chance.market.lead-home .mh-chance-bar .home {
+  background: var(--text-2);
+}
+
+.mh-chance-empty {
+  grid-column: 2 / -1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  border: 1px dashed var(--divider);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+
+.mh-wp-read {
+  grid-area: read;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--text-2);
-  font-variant-numeric: tabular-nums;
+}
+
+.mh-compare,
+.mh-compare p {
+  margin: 0;
+}
+
+.mh-compare b {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.mh-compare-diff {
+  color: var(--text-3);
+}
+
+.mh-compare-big {
+  margin-top: 6px !important;
+  color: var(--text-2);
 }
 
 .mh-gap-flag {
+  display: inline-block;
+  margin-right: 8px;
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.08em;
@@ -680,11 +686,25 @@ td .mh-sub {
   border-radius: var(--radius-sm);
 }
 
+.mh-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.mh-result-score {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
 .mh-outcome {
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--text-2);
 }
 
 .mh-outcome.hit {
@@ -973,16 +993,8 @@ tr.selected .mh-role {
 
   .mh-wp-row {
     grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .mh-wp-gap {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 6px 12px;
-    text-align: left;
+    grid-template-areas: "head" "bars" "read";
+    gap: 12px;
   }
 }
 
@@ -1016,7 +1028,23 @@ tr.selected .mh-role {
     display: none;
   }
 
-  .mh-wp-probs {
-    grid-template-columns: 62px minmax(0, 1fr) 62px;
+  .mh-chance {
+    grid-template-columns: 58px minmax(0, 1fr) 58px;
+    row-gap: 4px;
+  }
+
+  .mh-chance-label {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .mh-chance-n {
+    font-size: 17px;
+  }
+
+  .mh-chance-empty {
+    grid-column: 1 / -1;
   }
 }

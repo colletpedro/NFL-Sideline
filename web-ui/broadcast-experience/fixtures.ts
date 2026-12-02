@@ -1,16 +1,16 @@
 
 export type TeamId = 'DAL' | 'NE' | 'BAL' | 'PIT' | 'GB' | 'CHI' | 'KC' | 'BUF';
-import { monogram } from '../local-editorial/broadcast/monogram';
+import { espnLogo } from '../src/services/teamLogos';
 export type Team = { id: TeamId; city: string; name: string; logo: string; color: string; dark: string; optical: number };
 export const teams: Record<TeamId, Team> = {
-  DAL: { id: 'DAL', city: 'Dallas', name: 'Cowboys', logo: monogram('DAL', '#2463A0'), color: '#2463A0', dark: '#0B3057', optical: .76 },
-  NE: { id: 'NE', city: 'New England', name: 'Patriots', logo: monogram('NE', '#C90827'), color: '#C90827', dark: '#870016', optical: 1.1 },
-  BAL: { id: 'BAL', city: 'Baltimore', name: 'Ravens', logo: monogram('BAL', '#593D8A'), color: '#593D8A', dark: '#25153D', optical: 1.02 },
-  PIT: { id: 'PIT', city: 'Pittsburgh', name: 'Steelers', logo: monogram('PIT', '#48515B'), color: '#48515B', dark: '#192128', optical: .82 },
-  GB: { id: 'GB', city: 'Green Bay', name: 'Packers', logo: monogram('GB', '#236248'), color: '#236248', dark: '#103A2C', optical: .94 },
-  CHI: { id: 'CHI', city: 'Chicago', name: 'Bears', logo: monogram('CHI', '#BF491A'), color: '#BF491A', dark: '#6F2812', optical: .96 },
-  KC: { id: 'KC', city: 'Kansas City', name: 'Chiefs', logo: monogram('KC', '#B51C35'), color: '#B51C35', dark: '#6D1025', optical: 1.04 },
-  BUF: { id: 'BUF', city: 'Buffalo', name: 'Bills', logo: monogram('BUF', '#225CA5'), color: '#225CA5', dark: '#102F59', optical: 1.02 },
+  DAL: { id: 'DAL', city: 'Dallas', name: 'Cowboys', logo: (espnLogo('DAL') ?? ''), color: '#2463A0', dark: '#0B3057', optical: .76 },
+  NE: { id: 'NE', city: 'New England', name: 'Patriots', logo: (espnLogo('NE') ?? ''), color: '#C90827', dark: '#870016', optical: 1.1 },
+  BAL: { id: 'BAL', city: 'Baltimore', name: 'Ravens', logo: (espnLogo('BAL') ?? ''), color: '#593D8A', dark: '#25153D', optical: 1.02 },
+  PIT: { id: 'PIT', city: 'Pittsburgh', name: 'Steelers', logo: (espnLogo('PIT') ?? ''), color: '#48515B', dark: '#192128', optical: .82 },
+  GB: { id: 'GB', city: 'Green Bay', name: 'Packers', logo: (espnLogo('GB') ?? ''), color: '#236248', dark: '#103A2C', optical: .94 },
+  CHI: { id: 'CHI', city: 'Chicago', name: 'Bears', logo: (espnLogo('CHI') ?? ''), color: '#BF491A', dark: '#6F2812', optical: .96 },
+  KC: { id: 'KC', city: 'Kansas City', name: 'Chiefs', logo: (espnLogo('KC') ?? ''), color: '#B51C35', dark: '#6D1025', optical: 1.04 },
+  BUF: { id: 'BUF', city: 'Buffalo', name: 'Bills', logo: (espnLogo('BUF') ?? ''), color: '#225CA5', dark: '#102F59', optical: 1.02 },
 };
 export type PlayType = 'all' | 'pass' | 'rush';
 export type Period = 'game' | 'first' | 'second';
