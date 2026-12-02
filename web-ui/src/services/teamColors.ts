@@ -21,6 +21,7 @@ export const TEAM_COLORS: Record<string, string> = {
   JAX: "#17A0C9",
   KC: "#E0474F",
   LAC: "#2FA3E0",
+  LA: "#5B7FE0",
   LAR: "#5B7FE0",
   LV: "#A9B0BA",
   MIA: "#1FBFB9",

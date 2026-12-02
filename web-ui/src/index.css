@@ -552,14 +552,26 @@ a.sports-nav-item:hover {
   margin-top: 2px;
 }
 
+.team-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 2px solid var(--team-color, var(--text-3));
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  user-select: none;
+}
+
 .gr-logo {
   width: 30px;
   height: 30px;
-  object-fit: contain;
-  border-radius: 50%;
-  background: var(--surface-3);
-  padding: 4px;
-  flex: none;
+  font-size: 11px;
 }
 
 .gr-pct {
@@ -786,10 +798,8 @@ a.sports-nav-item:hover {
 .mu-logo {
   width: 46px;
   height: 46px;
-  object-fit: contain;
-  border-radius: 8px;
-  background: var(--surface-3);
-  padding: 6px;
+  font-size: 16px;
+  border-width: 3px;
 }
 
 .mu-name {
