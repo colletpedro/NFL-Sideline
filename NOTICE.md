@@ -38,9 +38,8 @@ são publicados.
 
 ## Código
 
-O código do repositório **não** é licenciado por este NOTICE, e o repositório não tem arquivo LICENSE de
-código. Nenhuma licença de código foi escolhida ou presumida. Enquanto isso não for decidido, valem os
-direitos reservados padrão.
+O código-fonte está sob a licença MIT (arquivo [LICENSE](LICENSE)), decidida pelo dono em 01/12/2026. A MIT não
+cobre os dados, os arquivos derivados de dados nem mídias de terceiros: esses seguem as seções deste NOTICE.
 
 ## Imagens e mídias de terceiros
 
@@ -49,6 +48,5 @@ das licenças acima; o tratamento delas será decidido à parte.
 
 ## Perguntas abertas para o dono
 
-1. Qual licença de código adotar (e adicionar `LICENSE`)? Hoje não há nenhuma.
-2. Confirmar a lista de diretórios derivados de FTN acima (itens sob "confirmação").
-3. Definir o tratamento de imagens e mídias de terceiros.
+1. Confirmar a lista de diretórios derivados de FTN acima (itens sob "confirmação").
+2. Definir o tratamento de imagens e mídias de terceiros.
