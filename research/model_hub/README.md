@@ -225,15 +225,50 @@ cache real do hub e são pulados se faltar.
   `meta.json.stale` fica verdadeiro se os dados atuais diferem dos do ajuste do champion.
 <!-- END wp_pregame -->
 
+<!-- BEGIN fg -->
+## FG esperado (`hub-fg`)
+
+```bash
+.venv/bin/python cli.py backtest fg [--force]          # MLflow experimento hub-fg; walk-forward por temporada, teste 2018..
+.venv/bin/python cli.py register fg                    # ajusta o selecionado em todos os chutes antes do corte -> hub-fg@champion
+.venv/bin/python cli.py predict fg                     # HUB/predictions/fg/<build_id>/{attempts_fg.parquet,meta.json}
+.venv/bin/python cli.py card fg --out docs/plans/model-hub-v1/cards/fg.md
+```
+
+- **Pergunta**: qual a chance de um kicker MÉDIO da liga converter este field goal, dadas distância, estádio, clima e
+  momento do jogo? Comparar o real com o esperado dá o FG acima do esperado (FGOE) de cada kicker.
+- **Dados**: colunas brutas do PBP lidas dos arquivos da aquisição do build atual (sha256 conferido), sem mudar
+  `features.py` (mudaria o `build_id` e invalidaria os champions congelados). 2011+, REG+POST. Alvo `made`: bloqueado ou
+  errado = 0. Distância fora de 15..80 jardas, resultado desconhecido ou jogada duplicada são erro explícito.
+- **Clima**: domo/teto fechado = 70 °F e 0 mph; ao ar livre usa a coluna numérica do nflverse, depois o texto livre
+  `weather` (em 2026 a coluna `temp` vem nula em ~2/3 dos chutes ao ar livre), depois constante com `weather_missing` = 1.
+  Altitude alta = DEN00 ou MEX00.
+- **Splits**: um por temporada de teste 2018..última, treino 2011..temporada−1.
+- **Candidatos** (logística sklearn com intercepto, C=1, termos padronizados com o treino; hiperparâmetros fixos):
+  `logit_hinge` (distância por partes com nós 30/40/50/55), `logit_hinge_ctx` (+ domo, grama, altitude, temperatura, vento,
+  clima ausente, temporada, fim de jogo apertado, playoff), `logit_hinge_ctx_dw` (+ distância × vento, frio abaixo de 40 °F).
+  **Baselines**: `league_rate` (taxa do treino) e `distance_logit` (só distância, linear).
+- **Regra fixada antes**: menor `log_loss` pooled entre candidatos, precisando bater o melhor baseline.
+- **Pyfunc** (`model_code/fg_pyfunc.py`): entrada bruta em `RAW_COLUMNS` (use `pf.raw_frame`); nulos levantam erro, nunca
+  são imputados na previsão. `params.json` em JSON puro, conferido por sha256.
+- **`predict fg`**: `attempts_fg.parquet` com todos os chutes e `p_source` = `walk_forward` (teste do backtest, previsão
+  da dobra), `champion_in_sample` (treino; não use para avaliar) ou `champion_prospective` (kickoff >= corte do FG).
+- **Corte próprio (H-D16)**: `2026-12-04T00:00:00Z`. O FG entrou no hub depois do corte global (H-D15) e foi desenhado
+  com dados até a semana 12 de 2026; o corte dele fica antes do 1º kickoff da semana 13. `backtest`, `register` e `card`
+  só usam chutes com kickoff < corte.
+<!-- END fg -->
+
 <!-- BEGIN prospective (H-D15) -->
 ## Avaliação prospectiva (`cli.py prospective <modelo>`)
 
 Corte fixo `2026-11-25T00:00:00Z` (H-D15), anterior ao 1º kickoff da semana 12 de 2026. `prospective/freeze.json` guarda,
-por modelo (`ep`, `ratings`, `wp_pregame`), a versão do champion e o `params_sha256` congelados; o comando recusa avaliar se
+por modelo (`ep`, `ratings`, `wp_pregame`, `fg`), a versão do champion e o `params_sha256` congelados; o comando recusa avaliar se
 o champion mudou. Avalia só jogos/jogadas com kickoff >= corte e grava uma execução `role=prospective` em `hub-<chave>`
 (idempotente por configuração; avaliação cumulativa). Sem dado após o corte: imprime "sem dados após o corte" e não grava
 nada. `--freeze` regrava a entrada do modelo com o champion atual, e é recusado se já houver dado >= corte. O
 `freeze.json` atual é PROVISÓRIO (champions de antes da reexecução final) e deve ser regravado pelo orquestrador.
+Modelos que entraram depois do corte global têm corte próprio em `prospective.MODEL_CUTOFFS`, gravado na entrada como
+`cutoff_utc` (FG: `2026-12-04T00:00:00Z`, H-D16).
 <!-- END prospective -->
 
 ## Publicação no site (`cli.py publish`, ADR-013)
