@@ -109,3 +109,6 @@ web-ui/risk-outcomes-dist/
 
 # Hub de modelos: cache nflverse, feature store e saídas locais (ver docs/plans/model-hub-v1)
 /editorial/local-artifacts/model-hub/
+
+# exporter do hub (ADR-013): diretórios temporários de uma escrita interrompida
+web-ui/public/data/.models-*

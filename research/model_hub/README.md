@@ -235,3 +235,11 @@ o champion mudou. Avalia só jogos/jogadas com kickoff >= corte e grava uma exec
 nada. `--freeze` regrava a entrada do modelo com o champion atual, e é recusado se já houver dado >= corte. O
 `freeze.json` atual é PROVISÓRIO (champions de antes da reexecução final) e deve ser regravado pelo orquestrador.
 <!-- END prospective -->
+
+## Publicação no site (`cli.py publish`, ADR-013)
+
+`cli.py publish --out web-ui/public/data/models` grava `index.json`, `wp_pregame.json`, `ratings.json` e `ep.json` a
+partir do build atual, dos champions congelados (conferidos contra `prospective/freeze.json`) e do backtest de origem de
+cada champion. Intervalos de 95% por bootstrap pareado reamostrando jogos (2000 reamostras, semente fixa). Escrita
+atômica; se só o `generatedAt` mudaria, nada é regravado. Contrato: [docs/model-hub-contract.md](../../docs/model-hub-contract.md).
+Rotina semanal: `acquire --season <ano>`, `build`, `publish`, revisar o diff, commitar.

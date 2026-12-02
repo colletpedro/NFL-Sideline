@@ -1,0 +1,851 @@
+{
+  "generatedAt": "2026-12-02T01:35:16Z",
+  "contract": "model-hub",
+  "schemaVersion": 1,
+  "dataThrough": {
+    "season": 2026,
+    "week": 12,
+    "lastGameUtc": "2026-12-01T01:15:00Z"
+  },
+  "buildSha256": "62a52f12c31d",
+  "key": "wp_pregame",
+  "name": "Pre-game win probability",
+  "question": "Before kickoff, how likely is the home team to win?",
+  "summary": "A logistic regression on pre-game Elo (in points of margin, updated game by game), home field, rest, division games and recent team form (EPA and point differential). Ties are excluded. The fitted coefficients are frozen; the Elo and form inputs keep updating with each result, using only games already played. The closing market is a reference, never an input.",
+  "target": "Home team wins (ties excluded)",
+  "champion": {
+    "version": 6,
+    "algorithm": "logit_combo",
+    "paramsSha256": "730aa9d216bf",
+    "codeSha256": "e41018ebe53a"
+  },
+  "backtest": {
+    "testSeasons": [
+      2018,
+      2026
+    ],
+    "splits": 184,
+    "selectionRule": "Lowest pooled log loss among candidates, required to beat the best baseline. Fixed before the backtest; the market is a reference outside the rule.",
+    "selected": "logit_combo",
+    "beatsBaselines": true,
+    "dataSha256": "f23d7e598a7d",
+    "metrics": [
+      "log_loss",
+      "brier",
+      "accuracy",
+      "auc"
+    ],
+    "rows": [
+      {
+        "model": "elo_direct",
+        "label": "Elo, no fitting",
+        "role": "candidate",
+        "selected": false,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.635743,
+          "brier": 0.222565,
+          "accuracy": 0.641327,
+          "auc": 0.690514
+        }
+      },
+      {
+        "model": "logit_asof",
+        "label": "Team form only",
+        "role": "candidate",
+        "selected": false,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.634966,
+          "brier": 0.222493,
+          "accuracy": 0.636287,
+          "auc": 0.690897
+        }
+      },
+      {
+        "model": "logit_combo",
+        "label": "Elo + context + team form",
+        "role": "candidate",
+        "selected": true,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.633437,
+          "brier": 0.221604,
+          "accuracy": 0.634187,
+          "auc": 0.694093
+        }
+      },
+      {
+        "model": "logit_elo",
+        "label": "Elo + home field",
+        "role": "candidate",
+        "selected": false,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.636522,
+          "brier": 0.222733,
+          "accuracy": 0.640487,
+          "auc": 0.690356
+        }
+      },
+      {
+        "model": "logit_elo_ctx",
+        "label": "Elo + context",
+        "role": "candidate",
+        "selected": false,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.636097,
+          "brier": 0.222633,
+          "accuracy": 0.637967,
+          "auc": 0.690315
+        }
+      },
+      {
+        "model": "market",
+        "label": "Closing market",
+        "role": "reference",
+        "selected": false,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.608881,
+          "brier": 0.210695,
+          "accuracy": 0.664007,
+          "auc": 0.724792
+        }
+      },
+      {
+        "model": "coin",
+        "label": "Coin flip (50%)",
+        "role": "baseline",
+        "selected": false,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.693147,
+          "brier": 0.25,
+          "accuracy": 0.5,
+          "auc": 0.5
+        }
+      },
+      {
+        "model": "home_rate",
+        "label": "Home win rate",
+        "role": "baseline",
+        "selected": false,
+        "n": 2381,
+        "metrics": {
+          "log_loss": 0.69072,
+          "brier": 0.24878,
+          "accuracy": 0.541999,
+          "auc": 0.492037
+        }
+      }
+    ],
+    "bySeason": [
+      {
+        "season": 2018,
+        "model": 0.613745,
+        "market": 0.613542,
+        "coin": 0.693147
+      },
+      {
+        "season": 2019,
+        "model": 0.642362,
+        "market": 0.616297,
+        "coin": 0.693147
+      },
+      {
+        "season": 2020,
+        "model": 0.626376,
+        "market": 0.589952,
+        "coin": 0.693147
+      },
+      {
+        "season": 2021,
+        "model": 0.659823,
+        "market": 0.623186,
+        "coin": 0.693147
+      },
+      {
+        "season": 2022,
+        "model": 0.629948,
+        "market": 0.604963,
+        "coin": 0.693147
+      },
+      {
+        "season": 2023,
+        "model": 0.65022,
+        "market": 0.62697,
+        "coin": 0.693147
+      },
+      {
+        "season": 2024,
+        "model": 0.618823,
+        "market": 0.589214,
+        "coin": 0.693147
+      },
+      {
+        "season": 2025,
+        "model": 0.634775,
+        "market": 0.606989,
+        "coin": 0.693147
+      },
+      {
+        "season": 2026,
+        "model": 0.616332,
+        "market": 0.608238,
+        "coin": 0.693147
+      }
+    ],
+    "calibration": {
+      "model": [
+        {
+          "pred": 0.256031,
+          "actual": 0.289916,
+          "n": 238
+        },
+        {
+          "pred": 0.373529,
+          "actual": 0.331933,
+          "n": 238
+        },
+        {
+          "pred": 0.442688,
+          "actual": 0.420168,
+          "n": 238
+        },
+        {
+          "pred": 0.498789,
+          "actual": 0.457983,
+          "n": 238
+        },
+        {
+          "pred": 0.554164,
+          "actual": 0.491597,
+          "n": 238
+        },
+        {
+          "pred": 0.599361,
+          "actual": 0.55042,
+          "n": 238
+        },
+        {
+          "pred": 0.646308,
+          "actual": 0.630252,
+          "n": 238
+        },
+        {
+          "pred": 0.697618,
+          "actual": 0.676471,
+          "n": 238
+        },
+        {
+          "pred": 0.754791,
+          "actual": 0.735294,
+          "n": 238
+        },
+        {
+          "pred": 0.839979,
+          "actual": 0.832636,
+          "n": 239
+        }
+      ],
+      "market": [
+        {
+          "pred": 0.227753,
+          "actual": 0.206751,
+          "n": 237
+        },
+        {
+          "pred": 0.336897,
+          "actual": 0.306723,
+          "n": 238
+        },
+        {
+          "pred": 0.405622,
+          "actual": 0.372385,
+          "n": 239
+        },
+        {
+          "pred": 0.473105,
+          "actual": 0.485232,
+          "n": 237
+        },
+        {
+          "pred": 0.5476,
+          "actual": 0.539749,
+          "n": 239
+        },
+        {
+          "pred": 0.5977,
+          "actual": 0.56962,
+          "n": 237
+        },
+        {
+          "pred": 0.643733,
+          "actual": 0.625,
+          "n": 240
+        },
+        {
+          "pred": 0.699586,
+          "actual": 0.699153,
+          "n": 236
+        },
+        {
+          "pred": 0.756876,
+          "actual": 0.752101,
+          "n": 238
+        },
+        {
+          "pred": 0.836073,
+          "actual": 0.858333,
+          "n": 240
+        }
+      ]
+    }
+  },
+  "prospective": {
+    "cutoffUtc": "2026-11-25T00:00:00Z",
+    "unit": "games",
+    "n": 16,
+    "nWithMarket": 16,
+    "metrics": {
+      "logLoss": 0.602349,
+      "accuracy": 0.625,
+      "hits": 10
+    },
+    "references": {
+      "market": {
+        "logLoss": 0.620721,
+        "modelLogLossSameGames": 0.602349,
+        "hits": 11,
+        "n": 16
+      },
+      "coin": {
+        "logLoss": 0.693147
+      }
+    },
+    "vsMarket": {
+      "diff": -0.018371,
+      "lo": -0.117165,
+      "hi": 0.093283,
+      "resamples": 2000,
+      "clusters": 16
+    },
+    "vsCoin": {
+      "diff": -0.090798,
+      "lo": -0.252635,
+      "hi": 0.084413,
+      "resamples": 2000,
+      "clusters": 16
+    },
+    "weekly": [
+      {
+        "season": 2026,
+        "week": 12,
+        "n": 16,
+        "model": 0.602349,
+        "modelSameGames": 0.602349,
+        "market": 0.620721,
+        "coin": 0.693147
+      }
+    ],
+    "games": [
+      {
+        "gameId": "2026_12_GB_LA",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-26T01:00:00Z",
+        "home": "LA",
+        "away": "GB",
+        "neutral": false,
+        "homeScore": 26,
+        "awayScore": 13,
+        "homeWon": true,
+        "pHomeModel": 0.7304,
+        "pHomeMarket": 0.5553,
+        "modelMinusMarketPp": 17.51,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_12_CHI_DET",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-26T18:00:00Z",
+        "home": "DET",
+        "away": "CHI",
+        "neutral": false,
+        "homeScore": 35,
+        "awayScore": 39,
+        "homeWon": false,
+        "pHomeModel": 0.6358,
+        "pHomeMarket": 0.4834,
+        "modelMinusMarketPp": 15.24,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_12_PHI_DAL",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-26T21:30:00Z",
+        "home": "DAL",
+        "away": "PHI",
+        "neutral": false,
+        "homeScore": 38,
+        "awayScore": 39,
+        "homeWon": false,
+        "pHomeModel": 0.7353,
+        "pHomeMarket": 0.7868,
+        "modelMinusMarketPp": -5.15,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_KC_BUF",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-27T01:20:00Z",
+        "home": "BUF",
+        "away": "KC",
+        "neutral": false,
+        "homeScore": 13,
+        "awayScore": 10,
+        "homeWon": true,
+        "pHomeModel": 0.6338,
+        "pHomeMarket": 0.5847,
+        "modelMinusMarketPp": 4.91,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_DEN_PIT",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-27T20:00:00Z",
+        "home": "PIT",
+        "away": "DEN",
+        "neutral": false,
+        "homeScore": 27,
+        "awayScore": 5,
+        "homeWon": true,
+        "pHomeModel": 0.4619,
+        "pHomeMarket": 0.3225,
+        "modelMinusMarketPp": 13.94,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_12_ATL_MIN",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T18:00:00Z",
+        "home": "MIN",
+        "away": "ATL",
+        "neutral": false,
+        "homeScore": 28,
+        "awayScore": 14,
+        "homeWon": true,
+        "pHomeModel": 0.6571,
+        "pHomeMarket": 0.73,
+        "modelMinusMarketPp": -7.3,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_BAL_HOU",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T18:00:00Z",
+        "home": "HOU",
+        "away": "BAL",
+        "neutral": false,
+        "homeScore": 26,
+        "awayScore": 23,
+        "homeWon": true,
+        "pHomeModel": 0.7797,
+        "pHomeMarket": 0.7222,
+        "modelMinusMarketPp": 5.75,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_NO_CIN",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T18:00:00Z",
+        "home": "CIN",
+        "away": "NO",
+        "neutral": false,
+        "homeScore": 19,
+        "awayScore": 9,
+        "homeWon": true,
+        "pHomeModel": 0.8124,
+        "pHomeMarket": 0.7988,
+        "modelMinusMarketPp": 1.36,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_NYG_IND",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T18:00:00Z",
+        "home": "IND",
+        "away": "NYG",
+        "neutral": false,
+        "homeScore": 30,
+        "awayScore": 34,
+        "homeWon": false,
+        "pHomeModel": 0.4083,
+        "pHomeMarket": 0.3289,
+        "modelMinusMarketPp": 7.94,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_NYJ_MIA",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T18:00:00Z",
+        "home": "MIA",
+        "away": "NYJ",
+        "neutral": false,
+        "homeScore": 12,
+        "awayScore": 23,
+        "homeWon": false,
+        "pHomeModel": 0.5527,
+        "pHomeMarket": 0.2775,
+        "modelMinusMarketPp": 27.52,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_12_TEN_JAX",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T18:00:00Z",
+        "home": "JAX",
+        "away": "TEN",
+        "neutral": false,
+        "homeScore": 37,
+        "awayScore": 20,
+        "homeWon": true,
+        "pHomeModel": 0.8979,
+        "pHomeMarket": 0.8754,
+        "modelMinusMarketPp": 2.26,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_NE_LAC",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T21:05:00Z",
+        "home": "LAC",
+        "away": "NE",
+        "neutral": false,
+        "homeScore": 10,
+        "awayScore": 35,
+        "homeWon": false,
+        "pHomeModel": 0.3445,
+        "pHomeMarket": 0.3845,
+        "modelMinusMarketPp": -4.01,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_SEA_SF",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T21:25:00Z",
+        "home": "SF",
+        "away": "SEA",
+        "neutral": false,
+        "homeScore": 20,
+        "awayScore": 17,
+        "homeWon": true,
+        "pHomeModel": 0.6,
+        "pHomeMarket": 0.4856,
+        "modelMinusMarketPp": 11.44,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_12_WAS_ARI",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-29T21:25:00Z",
+        "home": "ARI",
+        "away": "WAS",
+        "neutral": false,
+        "homeScore": 17,
+        "awayScore": 27,
+        "homeWon": false,
+        "pHomeModel": 0.3489,
+        "pHomeMarket": 0.2731,
+        "modelMinusMarketPp": 7.58,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_LV_CLE",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-11-30T01:20:00Z",
+        "home": "CLE",
+        "away": "LV",
+        "neutral": false,
+        "homeScore": 13,
+        "awayScore": 16,
+        "homeWon": false,
+        "pHomeModel": 0.6706,
+        "pHomeMarket": 0.7071,
+        "modelMinusMarketPp": -3.65,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_12_CAR_TB",
+        "season": 2026,
+        "week": 12,
+        "kickoffUtc": "2026-12-01T01:15:00Z",
+        "home": "TB",
+        "away": "CAR",
+        "neutral": false,
+        "homeScore": 20,
+        "awayScore": 38,
+        "homeWon": false,
+        "pHomeModel": 0.6206,
+        "pHomeMarket": 0.6292,
+        "modelMinusMarketPp": -0.86,
+        "largeGap": false
+      }
+    ],
+    "note": "Prospective samples are small: an interval that crosses zero means the data cannot tell the model and the reference apart yet."
+  },
+  "upcoming": {
+    "season": 2026,
+    "week": 13,
+    "games": [
+      {
+        "gameId": "2026_13_KC_LA",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-04T01:15:00Z",
+        "home": "LA",
+        "away": "KC",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.5993,
+        "pHomeMarket": 0.4601,
+        "modelMinusMarketPp": 13.92,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_13_CIN_CLE",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T18:00:00Z",
+        "home": "CLE",
+        "away": "CIN",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.272,
+        "pHomeMarket": 0.251,
+        "modelMinusMarketPp": 2.1,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_DET_ATL",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T18:00:00Z",
+        "home": "ATL",
+        "away": "DET",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.2343,
+        "pHomeMarket": 0.3115,
+        "modelMinusMarketPp": -7.72,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_GB_NO",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T18:00:00Z",
+        "home": "NO",
+        "away": "GB",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.4073,
+        "pHomeMarket": 0.2368,
+        "modelMinusMarketPp": 17.05,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_13_JAX_CHI",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T18:00:00Z",
+        "home": "CHI",
+        "away": "JAX",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.4629,
+        "pHomeMarket": 0.6331,
+        "modelMinusMarketPp": -17.03,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_13_LAC_TB",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T18:00:00Z",
+        "home": "TB",
+        "away": "LAC",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.7344,
+        "pHomeMarket": 0.7621,
+        "modelMinusMarketPp": -2.77,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_SF_NYG",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T18:00:00Z",
+        "home": "NYG",
+        "away": "SF",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.3349,
+        "pHomeMarket": 0.281,
+        "modelMinusMarketPp": 5.39,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_WAS_TEN",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T18:00:00Z",
+        "home": "TEN",
+        "away": "WAS",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.3603,
+        "pHomeMarket": 0.3051,
+        "modelMinusMarketPp": 5.52,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_MIA_DEN",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T21:05:00Z",
+        "home": "DEN",
+        "away": "MIA",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.7956,
+        "pHomeMarket": 0.8896,
+        "modelMinusMarketPp": -9.4,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_PHI_ARI",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T21:05:00Z",
+        "home": "ARI",
+        "away": "PHI",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.378,
+        "pHomeMarket": 0.3395,
+        "modelMinusMarketPp": 3.85,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_BUF_NE",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T21:25:00Z",
+        "home": "NE",
+        "away": "BUF",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.3527,
+        "pHomeMarket": 0.1982,
+        "modelMinusMarketPp": 15.45,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_13_CAR_MIN",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-06T21:25:00Z",
+        "home": "MIN",
+        "away": "CAR",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.5933,
+        "pHomeMarket": 0.7132,
+        "modelMinusMarketPp": -11.99,
+        "largeGap": true
+      },
+      {
+        "gameId": "2026_13_HOU_PIT",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-07T01:20:00Z",
+        "home": "PIT",
+        "away": "HOU",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.5096,
+        "pHomeMarket": 0.4264,
+        "modelMinusMarketPp": 8.32,
+        "largeGap": false
+      },
+      {
+        "gameId": "2026_13_DAL_SEA",
+        "season": 2026,
+        "week": 13,
+        "kickoffUtc": "2026-12-08T01:15:00Z",
+        "home": "SEA",
+        "away": "DAL",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "homeWon": null,
+        "pHomeModel": 0.6385,
+        "pHomeMarket": 0.724,
+        "modelMinusMarketPp": -8.54,
+        "largeGap": false
+      }
+    ]
+  },
+  "marketNotice": "Model minus market is not a betting edge or value. The model overrates the home team by about 2.5 percentage points (2018+) and does not see injuries, the starting quarterback, weather or late news; the closing market does. Gaps above 10 points most likely reflect information the model does not have.",
+  "largeGapThresholdPp": 10.0,
+  "limitations": [
+    "The model does not see injuries, the starting quarterback, weather, travel or roster moves.",
+    "It overrates the home team by about 2.5 percentage points since 2018.",
+    "Elo starts at zero for every team in 2011; early seasons are burn-in for training.",
+    "Hyperparameters were fixed on a 2013-2017 pilot and never tuned on test data."
+  ]
+}

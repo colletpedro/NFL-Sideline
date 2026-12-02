@@ -21,6 +21,9 @@ function SportsHeader({ updatedLabel, season, week }: SportsHeaderProps) {
           <Link to="/" className={`sports-nav-item ${pathname === "/" ? "active" : ""}`}>
             Games
           </Link>
+          <Link to="/models" className={`sports-nav-item ${pathname.startsWith("/models") ? "active" : ""}`}>
+            Models
+          </Link>
           <span className="sports-nav-item inert">Analysis</span>
           <span className="sports-nav-item inert">Markets</span>
           {week !== null && <span className="sports-nav-item inert">Week {String(week).padStart(2, "0")}</span>}

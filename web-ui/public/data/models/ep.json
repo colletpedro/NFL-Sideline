@@ -1,0 +1,349 @@
+{
+  "generatedAt": "2026-12-02T01:35:16Z",
+  "contract": "model-hub",
+  "schemaVersion": 1,
+  "dataThrough": {
+    "season": 2026,
+    "week": 12,
+    "lastGameUtc": "2026-12-01T01:15:00Z"
+  },
+  "buildSha256": "62a52f12c31d",
+  "key": "ep",
+  "name": "Expected points",
+  "question": "From this down, distance and field position, how many points is the drive worth?",
+  "summary": "A multinomial logistic regression over the seven possible next scores in the half (touchdown, field goal, safety, the same three for the opponent, or no score), with hinge terms for field position and time, and recent seasons weighted more (4-season half-life). Expected points is the probability-weighted sum of those outcomes. The nflverse EP model is the reference.",
+  "target": "Next score in the half (7 classes)",
+  "champion": {
+    "version": 6,
+    "algorithm": "logit_hinge_hl4",
+    "paramsSha256": "776f9a2e795a",
+    "codeSha256": "417be873306c"
+  },
+  "backtest": {
+    "testSeasons": [
+      2018,
+      2026
+    ],
+    "splits": 9,
+    "selectionRule": "Lowest pooled log loss among candidates, required to beat the best baseline. Fixed before the backtest; the nflverse model is a reference outside the rule.",
+    "selected": "logit_hinge_hl4",
+    "beatsBaselines": true,
+    "dataSha256": "f23d7e598a7d",
+    "metrics": [
+      "log_loss",
+      "brier",
+      "ep_mae",
+      "ep_bias"
+    ],
+    "rows": [
+      {
+        "model": "logit_basic",
+        "label": "Logistic, linear terms",
+        "role": "candidate",
+        "selected": false,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.433026,
+          "brier": 0.717612,
+          "ep_mae": 3.711825,
+          "ep_bias": 0.071947
+        }
+      },
+      {
+        "model": "logit_hinge",
+        "label": "Logistic with hinges",
+        "role": "candidate",
+        "selected": false,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.282598,
+          "brier": 0.663383,
+          "ep_mae": 3.666201,
+          "ep_bias": 0.079265
+        }
+      },
+      {
+        "model": "logit_hinge_hl2",
+        "label": "Logistic, hinges, 2-season half-life",
+        "role": "candidate",
+        "selected": false,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.282367,
+          "brier": 0.662962,
+          "ep_mae": 3.65985,
+          "ep_bias": 0.030028
+        }
+      },
+      {
+        "model": "logit_hinge_hl4",
+        "label": "Logistic, hinges, 4-season half-life",
+        "role": "candidate",
+        "selected": true,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.282215,
+          "brier": 0.663054,
+          "ep_mae": 3.662093,
+          "ep_bias": 0.048692
+        }
+      },
+      {
+        "model": "logit_state",
+        "label": "Logistic, game state",
+        "role": "candidate",
+        "selected": false,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.299717,
+          "brier": 0.671202,
+          "ep_mae": 3.662015,
+          "ep_bias": 0.071791
+        }
+      },
+      {
+        "model": "nflverse",
+        "label": "nflverse EP model",
+        "role": "reference",
+        "selected": false,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.267824,
+          "brier": 0.655757,
+          "ep_mae": 3.646264,
+          "ep_bias": -0.0098
+        }
+      },
+      {
+        "model": "freq",
+        "label": "Class frequencies",
+        "role": "baseline",
+        "selected": false,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.523112,
+          "brier": 0.755095,
+          "ep_mae": 4.133742,
+          "ep_bias": 0.193803
+        }
+      },
+      {
+        "model": "freq_field_down",
+        "label": "Frequencies by field zone and down",
+        "role": "baseline",
+        "selected": false,
+        "n": 350829,
+        "metrics": {
+          "log_loss": 1.426469,
+          "brier": 0.714624,
+          "ep_mae": 3.733359,
+          "ep_bias": 0.087106
+        }
+      }
+    ],
+    "calibration": {
+      "model": [
+        {
+          "pred": -0.917362,
+          "actual": -0.789243,
+          "n": 35083
+        },
+        {
+          "pred": 0.217615,
+          "actual": 0.190776,
+          "n": 35083
+        },
+        {
+          "pred": 0.707101,
+          "actual": 0.770316,
+          "n": 35083
+        },
+        {
+          "pred": 1.121534,
+          "actual": 1.220819,
+          "n": 35083
+        },
+        {
+          "pred": 1.546501,
+          "actual": 1.547631,
+          "n": 35082
+        },
+        {
+          "pred": 2.031272,
+          "actual": 2.066956,
+          "n": 35083
+        },
+        {
+          "pred": 2.574284,
+          "actual": 2.65231,
+          "n": 35083
+        },
+        {
+          "pred": 3.186538,
+          "actual": 3.200867,
+          "n": 35083
+        },
+        {
+          "pred": 3.974463,
+          "actual": 4.044466,
+          "n": 35083
+        },
+        {
+          "pred": 5.159543,
+          "actual": 5.183508,
+          "n": 35083
+        }
+      ],
+      "nflverse": [
+        {
+          "pred": -0.823946,
+          "actual": -0.850782,
+          "n": 35083
+        },
+        {
+          "pred": 0.214274,
+          "actual": 0.184363,
+          "n": 35083
+        },
+        {
+          "pred": 0.755506,
+          "actual": 0.768834,
+          "n": 35083
+        },
+        {
+          "pred": 1.202963,
+          "actual": 1.217912,
+          "n": 35083
+        },
+        {
+          "pred": 1.641361,
+          "actual": 1.556582,
+          "n": 35082
+        },
+        {
+          "pred": 2.118359,
+          "actual": 2.03714,
+          "n": 35083
+        },
+        {
+          "pred": 2.643979,
+          "actual": 2.655674,
+          "n": 35083
+        },
+        {
+          "pred": 3.225658,
+          "actual": 3.237779,
+          "n": 35083
+        },
+        {
+          "pred": 4.019898,
+          "actual": 4.082034,
+          "n": 35083
+        },
+        {
+          "pred": 5.188355,
+          "actual": 5.198871,
+          "n": 35083
+        }
+      ]
+    }
+  },
+  "curve": {
+    "season": 2026,
+    "situation": "1st and 10",
+    "points": [
+      {
+        "yardsToGoal": 15,
+        "model": 4.798,
+        "nflverse": 4.76,
+        "n": 726
+      },
+      {
+        "yardsToGoal": 25,
+        "model": 4.202,
+        "nflverse": 4.133,
+        "n": 828
+      },
+      {
+        "yardsToGoal": 35,
+        "model": 3.488,
+        "nflverse": 3.469,
+        "n": 1007
+      },
+      {
+        "yardsToGoal": 45,
+        "model": 2.769,
+        "nflverse": 2.822,
+        "n": 1184
+      },
+      {
+        "yardsToGoal": 55,
+        "model": 2.249,
+        "nflverse": 2.27,
+        "n": 1317
+      },
+      {
+        "yardsToGoal": 65,
+        "model": 1.64,
+        "nflverse": 1.651,
+        "n": 1734
+      },
+      {
+        "yardsToGoal": 75,
+        "model": 1.121,
+        "nflverse": 1.166,
+        "n": 1338
+      },
+      {
+        "yardsToGoal": 85,
+        "model": 0.544,
+        "nflverse": 0.57,
+        "n": 855
+      },
+      {
+        "yardsToGoal": 95,
+        "model": -0.097,
+        "nflverse": -0.004,
+        "n": 294
+      }
+    ]
+  },
+  "prospective": {
+    "cutoffUtc": "2026-11-25T00:00:00Z",
+    "unit": "plays",
+    "n": 2312,
+    "games": 16,
+    "metrics": {
+      "logLoss": 1.317908,
+      "epBias": -0.29881
+    },
+    "references": {
+      "nflverse": {
+        "logLoss": 1.307743,
+        "epBias": -0.345617
+      }
+    },
+    "vsNflverse": {
+      "diff": 0.010166,
+      "lo": -0.004832,
+      "hi": 0.024914,
+      "resamples": 2000,
+      "clusters": 16
+    },
+    "weekly": [
+      {
+        "season": 2026,
+        "week": 12,
+        "n": 2312,
+        "model": 1.317908,
+        "nflverse": 1.307743
+      }
+    ],
+    "note": "Prospective samples are small: an interval that crosses zero means the data cannot tell the model and the reference apart yet."
+  },
+  "limitations": [
+    "Trained on 2011+ plays; scoring has drifted up over time, which recency weights only partly absorb.",
+    "No team strength, weather or player information: it describes an average offense.",
+    "Plays are clustered in games and drives, so play counts overstate the effective sample size."
+  ]
+}

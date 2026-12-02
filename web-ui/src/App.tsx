@@ -1,7 +1,11 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import MatchupDashboard from "./pages/MatchupDashboard";
+const ModelsOverview = lazy(() => import("./features/model-hub/pages").then((m) => ({ default: m.ModelsOverview })));
+const ModelDetailPage = lazy(() => import("./features/model-hub/pages").then((m) => ({ default: m.ModelDetailPage })));
+const modelsFallback = <div className="page-state" role="status">Loading models…</div>;
 
 function App() {
   return (
@@ -10,6 +14,8 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/game/:id" element={<MatchupDashboard />} />
+          <Route path="/models" element={<Suspense fallback={modelsFallback}><ModelsOverview /></Suspense>} />
+          <Route path="/models/:key" element={<Suspense fallback={modelsFallback}><ModelDetailPage /></Suspense>} />
         </Routes>
       </Layout>
     </BrowserRouter>

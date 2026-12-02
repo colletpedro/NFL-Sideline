@@ -176,6 +176,19 @@ def add_prospective(sub):
     p.set_defaults(func=run)
 
 
+@register_command("publish")
+def add_publish(sub):
+    p = sub.add_parser("publish", help="grava os JSON públicos do hub para o site (ADR-013)")
+    p.add_argument("--out", required=True, help="diretório de saída, p. ex. web-ui/public/data/models")
+    p.add_argument("--build", help="id (ou prefixo) do build; padrão: o atual")
+    _add_home(p)
+
+    def run(args):
+        import publish
+        publish.cmd_publish(args)
+    p.set_defaults(func=run)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cli.py", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
