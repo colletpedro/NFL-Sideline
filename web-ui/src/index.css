@@ -1595,8 +1595,12 @@ a.sports-nav-item:hover {
     gap: 14px;
   }
 
-  .sports-nav {
+  .sports-nav-item.inert {
     display: none;
+  }
+
+  .sports-nav-item {
+    padding: 0 7px;
   }
 
   .sports-meta .updated {

@@ -1,0 +1,73 @@
+# Contrato público do hub de modelos
+
+Decisão: [ADR-013](adr/013-model-hub-publication.md). Arquivos estáticos em `web-ui/public/data/models/`, lidos pelas
+rotas `/models` e `/models/:key` do site. O contrato é independente do [contrato dos snapshots](static-snapshot-contract.md):
+cada arquivo traz `contract: "model-hub"` e `schemaVersion: 1`. O cliente (`web-ui/src/services/modelHub.ts`) recusa
+qualquer outro par; uma mudança incompatível exige `schemaVersion: 2` e suporte explícito no cliente.
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `index.json` | Semana dos dados, corte prospectivo e um resumo por modelo (`key`, `name`, `question`, `champion`, `headline`) |
+| `wp_pregame.json` | WP pré-jogo: backtest, prospectiva jogo a jogo, próxima semana e aviso de mercado |
+| `ratings.json` | Ratings: backtest, prospectiva, ranking de forças e margem prevista da próxima semana |
+| `ep.json` | Expected points: backtest com calibração, curva em 1ª e 10 e prospectiva por semana |
+
+Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_publish.py`).
+
+## Campos comuns
+
+- `generatedAt`: timestamp UTC (`YYYY-MM-DDTHH:MM:SSZ`). Só muda quando o conteúdo muda.
+- `dataThrough`: `season`, `week` e `lastGameUtc` do último jogo completo nos dados.
+- `buildSha256`: prefixo de 12 caracteres do build do feature store.
+- `champion` (por modelo): `version` no registro, `algorithm` selecionado, `paramsSha256` e `codeSha256` (prefixos).
+
+## Detalhe de um modelo
+
+- `name`, `question`, `summary`, `target`, `limitations[]`: textos públicos em inglês.
+- `backtest`: `testSeasons` (primeira e última), `splits`, `selectionRule` (fixada antes do teste), `selected`,
+  `beatsBaselines`, `dataSha256`, `metrics[]` e `rows[]` com `model`, `label`, `role` (`candidate`, `baseline` ou
+  `reference`), `selected`, `n` e `metrics`. Opcionais: `bySeason[]` (métrica primária por temporada) e
+  `calibration` (decis com `pred`, `actual`, `n`).
+- `prospective`: `cutoffUtc` (fixo em `2026-11-25T00:00:00Z`, decisão H-D15), `unit`, `n`, `metrics` (inclui `hits`,
+  quantos jogos o lado do modelo acertou), `references`, `weekly[]` (uma linha por semana com `n` e cada série), `note`
+  e um ou mais intervalos `vs<Referência>`. WP e ratings trazem também `nWithMarket` (jogos com linha de mercado) e,
+  em `references.market`, o modelo medido só nesses jogos (`modelLogLossSameGames` ou `modelRmseSameGames`); a série
+  semanal correspondente é `modelSameGames`. EP traz `games` (jogos que contêm as jogadas).
+- `headline` (no `index.json`): modelo e referência medidos sempre nos mesmos jogos; `n` é o número desses jogos.
+
+Intervalo (`vsMarket`, `vsCoin`, `vsZero`, `vsNflverse`): `diff` = modelo − referência na métrica de perda (log loss
+ou RMSE), com `lo` e `hi` do intervalo de 95% por bootstrap pareado que reamostra jogos inteiros (`resamples` = 2000,
+semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `null` sem jogos comparáveis.
+
+## Específicos
+
+- WP pré-jogo: jogos com `pHomeModel`, `pHomeMarket` (probabilidade justa do moneyline por remoção proporcional da
+  margem, ou `null`), `modelMinusMarketPp` (`null` se faltar um dos dois), `largeGap` (|diferença| acima de
+  `largeGapThresholdPp`, hoje 10) e `homeWon` (`null` em jogo futuro ou empate). `marketNotice` acompanha sempre a
+  diferença. `upcoming` é a próxima semana com jogos pendentes; ali o mercado é a última linha na publicação, não a
+  de fechamento.
+- Ratings: `ranking.asOfUtc` (kickoff do último jogo considerado) e `ranking.teams[]` com `rank`, `team`, `rating` (Elo online até o último jogo completo, com os
+  hiperparâmetros do champion), `ratingAtFreeze` (champion congelado) e o retrospecto da temporada. Jogos com
+  `predMargin` (champion congelado), `spread` (mesmo sinal: positivo = mandante favorito) e `actualMargin`.
+- EP: `curve.points[]` com o EP médio do modelo e do nflverse em 1ª e 10 por faixa de 10 jardas (`yardsToGoal` é o
+  centro da faixa). É descritivo, não uma métrica de desempenho.
+
+## Regras
+
+- A diferença modelo − mercado nunca é rotulada como edge, vantagem ou valor fora do `marketNotice` (testado no
+  exporter e no web-ui).
+- Proibido: caminhos locais, IDs de execução do MLflow, prompts, credenciais e qualquer dado fora do nflverse.
+- Times seguem as siglas atuais do nflverse (`LA` para os Rams).
+
+## Publicar
+
+```bash
+research/model_hub/.venv/bin/python research/model_hub/cli.py acquire --season 2026
+research/model_hub/.venv/bin/python research/model_hub/cli.py build
+research/model_hub/.venv/bin/python research/model_hub/cli.py publish --out web-ui/public/data/models
+```
+
+Revise o diff dos JSON, rode `pytest research/model_hub/tests/test_publish.py` e os testes do web-ui, e commite. O
+merge em `main` publica em produção pela Vercel.

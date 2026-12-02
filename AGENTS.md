@@ -74,6 +74,7 @@ nflverse (nflreadpy) -> local Parquet (etl-pipeline/data/raw/{schedules,pbp}/sea
 
 ### web-ui (`web-ui/`)
 - Routes: `/` (`pages/Home`) and `/game/:id` (`pages/MatchupDashboard`). Pages/components depend only on the `NflDataClient` interface (`services/dataClient.ts`), never on Axios.
+- Model lab routes `/models` and `/models/:key` (`features/model-hub/`, lazy-loaded) read static `/data/models/*.json` in every mode through `services/modelHub.ts` (ADR-013, `docs/model-hub-contract.md`); those files are written by `research/model_hub/cli.py publish`, not by the Java exporter.
 - The concrete client is chosen at build time via the `#runtime-client` Vite alias (`build/runtime-client-mode.ts`): `vite build` or production mode → `runtimeClient.production.ts` (`StaticNflDataClient`, GET-only, reads `/data/manifest.json` + `/data/seasons/{season}.json`, in-memory cache, assembles `GameDetail` in memory); otherwise → `runtimeClient.development.ts` (`ApiNflDataClient`, Spring API, honors `VITE_API_BASE_URL`). Production must not be redirectable by any `VITE_*` var.
 - Default season/`generatedAt` come from the manifest (or `/api/v1/publication` in dev). Initial week selection is date-based (UTC) in `services/calendar.ts`, independent of odds/analyses.
 - UI must never fabricate a favorite, confidence, or edge without a valid fair probability; games without market render in a neutral state; missing PBP means missing metrics (no fallback to another season).

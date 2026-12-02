@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-02T01:35:16Z",
+  "contract": "model-hub",
+  "schemaVersion": 1,
+  "dataThrough": {
+    "season": 2026,
+    "week": 12,
+    "lastGameUtc": "2026-12-01T01:15:00Z"
+  },
+  "buildSha256": "62a52f12c31d",
+  "prospective": {
+    "cutoffUtc": "2026-11-25T00:00:00Z",
+    "rule": "Champions were frozen before the first kickoff of week 12, 2026. Nothing was chosen with games played after the cutoff."
+  },
+  "models": [
+    {
+      "key": "wp_pregame",
+      "name": "Pre-game win probability",
+      "question": "Before kickoff, how likely is the home team to win?",
+      "champion": {
+        "version": 6,
+        "algorithm": "logit_combo",
+        "paramsSha256": "730aa9d216bf",
+        "codeSha256": "e41018ebe53a"
+      },
+      "headline": {
+        "metric": "logLoss",
+        "label": "Log loss since the freeze",
+        "value": 0.602349,
+        "reference": {
+          "label": "Closing market",
+          "value": 0.620721
+        },
+        "n": 16,
+        "unit": "games with a market line",
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "key": "ratings",
+      "name": "Team ratings",
+      "question": "How many points better is each team, and what margin should we expect?",
+      "champion": {
+        "version": 3,
+        "algorithm": "elo",
+        "paramsSha256": "de248fb1e6b2",
+        "codeSha256": "1326620eff80"
+      },
+      "headline": {
+        "metric": "rmse",
+        "label": "Margin RMSE since the freeze",
+        "value": 11.355862,
+        "reference": {
+          "label": "Closing spread",
+          "value": 11.410658
+        },
+        "n": 16,
+        "unit": "games with a market line",
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "key": "ep",
+      "name": "Expected points",
+      "question": "From this down, distance and field position, how many points is the drive worth?",
+      "champion": {
+        "version": 6,
+        "algorithm": "logit_hinge_hl4",
+        "paramsSha256": "776f9a2e795a",
+        "codeSha256": "417be873306c"
+      },
+      "headline": {
+        "metric": "logLoss",
+        "label": "Log loss since the freeze",
+        "value": 1.317908,
+        "reference": {
+          "label": "nflverse EP",
+          "value": 1.307743
+        },
+        "n": 2312,
+        "unit": "plays",
+        "lowerIsBetter": true
+      }
+    }
+  ]
+}

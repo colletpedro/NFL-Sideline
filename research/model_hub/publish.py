@@ -1,0 +1,545 @@
+"""Exporter público do hub de modelos (ADR-013): grava `index.json`, `wp_pregame.json`, `ratings.json` e `ep.json`.
+
+Contrato: `docs/model-hub-contract.md` (`contract: "model-hub"`, `schemaVersion: 1`, independente dos snapshots).
+Lê só o feature store, os champions e o backtest de origem de cada champion no MLflow local; sem rede, banco ou Gemini.
+Textos públicos em inglês (o site é em inglês). Escrita atômica: diretório irmão temporário + troca; se só o
+`generatedAt` mudaria, os arquivos ficam intocados.
+
+Regras públicas (GUARDRAILS do hub): modelo − mercado nunca é edge/vantagem/valor e sai sempre com `MARKET_NOTICE`;
+sem probabilidade justa válida o mercado é `null`; nada de caminhos locais, IDs de execução do MLflow ou segredos.
+
+    cli.py publish --out web-ui/public/data/models [--build ID]
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from mlflow import MlflowClient
+
+import hubtrack
+import prospective as PR
+
+SCHEMA_VERSION = 1
+CONTRACT = "model-hub"
+FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json")
+BOOTSTRAP_B = 2000
+BOOTSTRAP_SEED = 20261125
+DIGITS = 6
+HASH_PREFIX = 12
+LARGE_GAP_PP = 10.0  # = models.wp_pregame.LARGE_DISAGREEMENT_PP (testado)
+
+MARKET_NOTICE = (
+    "Model minus market is not a betting edge or value. The model overrates the home team by about 2.5 percentage "
+    "points (2018+) and does not see injuries, the starting quarterback, weather or late news; the closing market "
+    "does. Gaps above 10 points most likely reflect information the model does not have.")
+LARGE_GAP_NOTE = "Likely information the model does not have"
+SMALL_SAMPLE_NOTE = ("Prospective samples are small: an interval that crosses zero means the data cannot tell the "
+                     "model and the reference apart yet.")
+
+
+class PublishError(RuntimeError):
+    pass
+
+
+# ------------------------------------------------------------------ utilidades
+
+def _r(v, digits: int = DIGITS):
+    """Arredonda para JSON estável; NaN/inf/None viram null."""
+    if v is None:
+        return None
+    v = float(v)
+    return round(v, digits) if np.isfinite(v) else None
+
+
+def _iso(ts) -> str | None:
+    if ts is None or pd.isna(ts):
+        return None
+    return pd.Timestamp(ts).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _short(h) -> str | None:
+    return h[:HASH_PREFIX] if h else None
+
+
+def cluster_bootstrap(model_loss, ref_loss, clusters, transform: str = "mean", b: int = BOOTSTRAP_B,
+                      seed: int = BOOTSTRAP_SEED) -> dict:
+    """IC de 95% da diferença (modelo − referência) por bootstrap pareado reamostrando CLUSTERS (jogos) com reposição.
+
+    `model_loss`/`ref_loss`: perda por unidade (jogo ou jogada), alinhadas. `transform="mean"` compara perdas médias
+    (log loss); `"sqrt"` compara a raiz da média (RMSE a partir de erros quadráticos). Negativo = modelo melhor."""
+    m = np.asarray(model_loss, dtype="float64")
+    r = np.asarray(ref_loss, dtype="float64")
+    c = pd.Series(np.asarray(clusters)).reset_index(drop=True)
+    if not (len(m) == len(r) == len(c)) or len(m) == 0:
+        raise PublishError("bootstrap: tamanhos diferentes ou vazios")
+    if not (np.isfinite(m).all() and np.isfinite(r).all()):
+        raise PublishError("bootstrap: perda não finita")
+    codes, uniq = pd.factorize(c, sort=True)
+    k = len(uniq)
+    sm = np.bincount(codes, weights=m, minlength=k)
+    sr = np.bincount(codes, weights=r, minlength=k)
+    n = np.bincount(codes, minlength=k).astype("float64")
+    f = np.sqrt if transform == "sqrt" else (lambda x: x)
+    point = float(f(sm.sum() / n.sum()) - f(sr.sum() / n.sum()))
+    rng = np.random.default_rng(seed)
+    w = rng.multinomial(k, np.full(k, 1.0 / k), size=b).astype("float64")
+    nn = w @ n
+    diffs = f((w @ sm) / nn) - f((w @ sr) / nn)
+    lo, hi = np.quantile(diffs, [0.025, 0.975])
+    return {"diff": _r(point), "lo": _r(lo), "hi": _r(hi), "resamples": b, "clusters": int(k)}
+
+
+def binary_log_loss(y, p) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype="float64"), 1e-15, 1 - 1e-15)
+    y = np.asarray(y, dtype="float64")
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+def multiclass_log_loss(y_idx, P) -> np.ndarray:
+    P = np.clip(np.asarray(P, dtype="float64"), 1e-15, 1.0)
+    P = P / P.sum(axis=1, keepdims=True)
+    return -np.log(P[np.arange(len(P)), np.asarray(y_idx, dtype="int64")])
+
+
+def weekly(frame: pd.DataFrame, cols: dict, transform: str = "mean") -> list:
+    """Uma linha por (season, week): n e a métrica de cada coluna de perda em `cols` ({nome público: coluna})."""
+    f = np.sqrt if transform == "sqrt" else (lambda x: x)
+    rows = []
+    for (s, w), g in frame.groupby(["season", "week"], sort=True):
+        row = {"season": int(s), "week": int(w), "n": int(len(g))}
+        for name, col in cols.items():
+            v = g[col].dropna()
+            row[name] = _r(f(v.mean())) if len(v) else None
+        rows.append(row)
+    return rows
+
+
+# ------------------------------------------------------------------ MLflow
+
+def champion_info(exp_key: str) -> tuple[object, dict]:
+    """(versão do modelo, dados públicos do champion)."""
+    hubtrack.configure()
+    mv = MlflowClient().get_model_version_by_alias(hubtrack.experiment_name(exp_key), "champion")
+    return mv, {"version": int(mv.version), "algorithm": mv.tags.get("selected_model"),
+                "paramsSha256": _short(mv.tags.get("params_sha256")),
+                "codeSha256": _short(mv.tags.get("model_code_sha256"))}
+
+
+def _artifact_json(client: MlflowClient, run_id: str, path: str):
+    """Artefato JSON do backtest; ausente ou ilegível é erro (o contrato publica esses gráficos)."""
+    try:
+        return json.loads(Path(client.download_artifacts(run_id, path)).read_text())
+    except Exception as exc:
+        raise PublishError(f"artefato {path} do backtest ausente ou ilegível: {exc}") from exc
+
+
+def backtest_section(mv, metrics: list, rule: str, labels: dict) -> dict:
+    """Tabela pooled do backtest de origem do champion: modelo, papel, n e métricas."""
+    client = MlflowClient()
+    src = mv.tags.get("source_run_id")
+    if not src:
+        raise PublishError("champion sem source_run_id")
+    run = client.get_run(src)
+    cfg = _artifact_json(client, src, "config.json")
+    pooled: dict = {}
+    for k, v in run.data.metrics.items():
+        name, metric = k.split(".", 1)
+        pooled.setdefault(name, {})[metric] = v
+    selected = run.data.tags.get("selected_model")
+    rank = {"candidate": 0, "reference": 1, "baseline": 2}
+    rows = []
+    for m in sorted(cfg["models"], key=lambda m: (rank.get(m["role"], 3), m["name"])):
+        p = pooled.get(m["name"], {})
+        rows.append({"model": m["name"], "label": labels.get(m["name"]), "role": m["role"],
+                     "selected": m["name"] == selected, "n": int(p.get("n", 0)),
+                     "metrics": {k: _r(p.get(k)) for k in metrics}})
+    seasons = sorted({int(s["test"][0]) if s["test_kind"] != "seasons" else int(t)
+                      for s in cfg["splits"] for t in ([s["test"][0]] if s["test_kind"] != "seasons" else s["test"])})
+    return {"testSeasons": [seasons[0], seasons[-1]], "splits": len(cfg["splits"]), "selectionRule": rule,
+            "selected": selected, "beatsBaselines": run.data.tags.get("beats_baselines") == "true",
+            "dataSha256": _short(run.data.tags.get("data_id")), "metrics": metrics, "rows": rows}
+
+
+def by_season(mv, models: dict, metric: str) -> list:
+    """Métrica por temporada (`by_season.json`) de cada modelo em `models` ({nome do artefato: chave pública})."""
+    client = MlflowClient()
+    src = mv.tags["source_run_id"]
+    out: dict = {}
+    for name, key in models.items():
+        d = _artifact_json(client, src, f"extras/{name}/by_season.json")
+        for row in d["rows"]:
+            out.setdefault(int(row["season"]), {"season": int(row["season"])})[key] = _r(row.get(metric))
+    return [out[s] for s in sorted(out)]
+
+
+def calibration(mv, models: dict, artifact: str) -> dict:
+    """Curvas de calibração (decis) do backtest: {chave pública: [{pred, actual, n}]}."""
+    client = MlflowClient()
+    src = mv.tags["source_run_id"]
+    out = {}
+    for name, key in models.items():
+        d = _artifact_json(client, src, f"extras/{name}/{artifact}")
+        out[key] = [{"pred": _r(r["pred_mean"]), "actual": _r(r["actual_mean"]), "n": int(r["n"])} for r in d["rows"]]
+    return out
+
+
+# ------------------------------------------------------------------ WP pré-jogo
+
+WP_LABELS = {"logit_combo": "Elo + context + team form", "logit_elo": "Elo + home field", "logit_elo_ctx": "Elo + context",
+             "logit_asof": "Team form only", "elo_direct": "Elo, no fitting", "coin": "Coin flip (50%)",
+             "home_rate": "Home win rate", "market": "Closing market"}
+
+
+def wp_section(build_id, home) -> tuple[dict, dict]:
+    from models import wp_pregame as WP
+    allg, info = WP.load_games(build_id, home)
+    mv, champ = champion_info(WP.EXP_KEY)
+    params, _ = WP.champion_params()
+    p_all = WP.predict_rows(params, allg)
+    mk_all = WP.pf.market_prob(allg["home_moneyline"], allg["away_moneyline"])
+    g = allg.assign(p_model=p_all, p_market=mk_all)
+
+    post = g[g["completed"] & ~g["tie"] & PR.after_cutoff(g["kickoff_utc"]).to_numpy()].reset_index(drop=True)
+    if not np.isfinite(post["p_model"]).all():
+        raise PublishError("WP: jogo prospectivo sem previsão do champion")
+    y = post["home_win"].to_numpy(dtype="float64")
+    post["ll_model"] = binary_log_loss(y, post["p_model"])
+    post["ll_coin"] = binary_log_loss(y, np.full(len(post), 0.5))
+    has_mk = np.isfinite(post["p_market"].to_numpy(dtype="float64"))
+    post["ll_market"] = np.where(has_mk, binary_log_loss(y, np.where(has_mk, post["p_market"], 0.5)), np.nan)
+    on_mk = post[has_mk]
+    hit = ((post["p_model"] > 0.5) == (y == 1)).to_numpy()
+    mk_hit = ((on_mk["p_market"] > 0.5) == (on_mk["home_win"] == 1)).to_numpy()
+    prospective = {
+        "cutoffUtc": PR.CUTOFF_UTC, "unit": "games", "n": int(len(post)), "nWithMarket": int(has_mk.sum()),
+        "metrics": {"logLoss": _r(post["ll_model"].mean()), "accuracy": _r(hit.mean()) if len(post) else None,
+                    "hits": int(hit.sum())},
+        "references": {"market": {"logLoss": _r(on_mk["ll_market"].mean()) if len(on_mk) else None,
+                                  "modelLogLossSameGames": _r(on_mk["ll_model"].mean()) if len(on_mk) else None,
+                                  "hits": int(mk_hit.sum()), "n": int(len(on_mk))},
+                       "coin": {"logLoss": _r(post["ll_coin"].mean())}},
+        "vsMarket": cluster_bootstrap(on_mk["ll_model"], on_mk["ll_market"], on_mk["game_id"]) if len(on_mk) else None,
+        "vsCoin": cluster_bootstrap(post["ll_model"], post["ll_coin"], post["game_id"]) if len(post) else None,
+        "weekly": weekly(post.assign(ll_model_mk=post["ll_model"].where(has_mk)),
+                         {"model": "ll_model", "modelSameGames": "ll_model_mk", "market": "ll_market", "coin": "ll_coin"}),
+        "games": [_wp_game(r) for r in post.sort_values(["kickoff_utc", "game_id"]).itertuples()],
+        "note": SMALL_SAMPLE_NOTE}
+
+    nxt = info["next_week"]
+    upcoming = None
+    if nxt:
+        u = g[(g["season"] == nxt[0]) & (g["week"] == nxt[1]) & ~g["completed"]].sort_values(["kickoff_utc", "game_id"])
+        upcoming = {"season": nxt[0], "week": nxt[1], "games": [_wp_game(r) for r in u.itertuples()]}
+
+    detail = {"key": "wp_pregame", "name": "Pre-game win probability",
+              "question": "Before kickoff, how likely is the home team to win?",
+              "summary": ("A logistic regression on pre-game Elo (in points of margin, updated game by game), home field, "
+                          "rest, division games and recent team form (EPA and point differential). Ties are excluded. "
+                          "The fitted coefficients are frozen; the Elo and form inputs keep updating with each result, "
+                          "using only games already played. The closing market is a reference, never an input."),
+              "target": "Home team wins (ties excluded)", "champion": champ,
+              "backtest": {**backtest_section(mv, ["log_loss", "brier", "accuracy", "auc"],
+                                              "Lowest pooled log loss among candidates, required to beat the best baseline. "
+                                              "Fixed before the backtest; the market is a reference outside the rule.",
+                                              WP_LABELS),
+                           "bySeason": by_season(mv, {params_selected(mv): "model", "market": "market", "coin": "coin"},
+                                                 "log_loss"),
+                           "calibration": calibration(mv, {params_selected(mv): "model", "market": "market"},
+                                                      "calibration.json")},
+              "prospective": prospective, "upcoming": upcoming,
+              "marketNotice": MARKET_NOTICE, "largeGapThresholdPp": WP.LARGE_DISAGREEMENT_PP,
+              "limitations": [
+                  "The model does not see injuries, the starting quarterback, weather, travel or roster moves.",
+                  "It overrates the home team by about 2.5 percentage points since 2018.",
+                  "Elo starts at zero for every team in 2011; early seasons are burn-in for training.",
+                  "Hyperparameters were fixed on a 2013-2017 pilot and never tuned on test data."]}
+    mk = prospective["references"]["market"]
+    head = {"metric": "logLoss", "label": "Log loss since the freeze", "value": mk["modelLogLossSameGames"],
+            "reference": {"label": "Closing market", "value": mk["logLoss"]},
+            "n": mk["n"], "unit": "games with a market line", "lowerIsBetter": True}
+    return detail, head
+
+
+def params_selected(mv) -> str:
+    return mv.tags.get("selected_model")
+
+
+def _wp_game(r) -> dict:
+    pm = _r(r.p_model, 4)
+    pk = _r(r.p_market, 4)
+    gap = _r(100.0 * (r.p_model - r.p_market), 2) if pm is not None and pk is not None else None
+    done = bool(r.completed)
+    return {"gameId": r.game_id, "season": int(r.season), "week": int(r.week), "kickoffUtc": _iso(r.kickoff_utc),
+            "home": r.home_team, "away": r.away_team, "neutral": bool(r.neutral),
+            "homeScore": int(r.home_score) if done else None, "awayScore": int(r.away_score) if done else None,
+            "homeWon": (bool(r.home_win == 1) if done and not bool(r.tie) else None),
+            "pHomeModel": pm, "pHomeMarket": pk, "modelMinusMarketPp": gap,
+            "largeGap": bool(gap is not None and abs(gap) > LARGE_GAP_PP)}
+
+
+# ------------------------------------------------------------------ ratings
+
+RATINGS_LABELS = {"elo": "Elo (margin points)", "ridge_decay_hl17": "Ridge, 17-week half-life",
+                  "ridge_decay_hl34": "Ridge, 34-week half-life", "asof_linear": "Team form regression",
+                  "hfa": "Home field only", "zero": "Pick'em (0)", "market": "Closing spread"}
+
+
+def ratings_section(build_id, home) -> tuple[dict, dict]:
+    import features
+    from models import ratings as RT
+    from models import wp_pregame as WP
+    mv, champ = champion_info(RT.MODEL_KEY)
+    params, _ = RT.champion_params(home)
+    bdir = features.resolve_build(build_id, home)
+    games = features.load_tables(bdir.name, home)["games"].to_pandas()
+    games = games[games["season"] >= RT.FIRST_TRAIN_SEASON].copy()
+    games["neutral"] = games["location"].eq("Neutral")
+    games["completed"] = games["completed"].astype(bool) & games["result"].notna()
+    pred = RT.pf.predict_frame(params, RT.pf.input_frame(games, with_season=True))["pred_margin"].to_numpy()
+    g = games.assign(pred=pred)
+
+    post = g[g["completed"] & PR.after_cutoff(g["kickoff_utc"]).to_numpy()].sort_values(["kickoff_utc", "game_id"])
+    post = post.reset_index(drop=True)
+    y = post["result"].to_numpy(dtype="float64")
+    post["se_model"] = (y - post["pred"]) ** 2
+    post["se_zero"] = y ** 2
+    has_sp = post["spread_line"].notna().to_numpy()
+    post["se_market"] = np.where(has_sp, (y - post["spread_line"].fillna(0)) ** 2, np.nan)
+    on_sp = post[has_sp]
+    hit = (np.sign(post["pred"]) == np.sign(y)) & (y != 0)
+    prospective = {
+        "cutoffUtc": PR.CUTOFF_UTC, "unit": "games", "n": int(len(post)), "nWithMarket": int(has_sp.sum()),
+        "metrics": {"rmse": _r(np.sqrt(post["se_model"].mean())), "mae": _r((y - post["pred"]).__abs__().mean()),
+                    "winnerAccuracy": _r(hit[y != 0].mean()) if (y != 0).any() else None, "hits": int(hit.sum())},
+        "references": {"market": {"rmse": _r(np.sqrt(on_sp["se_market"].mean())) if len(on_sp) else None,
+                                  "modelRmseSameGames": _r(np.sqrt(on_sp["se_model"].mean())) if len(on_sp) else None,
+                                  "n": int(len(on_sp))},
+                       "zero": {"rmse": _r(np.sqrt(post["se_zero"].mean()))}},
+        "vsMarket": cluster_bootstrap(on_sp["se_model"], on_sp["se_market"], on_sp["game_id"], "sqrt") if len(on_sp) else None,
+        "vsZero": cluster_bootstrap(post["se_model"], post["se_zero"], post["game_id"], "sqrt") if len(post) else None,
+        "weekly": weekly(post.assign(se_model_mk=post["se_model"].where(has_sp)),
+                         {"model": "se_model", "modelSameGames": "se_model_mk", "market": "se_market", "zero": "se_zero"},
+                         "sqrt"),
+        "games": [_rt_game(r) for r in post.itertuples()], "note": SMALL_SAMPLE_NOTE}
+
+    # ranking: Elo online até o último jogo completo (mesma matemática e hiperparâmetros do champion) × ratings congelados
+    allg, info = WP.load_games(build_id, home)
+    state = info["elo_state"]
+    season = int(state["last_season"])
+    frozen = RT.pf.team_ratings(params, season)
+    cur = g[(g["season"] == season) & g["completed"]]
+    rec = {}
+    for r in cur.itertuples():
+        for team, m in ((r.home_team, r.result), (r.away_team, -r.result)):
+            w, l, t = rec.get(team, (0, 0, 0))
+            rec[team] = (w + (m > 0), l + (m < 0), t + (m == 0))
+    teams = sorted(state["ratings"], key=lambda t: (-state["ratings"][t], t))
+    teams = [t for t in teams if t in rec or t in frozen]
+    ranking = [{"rank": i + 1, "team": t, "rating": _r(state["ratings"][t], 2),
+                "ratingAtFreeze": _r(frozen.get(t), 2), "wins": rec.get(t, (0, 0, 0))[0],
+                "losses": rec.get(t, (0, 0, 0))[1], "ties": rec.get(t, (0, 0, 0))[2]} for i, t in enumerate(teams)]
+
+    nxt = info["next_week"]
+    upcoming = None
+    if nxt:
+        u = g[(g["season"] == nxt[0]) & (g["week"] == nxt[1]) & ~g["completed"]].sort_values(["kickoff_utc", "game_id"])
+        upcoming = {"season": nxt[0], "week": nxt[1], "games": [_rt_game(r) for r in u.itertuples()]}
+
+    detail = {"key": "ratings", "name": "Team ratings",
+              "question": "How many points better is each team, and what margin should we expect?",
+              "summary": ("Each team gets a rating in points. Predicted home margin = home field (2.0) + home rating − "
+                          "away rating. The champion is an Elo in margin points (k = 0.07, margin capped at 28, one third "
+                          "regression to the mean between seasons). The closing spread is a reference, never an input."),
+              "target": "Home margin (home points − away points)", "champion": champ,
+              "backtest": {**backtest_section(mv, ["rmse", "mae", "winner_acc"],
+                                              "Lowest pooled RMSE among candidates, required to beat the best baseline. "
+                                              "Fixed before the backtest; the closing spread is a reference outside the rule.",
+                                              RATINGS_LABELS),
+                           "bySeason": by_season(mv, {params_selected(mv): "model", "market": "market", "zero": "zero"},
+                                                 "rmse")},
+              "ranking": {"season": season, "asOfUtc": _iso(cur["kickoff_utc"].max()) if len(cur) else None,
+                          "note": ("Ratings updated game by game with the champion's Elo settings through the latest "
+                                   "completed game; 'At freeze' is the frozen champion used in the prospective evaluation."),
+                          "teams": ranking},
+              "prospective": prospective, "upcoming": upcoming,
+              "limitations": [
+                  "Ratings only see final scores: no injuries, quarterback changes, weather or travel.",
+                  "The frozen champion does not update after the freeze; the ranking table does.",
+                  "Hyperparameters were fixed on a 2013-2017 pilot; only k = 0.07 matched the pilot optimum."]}
+    mk = prospective["references"]["market"]
+    head = {"metric": "rmse", "label": "Margin RMSE since the freeze", "value": mk["modelRmseSameGames"],
+            "reference": {"label": "Closing spread", "value": mk["rmse"]},
+            "n": mk["n"], "unit": "games with a market line", "lowerIsBetter": True}
+    return detail, head
+
+
+def _rt_game(r) -> dict:
+    done = bool(r.completed)
+    return {"gameId": r.game_id, "season": int(r.season), "week": int(r.week), "kickoffUtc": _iso(r.kickoff_utc),
+            "home": r.home_team, "away": r.away_team, "neutral": bool(r.neutral),
+            "homeScore": int(r.home_score) if done else None, "awayScore": int(r.away_score) if done else None,
+            "predMargin": _r(r.pred, 2), "spread": _r(r.spread_line, 1) if pd.notna(r.spread_line) else None,
+            "actualMargin": int(r.result) if done else None}
+
+
+# ------------------------------------------------------------------ EP
+
+EP_LABELS = {"logit_hinge_hl4": "Logistic, hinges, 4-season half-life", "logit_hinge_hl2": "Logistic, hinges, 2-season half-life",
+             "logit_hinge": "Logistic with hinges", "logit_basic": "Logistic, linear terms", "logit_state": "Logistic, game state",
+             "freq": "Class frequencies", "freq_field_down": "Frequencies by field zone and down",
+             "nflverse": "nflverse EP model"}
+
+
+def ep_section(build_id, home) -> tuple[dict, dict]:
+    import features
+    import mlflow
+    from models import ep as EP
+    mv, champ = champion_info(EP.MODEL_KEY)
+    df, info = EP.load_data(build_id, home)
+    games = features.load_tables(info["build_id"], home)["games"].select(["game_id", "kickoff_utc"]).to_pandas()
+    kick = df["game_id"].map(games.set_index("game_id")["kickoff_utc"])
+    model = mlflow.pyfunc.load_model(f"models:/{hubtrack.experiment_name(EP.MODEL_KEY)}@champion")
+    season = int(df["season"].max())
+    cur = df[df["season"] == season].reset_index(drop=True)
+    cur_kick = kick[df["season"] == season].reset_index(drop=True)
+    raw = EP.pf.raw_frame(cur)
+    P = model.predict(raw)[[f"p_{c}" for c in EP.CLASSES]].to_numpy(dtype="float64")
+    ref = cur[EP.NFLVERSE_COLUMNS].to_numpy(dtype="float64")
+    y = EP._target_index(cur)
+    cur = cur.assign(ll_model=multiclass_log_loss(y, P), ll_nflverse=multiclass_log_loss(y, ref),
+                     ep_model=P @ EP.POINTS, ep_nflverse=ref @ EP.POINTS)
+    post = cur[PR.after_cutoff(cur_kick).to_numpy()].reset_index(drop=True)
+    resid = post["next_score_points"] - post["ep_model"]
+    prospective = {
+        "cutoffUtc": PR.CUTOFF_UTC, "unit": "plays", "n": int(len(post)), "games": int(post["game_id"].nunique()),
+        "metrics": {"logLoss": _r(post["ll_model"].mean()), "epBias": _r(resid.mean())},
+        "references": {"nflverse": {"logLoss": _r(post["ll_nflverse"].mean()),
+                                    "epBias": _r((post["next_score_points"] - post["ep_nflverse"]).mean())}},
+        "vsNflverse": cluster_bootstrap(post["ll_model"], post["ll_nflverse"], post["game_id"]) if len(post) else None,
+        "weekly": weekly(post, {"model": "ll_model", "nflverse": "ll_nflverse"}), "note": SMALL_SAMPLE_NOTE}
+
+    # curva do EP em 1ª e 10 por faixa de 10 jardas (descritiva: saída do champion nas jogadas da temporada)
+    fd = cur[(cur["down"] == 1) & (cur["ydstogo"] == 10)].copy()
+    fd["zone"] = (np.minimum(fd["yardline_100"], 99) // 10 * 10).astype(int)
+    curve = [{"yardsToGoal": int(z) + 5, "model": _r(g["ep_model"].mean(), 3), "nflverse": _r(g["ep_nflverse"].mean(), 3),
+              "n": int(len(g))} for z, g in fd.groupby("zone", sort=True)]
+
+    detail = {"key": "ep", "name": "Expected points",
+              "question": "From this down, distance and field position, how many points is the drive worth?",
+              "summary": ("A multinomial logistic regression over the seven possible next scores in the half (touchdown, "
+                          "field goal, safety, the same three for the opponent, or no score), with hinge terms for field "
+                          "position and time, and recent seasons weighted more (4-season half-life). Expected points is "
+                          "the probability-weighted sum of those outcomes. The nflverse EP model is the reference."),
+              "target": "Next score in the half (7 classes)", "champion": champ,
+              "backtest": {**backtest_section(mv, ["log_loss", "brier", "ep_mae", "ep_bias"],
+                                              "Lowest pooled log loss among candidates, required to beat the best baseline. "
+                                              "Fixed before the backtest; the nflverse model is a reference outside the rule.",
+                                              EP_LABELS),
+                           "calibration": calibration(mv, {params_selected(mv): "model", "nflverse": "nflverse"},
+                                                      "ep_calibration.json")},
+              "curve": {"season": season, "situation": "1st and 10", "points": curve},
+              "prospective": prospective,
+              "limitations": [
+                  "Trained on 2011+ plays; scoring has drifted up over time, which recency weights only partly absorb.",
+                  "No team strength, weather or player information: it describes an average offense.",
+                  "Plays are clustered in games and drives, so play counts overstate the effective sample size."]}
+    head = {"metric": "logLoss", "label": "Log loss since the freeze", "value": prospective["metrics"]["logLoss"],
+            "reference": {"label": "nflverse EP", "value": prospective["references"]["nflverse"]["logLoss"]},
+            "n": prospective["n"], "unit": "plays", "lowerIsBetter": True}
+    return detail, head
+
+
+# ------------------------------------------------------------------ montagem e escrita
+
+def build_payloads(build_id=None, home=None) -> dict:
+    """{nome do arquivo: dict} sem `generatedAt` (preenchido na escrita)."""
+    import features
+    from hubpaths import hub_home
+    home = Path(home) if home else hub_home()
+    freeze = PR.load_freeze()
+    for key in ("ep", "ratings", "wp_pregame"):
+        PR.check_frozen(key, freeze, PR.current_champion(key))
+    bdir = features.resolve_build(build_id, home)
+    build_id = bdir.name
+    games = features.load_tables(build_id, home)["games"].to_pandas()
+    done = games[games["completed"].astype(bool) & games["result"].notna()]
+    last = done.sort_values(["kickoff_utc", "game_id"]).iloc[-1]
+    through = {"season": int(last["season"]), "week": int(last["week"]), "lastGameUtc": _iso(last["kickoff_utc"])}
+
+    wp, wp_head = wp_section(build_id, home)
+    rt, rt_head = ratings_section(build_id, home)
+    ep, ep_head = ep_section(build_id, home)
+    common = {"contract": CONTRACT, "schemaVersion": SCHEMA_VERSION, "dataThrough": through,
+              "buildSha256": _short(build_id)}
+    out = {f"{d['key']}.json": {**common, **d} for d in (wp, rt, ep)}
+    out["index.json"] = {
+        **common,
+        "prospective": {"cutoffUtc": PR.CUTOFF_UTC,
+                        "rule": ("Champions were frozen before the first kickoff of week 12, 2026. Nothing was chosen "
+                                 "with games played after the cutoff.")},
+        "models": [{"key": d["key"], "name": d["name"], "question": d["question"], "champion": d["champion"],
+                    "headline": h} for d, h in ((wp, wp_head), (rt, rt_head), (ep, ep_head))]}
+    return out
+
+
+def _dump(obj) -> str:
+    return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
+
+
+def _without_generated(text: str) -> dict:
+    d = json.loads(text)
+    d.pop("generatedAt", None)
+    return d
+
+
+def write(payloads: dict, out_dir, now: str | None = None) -> bool:
+    """Escreve atomicamente. Devolve False (nada muda) se só o `generatedAt` mudaria."""
+    out_dir = Path(out_dir)
+    if set(payloads) != set(FILES):
+        raise PublishError(f"arquivos esperados {FILES}, recebidos {sorted(payloads)}")
+    if out_dir.exists():
+        same = all((out_dir / f).exists() and _without_generated((out_dir / f).read_text()) ==
+                   json.loads(_dump(payloads[f])) for f in FILES)
+        if same:
+            return False
+    now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}-", dir=out_dir.parent))
+    try:
+        for f in FILES:
+            (tmp / f).write_text(_dump({"generatedAt": now, **payloads[f]}))
+        backup = None
+        if out_dir.exists():
+            backup = out_dir.parent / f".{out_dir.name}-old"
+            if backup.exists():
+                shutil.rmtree(backup)
+            os.replace(out_dir, backup)
+        try:
+            os.replace(tmp, out_dir)
+        except BaseException:
+            if backup is not None:
+                os.replace(backup, out_dir)
+            raise
+        if backup is not None:
+            shutil.rmtree(backup)
+    finally:
+        if tmp.exists():
+            shutil.rmtree(tmp)
+    return True
+
+
+def cmd_publish(args) -> None:
+    from hubpaths import hub_home
+    home = Path(args.home) if args.home else hub_home()
+    payloads = build_payloads(args.build, home)
+    changed = write(payloads, args.out)
+    idx = payloads["index.json"]
+    print(f"{'gravado' if changed else 'sem mudança (só generatedAt)'}: {args.out} · dados até "
+          f"{idx['dataThrough']['season']} semana {idx['dataThrough']['week']}")
