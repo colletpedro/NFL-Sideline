@@ -1,4 +1,8 @@
-import { gameDate, kickoffLabel, modelSideWon, shortDate, type WpDetail, type WpGame } from "../../services/modelHub";
+import { useEffect, useState } from "react";
+import {
+  gameDate, kickoffLabel, modelSideWon, shortDate,
+  type ModelDetail, type ModelHubClient, type RatingsGame, type WpDetail, type WpGame,
+} from "../../services/modelHub";
 import { CalibrationChart, IntervalPlot, Section, SeriesChart, TeamTag } from "./parts";
 
 /** Rounded chances that always add up to 100 for the two teams. */
@@ -34,33 +38,49 @@ function ChanceBar({ label, sub, kind, game, p }: {
   );
 }
 
-/** Plain-language comparison of the two forecasts. Never framed as an edge or a bet. */
-function Comparison({ game, threshold }: { game: WpGame; threshold: number }) {
-  if (game.pHomeModel === null || game.pHomeMarket === null) {
-    return <p className="mh-compare">Without a market line there is nothing to compare the model with.</p>;
+/** Ratings-model margins (home +) and market spreads, by game id. The WP model itself has no spread. */
+export type SpreadIndex = ReadonlyMap<string, RatingsGame>;
+
+export function spreadIndex(d: ModelDetail | null | undefined): SpreadIndex {
+  if (!d || d.key !== "ratings") return new Map();
+  return new Map([...d.prospective.games, ...(d.upcoming?.games ?? [])].map((g) => [g.gameId, g]));
+}
+
+function by(margin: number, game: WpGame): string {
+  const m = Math.round(margin * 10) / 10;
+  if (m === 0) return "even";
+  return `${m > 0 ? game.home : game.away} by ${Math.abs(m).toFixed(1)}`;
+}
+
+/** Model minus market, in two units. A difference, never an edge or a bet. */
+function Gaps({ game, threshold, spread }: { game: WpGame; threshold: number; spread?: RatingsGame }) {
+  let chance = "No market";
+  if (game.pHomeModel !== null && game.pHomeMarket !== null) {
+    const diff = split(game.pHomeModel).home - split(game.pHomeMarket).home;
+    chance = diff === 0 ? "Same" : `+${Math.abs(diff)} pp ${diff > 0 ? game.home : game.away}`;
   }
-  const m = split(game.pHomeModel);
-  const k = split(game.pHomeMarket);
-  const diff = m.home - k.home;
-  if (diff === 0) {
-    return <p className="mh-compare">Model and market agree on this game.</p>;
+  const hasSpread = spread && spread.predMargin !== null && spread.spread !== null;
+  let pts = "";
+  if (hasSpread) {
+    const diff = Math.round((spread.predMargin! - spread.spread!) * 10) / 10;
+    pts = diff === 0 ? "Same" : `+${Math.abs(diff).toFixed(1)} pts ${diff > 0 ? game.home : game.away}`;
   }
-  const team = diff > 0 ? game.home : game.away;
-  const mt = diff > 0 ? m.home : m.away;
-  const kt = diff > 0 ? k.home : k.away;
-  const big = Math.abs(game.modelMinusMarketPp ?? diff) > threshold;
+  const big = game.modelMinusMarketPp !== null && Math.abs(game.modelMinusMarketPp) > threshold;
   return (
-    <div className="mh-compare">
-      <p>
-        The model gives <b>{team}</b> a <b>{mt}%</b> chance; the market, <b>{kt}%</b>.{" "}
-        <span className="mh-compare-diff">That is {Math.abs(diff)} {Math.abs(diff) === 1 ? "point" : "points"} more for {team}.</span>
+    <div className="mh-gaps">
+      <p className="mh-gaps-title">
+        Model vs market
+        {big && <span className="mh-gap-flag" title="Gaps this big usually mean the market knows something the model can't see, such as injuries or lineup news.">Big gap</span>}
       </p>
-      {big && (
-        <p className="mh-compare-big">
-          <span className="mh-gap-flag">Big difference</span>
-          Gaps this big usually mean the market knows something the model can&apos;t see, such as injuries or lineup news.
-        </p>
-      )}
+      <dl>
+        <div><dt>Win chance</dt><dd>{chance}</dd></div>
+        {hasSpread && (
+          <div>
+            <dt>Spread<small>ratings model</small></dt>
+            <dd>{pts}<small>model {by(spread.predMargin!, game)} · market {by(spread.spread!, game)}</small></dd>
+          </div>
+        )}
+      </dl>
     </div>
   );
 }
@@ -88,7 +108,7 @@ function chanceText(game: WpGame, p: number | null): string {
   return `${game.away} ${s.away}%, ${game.home} ${s.home}%`;
 }
 
-export function WpGameRow({ game, threshold }: { game: WpGame; threshold: number }) {
+export function WpGameRow({ game, threshold, spreads }: { game: WpGame; threshold: number; spreads?: SpreadIndex }) {
   const done = game.homeScore !== null && game.awayScore !== null;
   const label = `${game.away} ${game.neutral ? "vs" : "at"} ${game.home}. Chance to win, model: ${chanceText(game, game.pHomeModel)}; market: ${chanceText(game, game.pHomeMarket)}`;
   return (
@@ -108,30 +128,40 @@ export function WpGameRow({ game, threshold }: { game: WpGame; threshold: number
         <ChanceBar label="Market" sub="betting odds" kind="market" game={game} p={game.pHomeMarket} />
       </div>
       <div className="mh-wp-read">
-        <Comparison game={game} threshold={threshold} />
+        <Gaps game={game} threshold={threshold} spread={spreads?.get(game.gameId)} />
         {done && <Outcome game={game} />}
       </div>
     </li>
   );
 }
 
-export function WpBoard({ games, threshold, notice }: { games: WpGame[]; threshold: number; notice: string }) {
+export function WpBoard({ games, threshold, notice, spreads }: {
+  games: WpGame[]; threshold: number; notice: string; spreads?: SpreadIndex;
+}) {
   return (
     <>
       <p className="mh-wp-intro">
-        Each bar splits one game between the two teams: the longer, brighter side has the better chance to win. The top bar is
-        our model, the bottom bar is the betting market, with the bookmaker&apos;s cut removed so both sides add up to 100%.
+        Each bar splits one game between the two teams: the longer, brighter side has the better chance to win. Top bar: our
+        model. Bottom bar: the betting market, with the bookmaker&apos;s cut removed. On the right, how far apart they are, in
+        percentage points (pp) of win chance and in points of spread (from our ratings model). A big gap usually means the
+        market knows something the model can&apos;t see, such as injuries or lineup news.
       </p>
       <ul className="mh-wp-list">
-        {games.map((g) => <WpGameRow key={g.gameId} game={g} threshold={threshold} />)}
+        {games.map((g) => <WpGameRow key={g.gameId} game={g} threshold={threshold} spreads={spreads} />)}
       </ul>
       <p className="mh-notice" role="note">{notice}</p>
     </>
   );
 }
 
-export function WpPanels({ d }: { d: WpDetail }) {
+export function WpPanels({ d, client }: { d: WpDetail; client: ModelHubClient }) {
   const p = d.prospective;
+  const [spreads, setSpreads] = useState<SpreadIndex | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    client.getModel("ratings").then((r) => live && setSpreads(spreadIndex(r)), () => undefined);
+    return () => { live = false; };
+  }, [client]);
   const bySeason = d.backtest.bySeason ?? [];
   return (
     <>
@@ -157,13 +187,13 @@ export function WpPanels({ d }: { d: WpDetail }) {
 
       {d.upcoming && d.upcoming.games.length > 0 && (
         <Section id="next-week" kicker={`${d.upcoming.season} · Week ${d.upcoming.week}`} title="Next week, model next to market">
-          <WpBoard games={d.upcoming.games} threshold={d.largeGapThresholdPp} notice={d.marketNotice} />
+          <WpBoard games={d.upcoming.games} threshold={d.largeGapThresholdPp} notice={d.marketNotice} spreads={spreads} />
           <p className="mh-note">For upcoming games the market is the latest moneyline at publication, not the closing line.</p>
         </Section>
       )}
 
       <Section id="graded-games" kicker="Every prospective game" title="What happened">
-        <WpBoard games={[...p.games].reverse()} threshold={d.largeGapThresholdPp} notice={d.marketNotice} />
+        <WpBoard games={[...p.games].reverse()} threshold={d.largeGapThresholdPp} notice={d.marketNotice} spreads={spreads} />
       </Section>
 
       <div className="mh-grid-2">

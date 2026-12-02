@@ -654,28 +654,69 @@ td .mh-sub {
   color: var(--text-2);
 }
 
-.mh-compare,
-.mh-compare p {
-  margin: 0;
-}
-
-.mh-compare b {
-  color: var(--white);
-  font-weight: 600;
-}
-
-.mh-compare-diff {
+.mh-gaps-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--text-3);
 }
 
-.mh-compare-big {
-  margin-top: 6px !important;
+.mh-gaps dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.mh-gaps dl > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.mh-gaps dt {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 13px;
   color: var(--text-2);
+}
+
+.mh-gaps dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.mh-gaps small {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  text-transform: none;
+}
+
+.mh-gaps dt small {
+  text-transform: uppercase;
+  font-size: 9.5px;
 }
 
 .mh-gap-flag {
   display: inline-block;
-  margin-right: 8px;
+  cursor: help;
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.08em;
