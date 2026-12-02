@@ -8,6 +8,13 @@
       "params_sha256": "776f9a2e795af7ed6df6087f71e9bf3f1271da28a7d6fe2a3d659201658fa12d",
       "selected_model": "logit_hinge_hl4"
     },
+    "fg": {
+      "champion_version": "1",
+      "cutoff_utc": "2026-12-04T00:00:00Z",
+      "experiment": "hub-fg",
+      "params_sha256": "df840164870add720b644f6005d74f6dfbd3af562f573434acc311e7641743cb",
+      "selected_model": "logit_hinge"
+    },
     "ratings": {
       "champion_version": "3",
       "experiment": "hub-ratings",
@@ -21,5 +28,5 @@
       "selected_model": "logit_combo"
     }
   },
-  "status": "congelado em 2026-11-25T20:48:32Z (\u00faltimo modelo: wp_pregame)"
+  "status": "congelado em 2026-12-02T14:12:16Z (\u00faltimo modelo: fg)"
 }
