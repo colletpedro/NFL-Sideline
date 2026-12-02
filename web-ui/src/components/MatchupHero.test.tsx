@@ -150,3 +150,19 @@ describe("MatchupHero score presentation", () => {
     expect(html).not.toMatch(/Final|won by/);
   });
 });
+
+describe("team marks", () => {
+  it("draws locally generated marks and never loads third-party logo images", () => {
+    const logo = "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png";
+    const html = renderHero({
+      awayTeam: { ...game.awayTeam, logoUrl: logo },
+      homeTeam: { ...game.homeTeam, logoUrl: logo },
+    });
+
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("espncdn");
+    expect(html).toContain('<span class="team-mark mu-logo"');
+    expect(html).toContain(">NE</span>");
+    expect(html).toContain(">SEA</span>");
+  });
+});

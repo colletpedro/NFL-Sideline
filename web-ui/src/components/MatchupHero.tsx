@@ -1,4 +1,5 @@
 import type { Game } from "../services/types";
+import TeamMark from "./TeamMark";
 import { dayDateOf } from "../services/market";
 import { fmtLine } from "../services/types";
 import ProbabilitySplit from "./ProbabilitySplit";
@@ -62,9 +63,7 @@ function MatchupHero({
                 {game.awayTeam.teamAbbr} · Away
               </div>
             </div>
-            {game.awayTeam.logoUrl && (
-              <img className="mu-logo" src={game.awayTeam.logoUrl} alt="" />
-            )}
+            <TeamMark abbr={game.awayTeam.teamAbbr} className="mu-logo" />
           </div>
           <span
             className={`mu-pct ${finalResult ? "mu-score" : ""} ${awayFav ? "fav" : ""}`.trim()}
@@ -80,9 +79,7 @@ function MatchupHero({
 
         <div className="mu-team home">
           <div className="mu-team-top">
-            {game.homeTeam.logoUrl && (
-              <img className="mu-logo" src={game.homeTeam.logoUrl} alt="" />
-            )}
+            <TeamMark abbr={game.homeTeam.teamAbbr} className="mu-logo" />
             <div>
               <div className="mu-name">{game.homeTeam.teamName}</div>
               <div className="mu-sub">

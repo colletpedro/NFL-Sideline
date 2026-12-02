@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import TeamMark from "./TeamMark";
 import { ChevronRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { RowData } from "../services/market";
@@ -33,9 +34,7 @@ function GameRow({ row }: GameRowProps) {
             {game.awayTeam.teamAbbr} · Away
           </span>
         </span>
-        {game.awayTeam.logoUrl && (
-          <img className="gr-logo" src={game.awayTeam.logoUrl} alt="" loading="lazy" />
-        )}
+        <TeamMark abbr={game.awayTeam.teamAbbr} className="gr-logo" />
       </span>
 
       <span className="gr-mid">
@@ -64,9 +63,7 @@ function GameRow({ row }: GameRowProps) {
             {game.homeTeam.teamAbbr} · Home
           </span>
         </span>
-        {game.homeTeam.logoUrl && (
-          <img className="gr-logo" src={game.homeTeam.logoUrl} alt="" loading="lazy" />
-        )}
+        <TeamMark abbr={game.homeTeam.teamAbbr} className="gr-logo" />
       </span>
 
       <span className="gr-rail">
