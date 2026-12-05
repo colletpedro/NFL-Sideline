@@ -53,6 +53,25 @@ class AtomicSnapshotWriterTest {
         assertThat(Files.exists(output.resolve("manifest.json"))).isFalse();
     }
 
+    @Test
+    void swapKeepsEntriesTheExporterDoesNotOwn() throws Exception {
+        Path output = temporaryDirectory.resolve("data");
+        Files.createDirectories(output.resolve("models"));
+        Files.createDirectories(output.resolve("seasons"));
+        Files.writeString(output.resolve("models").resolve("index.json"), "{\"contract\":\"model-hub\"}");
+        Files.writeString(output.resolve("manifest.json"), "{\"schemaVersion\":1,\"seasons\":[]}");
+        Files.writeString(output.resolve("seasons").resolve("2019.json"), "{}");
+        var documents = documents("2026-09-10T12:00:00Z");
+
+        assertThat(new AtomicSnapshotWriter(mapper()).write(output, documents.manifest(), documents.snapshots()).changed())
+                .isTrue();
+        assertThat(Files.readString(output.resolve("models").resolve("index.json")))
+                .isEqualTo("{\"contract\":\"model-hub\"}");
+        assertThat(Files.readString(output.resolve("manifest.json"))).contains("2026");
+        assertThat(output.resolve("seasons").resolve("2026.json")).exists();
+        assertThat(output.resolve("seasons").resolve("2019.json")).doesNotExist();
+    }
+
     private Documents documents(String timestamp) {
         OffsetDateTime generatedAt = OffsetDateTime.parse(timestamp);
         SnapshotContract.Manifest manifest = new SnapshotContract.Manifest(1, generatedAt, 2026, List.of(2026));
