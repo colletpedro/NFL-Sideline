@@ -10,9 +10,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { TEAM_COLORS } from "../../services/teamColors";
+import TeamMark from "../../components/TeamMark";
 import {
-  colorKey,
   intervalVerdict,
   num,
   signed,
@@ -54,7 +53,7 @@ export function Section({ id, kicker, title, children, aside }: {
 export function TeamTag({ team, strong = false }: { team: string; strong?: boolean }) {
   return (
     <span className={`mh-team ${strong ? "strong" : ""}`}>
-      <span className="mh-team-dot" style={{ background: TEAM_COLORS[colorKey(team)] ?? "var(--text-3)" }} aria-hidden="true" />
+      <TeamMark abbr={team} className="mh-team-logo" />
       {team}
     </span>
   );

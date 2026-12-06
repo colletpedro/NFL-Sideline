@@ -63,7 +63,7 @@ function MatchupHero({
                 {game.awayTeam.teamAbbr} · Away
               </div>
             </div>
-            <TeamMark abbr={game.awayTeam.teamAbbr} className="mu-logo" />
+            <TeamMark abbr={game.awayTeam.teamAbbr} logoUrl={game.awayTeam.logoUrl} className="mu-logo" />
           </div>
           <span
             className={`mu-pct ${finalResult ? "mu-score" : ""} ${awayFav ? "fav" : ""}`.trim()}
@@ -79,7 +79,7 @@ function MatchupHero({
 
         <div className="mu-team home">
           <div className="mu-team-top">
-            <TeamMark abbr={game.homeTeam.teamAbbr} className="mu-logo" />
+            <TeamMark abbr={game.homeTeam.teamAbbr} logoUrl={game.homeTeam.logoUrl} className="mu-logo" />
             <div>
               <div className="mu-name">{game.homeTeam.teamName}</div>
               <div className="mu-sub">

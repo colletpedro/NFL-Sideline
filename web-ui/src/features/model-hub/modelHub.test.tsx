@@ -146,7 +146,30 @@ describe("model detail", () => {
     const row = host.querySelector("#next-week .mh-wp-row");
     expect(row?.textContent).toContain("No valid market");
     expect(row?.querySelector(".mh-gap-flag")).toBeNull();
-    expect(row?.querySelector(".mh-track-market")).toBeNull();
+    expect(row?.querySelectorAll(".mh-chance-bar")).toHaveLength(1);
+  });
+
+  it("names both teams and shows the model-market gap in pp and in spread points", async () => {
+    await render("/models/wp_pregame", new ModelHubClient(stubFetch() as unknown as typeof fetch));
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    const game = wpJson.upcoming!.games.find((g) => g.pHomeMarket !== null && g.pHomeModel !== null)!;
+    const row = [...host.querySelectorAll("#next-week .mh-wp-row")].find((r) =>
+      r.getAttribute("aria-label")?.startsWith(`${game.away} `) && r.getAttribute("aria-label")?.includes(` ${game.home}.`))!;
+    const mHome = Math.round(game.pHomeModel! * 100);
+    const kHome = Math.round(game.pHomeMarket! * 100);
+    const label = row.getAttribute("aria-label") ?? "";
+    expect(label).toContain(`model: ${game.away} ${100 - mHome}%, ${game.home} ${mHome}%`);
+    expect(label).toContain(`market: ${game.away} ${100 - kHome}%, ${game.home} ${kHome}%`);
+    const text = row.textContent ?? "";
+    const diff = mHome - kHome;
+    expect(text).toContain(diff === 0 ? "Same" : `+${Math.abs(diff)} pp ${diff > 0 ? game.home : game.away}`);
+    const r = ratingsJson.upcoming!.games.find((g) => g.gameId === game.gameId);
+    if (r && r.predMargin !== null && r.spread !== null) {
+      const d = Math.round((r.predMargin - r.spread) * 10) / 10;
+      expect(text).toContain(d === 0 ? "Same" : `+${Math.abs(d).toFixed(1)} pts ${d > 0 ? game.home : game.away}`);
+      expect(text).toContain("ratings model");
+    }
+    expect(text).not.toMatch(/That is \d+ points? more/);
   });
 
   it("renders the win-probability model with prospective games and the backtest table", async () => {

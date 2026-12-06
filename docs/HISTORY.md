@@ -19,7 +19,7 @@ Este repositório foi republicado com histórico consolidado (7 PRs por área, a
 - Scripts `docs/plans/metrics/*/{verify,proof,database_proof,recover}.py` e `contracts/metrics/consumption-e5c1-v1/verify.py::check_preservation` comparam com commits-base do histórico original: verificação histórica.
 
 ## Experiência broadcast
-- Logos de times: os PNG de origem ESPN foram **substituídos por monogramas SVG gerados** (`web-ui/local-editorial/broadcast/monogram.ts`). A galeria de mídia (retratos, capacetes, catálogo)
+- Logos de times: os PNG de origem ESPN foram **substituídos por monogramas SVG gerados** (`web-ui/local-editorial/broadcast/monogram.ts`). Em 2026-12-02 o dono reverteu essa decisão: os logos voltaram a ser carregados do CDN da ESPN em todas as telas (`web-ui/src/services/teamLogos.ts`), com marca local apenas como fallback, e `monogram.ts` foi removido. A galeria de mídia (retratos, capacetes, catálogo)
   foi **removida** (`web-ui/broadcast-journey/media/`); a rota `?view=media` não existe. Documentos em `docs/plans/broadcast-{media-pilot-v4,discovery-assets-v3,...}` descrevem o piloto original (texto mantido; fontes/catálogo e imagens não).
 - Os `.md`/`.json` de evidência citam capturas e logs que não foram publicados (ver Convenções).
 

@@ -1,4 +1,4 @@
-import { monogram } from '../broadcast/monogram';
+import { espnLogo } from '../../src/services/teamLogos';
 
 export type SimulationTeam = {
   code: 'DAL' | 'NE'; city: string; nickname: string; logo: string; score: number;
@@ -18,8 +18,8 @@ export const matchupSimulation = {
   heading: 'Resumo do jogo',
   context: 'Confronto simulado',
   teams: [
-    { code: 'DAL', city: 'Dallas', nickname: 'Cowboys', logo: monogram('DAL', '#002244'), score: 27 },
-    { code: 'NE', city: 'New England', nickname: 'Patriots', logo: monogram('NE', '#C60C30'), score: 24 },
+    { code: 'DAL', city: 'Dallas', nickname: 'Cowboys', logo: (espnLogo('DAL') ?? ''), score: 27 },
+    { code: 'NE', city: 'New England', nickname: 'Patriots', logo: (espnLogo('NE') ?? ''), score: 24 },
   ],
   passing: { yards: 312, touchdowns: 2 },
   secondHalf: { points: 14 },

@@ -10,15 +10,19 @@ import org.springframework.context.annotation.Profile;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Component
 @Profile("snapshot")
 public class AtomicSnapshotWriter {
+
+    private static final Set<String> OWNED_ENTRIES = Set.of("manifest.json", "seasons");
 
     private final ObjectMapper objectMapper;
     private final FileMover fileMover;
@@ -58,6 +62,9 @@ public class AtomicSnapshotWriter {
                 return new WriteResult(false, output);
             }
 
+            if (Files.isDirectory(output)) {
+                carryOverForeignEntries(output, temporary);
+            }
             if (Files.exists(output)) {
                 fileMover.move(output, backup);
                 movedExisting = true;
@@ -81,6 +88,36 @@ public class AtomicSnapshotWriter {
                 fileMover.move(backup, output);
             }
             deleteTreeIfExists(backup);
+        }
+    }
+
+    /**
+     * The output directory is shared with files this exporter does not own (for example the model hub's
+     * {@code models/}, published by research/model_hub). Copy every such entry into the new tree so the
+     * atomic swap replaces only {@code manifest.json} and {@code seasons/}.
+     */
+    private static void carryOverForeignEntries(Path current, Path candidate) throws IOException {
+        try (var entries = Files.list(current)) {
+            for (Path entry : entries.toList()) {
+                String name = entry.getFileName().toString();
+                if (OWNED_ENTRIES.contains(name)) {
+                    continue;
+                }
+                copyTree(entry, candidate.resolve(name));
+            }
+        }
+    }
+
+    private static void copyTree(Path source, Path target) throws IOException {
+        try (var files = Files.walk(source)) {
+            for (Path file : files.toList()) {
+                Path destination = target.resolve(source.relativize(file).toString());
+                if (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS)) {
+                    Files.createDirectories(destination);
+                } else {
+                    Files.copy(file, destination, StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS);
+                }
+            }
         }
     }
 

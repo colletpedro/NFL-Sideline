@@ -15,7 +15,7 @@ import { BacktestTable, ChampionChip, IntervalPlot, Limitations, Section } from 
 import { EpPanels } from "./ep";
 import { FgPanels } from "./fg";
 import { RatingsPanels } from "./ratings";
-import { WpBoard, WpPanels } from "./wp";
+import { spreadIndex, WpBoard, WpPanels } from "./wp";
 import "./models.css";
 
 type Load<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
@@ -133,7 +133,8 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
       {wp && wp.upcoming && wp.upcoming.games.length > 0 && (
         <Section id="next-week" kicker={`${wp.upcoming.season} · Week ${wp.upcoming.week}`} title="This week: win probability, model next to market"
           aside={<Link className="mh-aside-link" to="/models/wp_pregame">How the model works →</Link>}>
-          <WpBoard games={wp.upcoming.games} threshold={wp.largeGapThresholdPp} notice={wp.marketNotice} />
+          <WpBoard games={wp.upcoming.games} threshold={wp.largeGapThresholdPp} notice={wp.marketNotice}
+            spreads={spreadIndex(byKey.ratings)} />
         </Section>
       )}
 
@@ -195,7 +196,7 @@ export function ModelDetailPage({ client = modelHub }: { client?: ModelHubClient
         <ChampionChip champion={d.champion} />
       </header>
 
-      {d.key === "wp_pregame" && <WpPanels d={d} />}
+      {d.key === "wp_pregame" && <WpPanels d={d} client={client} />}
       {d.key === "ratings" && <RatingsPanels d={d} />}
       {d.key === "ep" && <EpPanels d={d} />}
       {d.key === "fg" && <FgPanels d={d} />}

@@ -1,81 +1,167 @@
-import { gameDate, kickoffLabel, modelSideWon, pct, signed, shortDate, type WpDetail, type WpGame } from "../../services/modelHub";
+import { useEffect, useState } from "react";
+import {
+  gameDate, kickoffLabel, modelSideWon, shortDate,
+  type ModelDetail, type ModelHubClient, type RatingsGame, type WpDetail, type WpGame,
+} from "../../services/modelHub";
 import { CalibrationChart, IntervalPlot, Section, SeriesChart, TeamTag } from "./parts";
 
-/** Home-win probability on a 0–100 track: model (filled) and market (ring), never a "pick". */
-export function ProbTrack({ game }: { game: WpGame }) {
-  const m = game.pHomeModel;
-  const k = game.pHomeMarket;
+/** Rounded chances that always add up to 100 for the two teams. */
+function split(pHome: number): { home: number; away: number } {
+  const home = Math.round(pHome * 100);
+  return { home, away: 100 - home };
+}
+
+/** One labelled bar: away team's chance on the left, home team's on the right. */
+function ChanceBar({ label, sub, kind, game, p }: {
+  label: string; sub: string; kind: "model" | "market"; game: WpGame; p: number | null;
+}) {
+  if (p === null) {
+    return (
+      <div className="mh-chance none">
+        <span className="mh-chance-label">{label}<small>{sub}</small></span>
+        <span className="mh-chance-empty">No valid market line for this game</span>
+      </div>
+    );
+  }
+  const s = split(p);
+  const lead = s.home === s.away ? "even" : s.home > s.away ? "home" : "away";
   return (
-    <div className="mh-track" aria-hidden="true">
-      <span className="mh-track-mid" />
-      {m !== null && k !== null && (
-        <span className="mh-track-gap" style={{ left: `${Math.min(m, k) * 100}%`, width: `${Math.abs(m - k) * 100}%` }} />
-      )}
-      {k !== null && <span className="mh-track-market" style={{ left: `${k * 100}%` }} />}
-      {m !== null && <span className="mh-track-model" style={{ left: `${m * 100}%` }} />}
+    <div className={`mh-chance ${kind} lead-${lead}`}>
+      <span className="mh-chance-label">{label}<small>{sub}</small></span>
+      <span className="mh-chance-n away"><em>{game.away}</em>{s.away}%</span>
+      <span className="mh-chance-bar" aria-hidden="true">
+        <span className="away" style={{ width: `${s.away}%` }} />
+        <span className="home" style={{ width: `${s.home}%` }} />
+      </span>
+      <span className="mh-chance-n home">{s.home}%<em>{game.home}</em></span>
     </div>
   );
 }
 
-export function WpGameRow({ game, threshold }: { game: WpGame; threshold: number }) {
+/** Ratings-model margins (home +) and market spreads, by game id. The WP model itself has no spread. */
+export type SpreadIndex = ReadonlyMap<string, RatingsGame>;
+
+export function spreadIndex(d: ModelDetail | null | undefined): SpreadIndex {
+  if (!d || d.key !== "ratings") return new Map();
+  return new Map([...d.prospective.games, ...(d.upcoming?.games ?? [])].map((g) => [g.gameId, g]));
+}
+
+function by(margin: number, game: WpGame): string {
+  const m = Math.round(margin * 10) / 10;
+  if (m === 0) return "even";
+  return `${m > 0 ? game.home : game.away} by ${Math.abs(m).toFixed(1)}`;
+}
+
+/** Model minus market, in two units. A difference, never an edge or a bet. */
+function Gaps({ game, threshold, spread }: { game: WpGame; threshold: number; spread?: RatingsGame }) {
+  let chance = "No market";
+  if (game.pHomeModel !== null && game.pHomeMarket !== null) {
+    const diff = split(game.pHomeModel).home - split(game.pHomeMarket).home;
+    chance = diff === 0 ? "Same" : `+${Math.abs(diff)} pp ${diff > 0 ? game.home : game.away}`;
+  }
+  const hasSpread = spread && spread.predMargin !== null && spread.spread !== null;
+  let pts = "";
+  if (hasSpread) {
+    const diff = Math.round((spread.predMargin! - spread.spread!) * 10) / 10;
+    pts = diff === 0 ? "Same" : `+${Math.abs(diff).toFixed(1)} pts ${diff > 0 ? game.home : game.away}`;
+  }
+  const big = game.modelMinusMarketPp !== null && Math.abs(game.modelMinusMarketPp) > threshold;
+  return (
+    <div className="mh-gaps">
+      <p className="mh-gaps-title">
+        Model vs market
+        {big && <span className="mh-gap-flag" title="Gaps this big usually mean the market knows something the model can't see, such as injuries or lineup news.">Big gap</span>}
+      </p>
+      <dl>
+        <div><dt>Win chance</dt><dd>{chance}</dd></div>
+        {hasSpread && (
+          <div>
+            <dt>Spread<small>ratings model</small></dt>
+            <dd>{pts}<small>model {by(spread.predMargin!, game)} · market {by(spread.spread!, game)}</small></dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
+function Outcome({ game }: { game: WpGame }) {
+  const side = modelSideWon(game.pHomeModel, game.homeWon);
+  const winner = game.homeWon ? game.home : game.away;
+  return (
+    <p className="mh-result">
+      <span className="mh-result-score">Final · {game.away} {game.awayScore}, {game.home} {game.homeScore}</span>
+      {side === null ? (
+        <span className="mh-outcome">The model saw it as a toss-up</span>
+      ) : (
+        <span className={`mh-outcome ${side ? "hit" : "miss"}`}>
+          {side ? `The model's favorite, ${winner}, won` : `The model's favorite lost; ${winner} won`}
+        </span>
+      )}
+    </p>
+  );
+}
+
+function chanceText(game: WpGame, p: number | null): string {
+  if (p === null) return "unavailable";
+  const s = split(p);
+  return `${game.away} ${s.away}%, ${game.home} ${s.home}%`;
+}
+
+export function WpGameRow({ game, threshold, spreads }: { game: WpGame; threshold: number; spreads?: SpreadIndex }) {
   const done = game.homeScore !== null && game.awayScore !== null;
-  const side = done ? modelSideWon(game.pHomeModel, game.homeWon) : null;
-  const label = `${game.away} at ${game.home}: model ${pct(game.pHomeModel)} home win, market ${
-    game.pHomeMarket === null ? "unavailable" : pct(game.pHomeMarket)}`;
+  const label = `${game.away} ${game.neutral ? "vs" : "at"} ${game.home}. Chance to win, model: ${chanceText(game, game.pHomeModel)}; market: ${chanceText(game, game.pHomeMarket)}`;
   return (
     <li className={`mh-wp-row ${game.largeGap ? "gap" : ""}`} aria-label={label}>
-      <div className="mh-wp-teams">
-        <TeamTag team={game.away} strong={done && game.homeWon === false} />
+      <div className="mh-wp-head">
+        <span className="mh-wp-side away">
+          <TeamTag team={game.away} strong={!done || game.homeWon === false} />
+        </span>
         <span className="mh-at">{game.neutral ? "vs" : "@"}</span>
-        <TeamTag team={game.home} strong={done && game.homeWon === true} />
-        <span className="mh-wp-when">
-          {done ? `${game.awayScore}–${game.homeScore} · ${gameDate(game.kickoffUtc)}` : kickoffLabel(game.kickoffUtc)}
+        <span className="mh-wp-side home">
+          <TeamTag team={game.home} strong={!done || game.homeWon === true} />
         </span>
+        <span className="mh-wp-when">{done ? gameDate(game.kickoffUtc) : kickoffLabel(game.kickoffUtc)}</span>
       </div>
-      <div className="mh-wp-probs">
-        <span className="mh-wp-p model"><b>{pct(game.pHomeModel)}</b> model</span>
-        <ProbTrack game={game} />
-        <span className="mh-wp-p mkt">
-          <b>{game.pHomeMarket === null ? "—" : pct(game.pHomeMarket)}</b> market
-        </span>
+      <div className="mh-wp-bars">
+        <ChanceBar label="Our model" sub="results & form" kind="model" game={game} p={game.pHomeModel} />
+        <ChanceBar label="Market" sub="betting odds" kind="market" game={game} p={game.pHomeMarket} />
       </div>
-      <div className="mh-wp-gap">
-        {game.modelMinusMarketPp === null ? (
-          <span className="mh-muted">No valid market</span>
-        ) : (
-          <>
-            <span className="mh-gap-num">
-              {signed(game.modelMinusMarketPp, 0)} pp <span className="mh-gap-what">model − market</span>
-            </span>
-            {Math.abs(game.modelMinusMarketPp) > threshold && <span className="mh-gap-flag">Likely info the model lacks</span>}
-          </>
-        )}
-        {done && side !== null && (
-          <span className={`mh-outcome ${side ? "hit" : "miss"}`}>{side ? "Model side won" : "Model side lost"}</span>
-        )}
+      <div className="mh-wp-read">
+        <Gaps game={game} threshold={threshold} spread={spreads?.get(game.gameId)} />
+        {done && <Outcome game={game} />}
       </div>
     </li>
   );
 }
 
-export function WpBoard({ games, threshold, notice }: { games: WpGame[]; threshold: number; notice: string }) {
+export function WpBoard({ games, threshold, notice, spreads }: {
+  games: WpGame[]; threshold: number; notice: string; spreads?: SpreadIndex;
+}) {
   return (
     <>
-      <div className="mh-legend" aria-hidden="true">
-        <span><i className="mh-key model" /> Model</span>
-        <span><i className="mh-key mkt" /> Market, vig removed</span>
-        <span>Track = home win probability, 0–100%</span>
-      </div>
+      <p className="mh-wp-intro">
+        Each bar splits one game between the two teams: the longer, brighter side has the better chance to win. Top bar: our
+        model. Bottom bar: the betting market, with the bookmaker&apos;s cut removed. On the right, how far apart they are, in
+        percentage points (pp) of win chance and in points of spread (from our ratings model). A big gap usually means the
+        market knows something the model can&apos;t see, such as injuries or lineup news.
+      </p>
       <ul className="mh-wp-list">
-        {games.map((g) => <WpGameRow key={g.gameId} game={g} threshold={threshold} />)}
+        {games.map((g) => <WpGameRow key={g.gameId} game={g} threshold={threshold} spreads={spreads} />)}
       </ul>
       <p className="mh-notice" role="note">{notice}</p>
     </>
   );
 }
 
-export function WpPanels({ d }: { d: WpDetail }) {
+export function WpPanels({ d, client }: { d: WpDetail; client: ModelHubClient }) {
   const p = d.prospective;
+  const [spreads, setSpreads] = useState<SpreadIndex | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    client.getModel("ratings").then((r) => live && setSpreads(spreadIndex(r)), () => undefined);
+    return () => { live = false; };
+  }, [client]);
   const bySeason = d.backtest.bySeason ?? [];
   return (
     <>
@@ -101,13 +187,13 @@ export function WpPanels({ d }: { d: WpDetail }) {
 
       {d.upcoming && d.upcoming.games.length > 0 && (
         <Section id="next-week" kicker={`${d.upcoming.season} · Week ${d.upcoming.week}`} title="Next week, model next to market">
-          <WpBoard games={d.upcoming.games} threshold={d.largeGapThresholdPp} notice={d.marketNotice} />
+          <WpBoard games={d.upcoming.games} threshold={d.largeGapThresholdPp} notice={d.marketNotice} spreads={spreads} />
           <p className="mh-note">For upcoming games the market is the latest moneyline at publication, not the closing line.</p>
         </Section>
       )}
 
       <Section id="graded-games" kicker="Every prospective game" title="What happened">
-        <WpBoard games={[...p.games].reverse()} threshold={d.largeGapThresholdPp} notice={d.marketNotice} />
+        <WpBoard games={[...p.games].reverse()} threshold={d.largeGapThresholdPp} notice={d.marketNotice} spreads={spreads} />
       </Section>
 
       <div className="mh-grid-2">
