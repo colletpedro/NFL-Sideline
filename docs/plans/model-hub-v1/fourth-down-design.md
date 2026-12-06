@@ -1,6 +1,6 @@
 # Desenho: decisão de 4ª descida (`hub-fourth`)
 
-Status: **proposta, 06/12/2026**. Nada treinado ainda. Os números abaixo vêm do build atual do hub (`62a52f12…`,
+Status: **aprovado pelo dono em 06/12/2026** (corte H-D17 antes da semana 15). Nada treinado ainda. Os números abaixo vêm do build atual do hub (`62a52f12…`,
 dados de 2011 até a semana 12 de 2026) e foram medidos só para dimensionar o desenho; nenhum modelo foi ajustado.
 
 ## 1. Pergunta
@@ -114,7 +114,9 @@ fica escrito nas limitações, junto com o **viés de seleção**: os times tent
 
 `backtest.Task` ganha `score_column` opcional: linhas com 0 nessa coluna entram no treino e nunca no teste nem nas
 métricas. `split_frames` filtra o teste por ela. Para não mexer nos outros modelos, `Task.to_dict` só inclui o campo
-quando ele é usado (o `config_sha256` de EP, ratings, WP e FG não muda; teste explícito).
+quando ele é usado (o dicionário da tarefa de EP, ratings, WP e FG não muda; teste explícito). Como todo
+edit no harness, o hash de código dos backtests muda e um novo `backtest` desses modelos reexecutaria; os champions
+congelados não são afetados (o congelamento confere versão e `params_sha256`).
 
 ## 7. Corte prospectivo (proposta: H-D17)
 

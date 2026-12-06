@@ -49,13 +49,17 @@ class BacktestError(RuntimeError):
 
 @dataclass(frozen=True)
 class Task:
-    """Tarefa de previsão. `classes` (multiclasse): rótulos na ordem das colunas de `predict`."""
+    """Tarefa de previsão. `classes` (multiclasse): rótulos na ordem das colunas de `predict`.
+
+    `score_column` (opcional): coluna 0/1; linhas com 0 entram no TREINO dos splits mas nunca no teste nem nas
+    métricas (ex.: 3ªs descidas que só ensinam o modelo de conversão de 4ª). Sem ela, todas as linhas são pontuadas."""
     key: str
     target: str
     kind: str  # binary | multiclass | regression
     primary_metric: str
     metrics: tuple = ()
     classes: tuple | None = None
+    score_column: str | None = None
 
     def __post_init__(self):
         object.__setattr__(self, "metrics", tuple(self.metrics) or (self.primary_metric,))
@@ -74,8 +78,24 @@ class Task:
                 raise BacktestError(f"métrica {m!r} não se aplica a tarefas {self.kind!r}")
 
     def to_dict(self) -> dict:
-        return {"key": self.key, "target": self.target, "kind": self.kind, "classes": list(self.classes or []),
-                "primary_metric": self.primary_metric, "metrics": list(self.metrics)}
+        d = {"key": self.key, "target": self.target, "kind": self.kind, "classes": list(self.classes or []),
+             "primary_metric": self.primary_metric, "metrics": list(self.metrics)}
+        if self.score_column is not None:  # só quando usado: tarefas antigas mantêm o mesmo dicionário
+            d["score_column"] = self.score_column
+        return d
+
+
+def scored_test(task: Task, test: pd.DataFrame, where: str = "") -> pd.DataFrame:
+    """Linhas de teste pontuadas (`task.score_column` == 1), ou o teste inteiro sem `score_column`."""
+    if task.score_column is None:
+        return test
+    col = test[task.score_column]
+    if col.isna().any() or not col.isin([0, 1]).all():
+        raise BacktestError(f"{where}: score_column {task.score_column!r} deve conter só 0 e 1")
+    out = test[col.to_numpy() == 1].reset_index(drop=True)
+    if out.empty:
+        raise BacktestError(f"{where}: teste sem linhas pontuadas ({task.score_column} == 1)")
+    return out
 
 
 class FittedModel(Protocol):
@@ -328,7 +348,8 @@ def used_data_fingerprint(data: pd.DataFrame, splits, task: Task, models, data_c
     for s in splits:
         tr, te = split_masks(data, s)
         used |= tr | te
-    base = ["season", "week", task.target] + (["kickoff_utc"] if "kickoff_utc" in data.columns else [])
+    base = (["season", "week", task.target] + (["kickoff_utc"] if "kickoff_utc" in data.columns else [])
+            + ([task.score_column] if task.score_column else []))
     cols = _model_columns(models, base, data_columns)
     return data_fingerprint(data[used], cols)
 
@@ -422,10 +443,10 @@ def run_backtest(task: Task, candidates: Sequence, baselines: Sequence, splits: 
     _check_models(candidates, baselines, references)
     if not splits:
         raise BacktestError("nenhum split declarado")
-    _require_columns(data, ("season", "week", task.target))
+    _require_columns(data, ("season", "week", task.target, *([task.score_column] if task.score_column else [])))
     rule = selection_rule.resolve(task)
     # Guarda de vazamento ANTES de qualquer fit ou escrita no MLflow.
-    frames = [(s, *split_frames(data, s)) for s in splits]
+    frames = [(s, tr, scored_test(task, te, s.name)) for s in splits for tr, te in [split_frames(data, s)]]
     test_hits = np.zeros(len(data), dtype=int)
     for s in splits:
         test_hits += split_masks(data, s)[1]

@@ -29,10 +29,10 @@ import hubtrack
 CUTOFF_UTC = "2026-11-25T00:00:00Z"  # H-D15; mudar exige nova decisão (o teste compara com freeze.json)
 FREEZE_PATH = Path(__file__).resolve().parent / "prospective" / "freeze.json"
 # chave do CLI -> chave do experimento/registro (`hub-<chave>`)
-EXPERIMENT_KEYS = {"ep": "ep", "ratings": "ratings", "wp_pregame": "wp-pregame", "fg": "fg"}
+EXPERIMENT_KEYS = {"ep": "ep", "ratings": "ratings", "wp_pregame": "wp-pregame", "fg": "fg", "fourth": "fourth"}
 #: Corte próprio de modelos que entraram no hub depois de H-D15 (H-D16). Antes do 1º kickoff da semana 13 de 2026
 #: (`2026-12-04T01:15:00Z`, KC @ LA). Mudar exige nova decisão (o teste compara com freeze.json).
-MODEL_CUTOFFS = {"fg": "2026-12-04T00:00:00Z"}
+MODEL_CUTOFFS = {"fg": "2026-12-04T00:00:00Z", "fourth": "2026-12-18T00:00:00Z"}
 SELECTION_RULE = "prospectiva H-D15: champion congelado; nada selecionado com dados de kickoff >= corte"
 
 
