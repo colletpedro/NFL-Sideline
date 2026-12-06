@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T01:35:16Z",
+  "generatedAt": "2026-12-06T18:29:31Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
@@ -10,7 +10,7 @@
   "buildSha256": "62a52f12c31d",
   "prospective": {
     "cutoffUtc": "2026-11-25T00:00:00Z",
-    "rule": "Champions were frozen before the first kickoff of week 12, 2026. Nothing was chosen with games played after the cutoff."
+    "rule": "Champions were frozen before the first kickoff of week 12, 2026; expected field goal joined later and was frozen before week 13. Nothing was chosen with games played after a model's cutoff."
   },
   "models": [
     {
@@ -23,6 +23,7 @@
         "paramsSha256": "730aa9d216bf",
         "codeSha256": "e41018ebe53a"
       },
+      "cutoffUtc": "2026-11-25T00:00:00Z",
       "headline": {
         "metric": "logLoss",
         "label": "Log loss since the freeze",
@@ -46,6 +47,7 @@
         "paramsSha256": "de248fb1e6b2",
         "codeSha256": "1326620eff80"
       },
+      "cutoffUtc": "2026-11-25T00:00:00Z",
       "headline": {
         "metric": "rmse",
         "label": "Margin RMSE since the freeze",
@@ -69,6 +71,7 @@
         "paramsSha256": "776f9a2e795a",
         "codeSha256": "417be873306c"
       },
+      "cutoffUtc": "2026-11-25T00:00:00Z",
       "headline": {
         "metric": "logLoss",
         "label": "Log loss since the freeze",
@@ -79,6 +82,30 @@
         },
         "n": 2312,
         "unit": "plays",
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "key": "fg",
+      "name": "Expected field goal",
+      "question": "How likely is an average NFL kicker to make this kick?",
+      "champion": {
+        "version": 1,
+        "algorithm": "logit_hinge",
+        "paramsSha256": "df840164870a",
+        "codeSha256": "1616bbd8898b"
+      },
+      "cutoffUtc": "2026-12-04T00:00:00Z",
+      "headline": {
+        "metric": "logLoss",
+        "label": "Log loss since the freeze",
+        "value": null,
+        "reference": {
+          "label": "nflverse fg_prob",
+          "value": null
+        },
+        "n": 0,
+        "unit": "kicks",
         "lowerIsBetter": true
       }
     }

@@ -1,0 +1,4424 @@
+{
+  "generatedAt": "2026-12-06T18:29:31Z",
+  "contract": "model-hub",
+  "schemaVersion": 1,
+  "dataThrough": {
+    "season": 2026,
+    "week": 12,
+    "lastGameUtc": "2026-12-01T01:15:00Z"
+  },
+  "buildSha256": "62a52f12c31d",
+  "key": "fg",
+  "name": "Expected field goal",
+  "question": "How likely is an average NFL kicker to make this kick?",
+  "summary": "A logistic regression on kick distance, drawn as a curve that bends at 30, 40, 50 and 55 yards. Candidates that also knew the stadium, roof, surface, weather, altitude, season and game situation were tested and lost on log loss, so the rule kept the simpler curve. Made minus expected, kick by kick, gives each kicker's field goals over expected (FGOE). nflverse's own fg_prob is the reference.",
+  "target": "Field goal made (blocked or missed = 0)",
+  "champion": {
+    "version": 1,
+    "algorithm": "logit_hinge",
+    "paramsSha256": "df840164870a",
+    "codeSha256": "1616bbd8898b"
+  },
+  "backtest": {
+    "testSeasons": [
+      2018,
+      2026
+    ],
+    "splits": 9,
+    "selectionRule": "Lowest pooled log loss among candidates, required to beat the best baseline. Fixed before the backtest; nflverse's fg_prob is a reference outside the rule.",
+    "selected": "logit_hinge",
+    "beatsBaselines": true,
+    "dataSha256": "62a52f12c31d",
+    "metrics": [
+      "log_loss",
+      "brier",
+      "ece",
+      "auc"
+    ],
+    "rows": [
+      {
+        "model": "logit_hinge",
+        "label": "Distance curve (hinges)",
+        "role": "candidate",
+        "selected": true,
+        "n": 9368,
+        "metrics": {
+          "log_loss": 0.367952,
+          "brier": 0.114861,
+          "ece": 0.018834,
+          "auc": 0.765033
+        }
+      },
+      {
+        "model": "logit_hinge_ctx",
+        "label": "Distance curve + venue, weather, game state",
+        "role": "candidate",
+        "selected": false,
+        "n": 9368,
+        "metrics": {
+          "log_loss": 0.369669,
+          "brier": 0.114682,
+          "ece": 0.01065,
+          "auc": 0.763471
+        }
+      },
+      {
+        "model": "logit_hinge_ctx_dw",
+        "label": "Distance curve + context + wind × distance, cold",
+        "role": "candidate",
+        "selected": false,
+        "n": 9368,
+        "metrics": {
+          "log_loss": 0.369688,
+          "brier": 0.1147,
+          "ece": 0.010711,
+          "auc": 0.763358
+        }
+      },
+      {
+        "model": "distance_logit",
+        "label": "Distance, straight line",
+        "role": "baseline",
+        "selected": false,
+        "n": 9368,
+        "metrics": {
+          "log_loss": 0.369361,
+          "brier": 0.115316,
+          "ece": 0.021595,
+          "auc": 0.765196
+        }
+      },
+      {
+        "model": "league_rate",
+        "label": "League make rate",
+        "role": "baseline",
+        "selected": false,
+        "n": 9368,
+        "metrics": {
+          "log_loss": 0.428244,
+          "brier": 0.129732,
+          "ece": 0.002235,
+          "auc": 0.495384
+        }
+      }
+    ],
+    "bySeason": [
+      {
+        "season": 2018,
+        "model": 0.363338,
+        "distance": 0.36302,
+        "league": 0.432497
+      },
+      {
+        "season": 2019,
+        "model": 0.395312,
+        "distance": 0.396498,
+        "league": 0.476675
+      },
+      {
+        "season": 2020,
+        "model": 0.369562,
+        "distance": 0.370757,
+        "league": 0.429124
+      },
+      {
+        "season": 2021,
+        "model": 0.353802,
+        "distance": 0.355484,
+        "league": 0.417607
+      },
+      {
+        "season": 2022,
+        "model": 0.363533,
+        "distance": 0.365671,
+        "league": 0.415613
+      },
+      {
+        "season": 2023,
+        "model": 0.349709,
+        "distance": 0.351954,
+        "league": 0.408977
+      },
+      {
+        "season": 2024,
+        "model": 0.379404,
+        "distance": 0.381687,
+        "league": 0.436059
+      },
+      {
+        "season": 2025,
+        "model": 0.365827,
+        "distance": 0.365398,
+        "league": 0.412353
+      },
+      {
+        "season": 2026,
+        "model": 0.373867,
+        "distance": 0.376884,
+        "league": 0.430021
+      }
+    ],
+    "calibration": {
+      "model": [
+        {
+          "pred": 0.564029,
+          "actual": 0.617363,
+          "n": 933
+        },
+        {
+          "pred": 0.679056,
+          "actual": 0.719355,
+          "n": 930
+        },
+        {
+          "pred": 0.730179,
+          "actual": 0.735519,
+          "n": 915
+        },
+        {
+          "pred": 0.783222,
+          "actual": 0.794492,
+          "n": 944
+        },
+        {
+          "pred": 0.827452,
+          "actual": 0.82471,
+          "n": 947
+        },
+        {
+          "pred": 0.876628,
+          "actual": 0.907271,
+          "n": 949
+        },
+        {
+          "pred": 0.917643,
+          "actual": 0.934783,
+          "n": 920
+        },
+        {
+          "pred": 0.946597,
+          "actual": 0.960847,
+          "n": 945
+        },
+        {
+          "pred": 0.967506,
+          "actual": 0.977588,
+          "n": 937
+        },
+        {
+          "pred": 0.982075,
+          "actual": 0.990506,
+          "n": 948
+        }
+      ]
+    },
+    "reference": {
+      "label": "nflverse fg_prob",
+      "n": 9368,
+      "logLoss": 0.364307,
+      "brier": 0.113757,
+      "modelLogLoss": 0.367952,
+      "note": "nflverse's field goal model was fit on seasons that overlap this test, so its numbers here are in-sample: a reference, not a fair contest."
+    }
+  },
+  "curve": {
+    "seasons": [
+      2018,
+      2026
+    ],
+    "points": [
+      {
+        "from": 15,
+        "to": 19,
+        "n": 29,
+        "actual": 1.0,
+        "model": 0.9886,
+        "nflverse": 0.9928
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "n": 850,
+        "actual": 0.9906,
+        "model": 0.9822,
+        "nflverse": 0.9886
+      },
+      {
+        "from": 25,
+        "to": 29,
+        "n": 1197,
+        "actual": 0.9716,
+        "model": 0.9661,
+        "nflverse": 0.977
+      },
+      {
+        "from": 30,
+        "to": 34,
+        "n": 1272,
+        "actual": 0.9568,
+        "model": 0.9365,
+        "nflverse": 0.954
+      },
+      {
+        "from": 35,
+        "to": 39,
+        "n": 1351,
+        "actual": 0.9127,
+        "model": 0.886,
+        "nflverse": 0.9114
+      },
+      {
+        "from": 40,
+        "to": 44,
+        "n": 1395,
+        "actual": 0.8251,
+        "model": 0.8177,
+        "nflverse": 0.8498
+      },
+      {
+        "from": 45,
+        "to": 49,
+        "n": 1362,
+        "actual": 0.746,
+        "model": 0.746,
+        "nflverse": 0.7796
+      },
+      {
+        "from": 50,
+        "to": 54,
+        "n": 1269,
+        "actual": 0.7132,
+        "model": 0.6724,
+        "nflverse": 0.7123
+      },
+      {
+        "from": 55,
+        "to": 59,
+        "n": 541,
+        "actual": 0.6248,
+        "model": 0.5711,
+        "nflverse": 0.6046
+      },
+      {
+        "from": 60,
+        "to": 64,
+        "n": 80,
+        "actual": 0.425,
+        "model": 0.331,
+        "nflverse": 0.419
+      },
+      {
+        "from": 65,
+        "to": 80,
+        "n": 22,
+        "actual": 0.2273,
+        "model": 0.1536,
+        "nflverse": 0.2317
+      }
+    ]
+  },
+  "kickers": {
+    "season": 2026,
+    "throughWeek": 12,
+    "minSignalAttempts": 10,
+    "interval": "90%",
+    "rows": [
+      {
+        "kickerId": "00-0039576",
+        "kicker": "S.Shrader",
+        "teams": [
+          "IND"
+        ],
+        "attempts": 31,
+        "made": 27,
+        "expected": 23.03,
+        "fgoe": 3.97,
+        "fgoeLow90": 0.2,
+        "fgoeHigh90": 7.75,
+        "signal": "above"
+      },
+      {
+        "kickerId": "00-0039409",
+        "kicker": "C.Little",
+        "teams": [
+          "JAX"
+        ],
+        "attempts": 27,
+        "made": 25,
+        "expected": 21.24,
+        "fgoe": 3.76,
+        "fgoeLow90": 0.62,
+        "fgoeHigh90": 6.89,
+        "signal": "above"
+      },
+      {
+        "kickerId": "00-0036162",
+        "kicker": "T.Bass",
+        "teams": [
+          "BUF"
+        ],
+        "attempts": 27,
+        "made": 26,
+        "expected": 22.25,
+        "fgoe": 3.75,
+        "fgoeLow90": 0.68,
+        "fgoeHigh90": 6.82,
+        "signal": "above"
+      },
+      {
+        "kickerId": "00-0032726",
+        "kicker": "K.Fairbairn",
+        "teams": [
+          "HOU"
+        ],
+        "attempts": 26,
+        "made": 24,
+        "expected": 20.29,
+        "fgoe": 3.71,
+        "fgoeLow90": 0.47,
+        "fgoeHigh90": 6.95,
+        "signal": "above"
+      },
+      {
+        "kickerId": "00-0039404",
+        "kicker": "W.Reichard",
+        "teams": [
+          "MIN"
+        ],
+        "attempts": 28,
+        "made": 24,
+        "expected": 21.18,
+        "fgoe": 2.82,
+        "fgoeLow90": -0.58,
+        "fgoeHigh90": 6.22,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0036854",
+        "kicker": "E.McPherson",
+        "teams": [
+          "CIN"
+        ],
+        "attempts": 18,
+        "made": 17,
+        "expected": 14.21,
+        "fgoe": 2.79,
+        "fgoeLow90": 0.16,
+        "fgoeHigh90": 5.41,
+        "signal": "above"
+      },
+      {
+        "kickerId": "00-0035269",
+        "kicker": "M.Gay",
+        "teams": [
+          "LV"
+        ],
+        "attempts": 27,
+        "made": 25,
+        "expected": 22.46,
+        "fgoe": 2.54,
+        "fgoeLow90": -0.48,
+        "fgoeHigh90": 5.56,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0033787",
+        "kicker": "J.Elliott",
+        "teams": [
+          "PHI"
+        ],
+        "attempts": 14,
+        "made": 13,
+        "expected": 10.6,
+        "fgoe": 2.4,
+        "fgoeLow90": -0.09,
+        "fgoeHigh90": 4.88,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0035192",
+        "kicker": "J.Slye",
+        "teams": [
+          "TEN"
+        ],
+        "attempts": 22,
+        "made": 20,
+        "expected": 17.96,
+        "fgoe": 2.04,
+        "fgoeLow90": -0.78,
+        "fgoeHigh90": 4.86,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0035358",
+        "kicker": "C.McLaughlin",
+        "teams": [
+          "TB"
+        ],
+        "attempts": 24,
+        "made": 22,
+        "expected": 19.98,
+        "fgoe": 2.02,
+        "fgoeLow90": -0.82,
+        "fgoeHigh90": 4.86,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0038567",
+        "kicker": "C.Ryland",
+        "teams": [
+          "ARI"
+        ],
+        "attempts": 25,
+        "made": 23,
+        "expected": 21.13,
+        "fgoe": 1.87,
+        "fgoeLow90": -0.9,
+        "fgoeHigh90": 4.64,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0040279",
+        "kicker": "R.Fitzgerald",
+        "teams": [
+          "CAR"
+        ],
+        "attempts": 20,
+        "made": 18,
+        "expected": 16.37,
+        "fgoe": 1.63,
+        "fgoeLow90": -1.1,
+        "fgoeHigh90": 4.35,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0034794",
+        "kicker": "J.Sanders",
+        "teams": [
+          "NYJ"
+        ],
+        "attempts": 34,
+        "made": 30,
+        "expected": 28.38,
+        "fgoe": 1.62,
+        "fgoeLow90": -1.69,
+        "fgoeHigh90": 4.94,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0038428",
+        "kicker": "A.Szmyt",
+        "teams": [
+          "CLE"
+        ],
+        "attempts": 26,
+        "made": 23,
+        "expected": 21.53,
+        "fgoe": 1.47,
+        "fgoeLow90": -1.55,
+        "fgoeHigh90": 4.5,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0037224",
+        "kicker": "C.Dicker",
+        "teams": [
+          "LAC"
+        ],
+        "attempts": 22,
+        "made": 20,
+        "expected": 18.91,
+        "fgoe": 1.09,
+        "fgoeLow90": -1.45,
+        "fgoeHigh90": 3.63,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0041182",
+        "kicker": "D.Stevens",
+        "teams": [
+          "WAS"
+        ],
+        "attempts": 28,
+        "made": 24,
+        "expected": 22.91,
+        "fgoe": 1.09,
+        "fgoeLow90": -2.08,
+        "fgoeHigh90": 4.26,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0039172",
+        "kicker": "J.Bates",
+        "teams": [
+          "DET"
+        ],
+        "attempts": 21,
+        "made": 19,
+        "expected": 18.1,
+        "fgoe": 0.9,
+        "fgoeLow90": -1.56,
+        "fgoeHigh90": 3.36,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0029822",
+        "kicker": "B.McManus",
+        "teams": [
+          "LA"
+        ],
+        "attempts": 9,
+        "made": 9,
+        "expected": 8.12,
+        "fgoe": 0.88,
+        "fgoeLow90": -0.54,
+        "fgoeHigh90": 2.3,
+        "signal": "few_kicks"
+      },
+      {
+        "kickerId": "00-0031136",
+        "kicker": "C.Boswell",
+        "teams": [
+          "PIT"
+        ],
+        "attempts": 29,
+        "made": 24,
+        "expected": 23.17,
+        "fgoe": 0.83,
+        "fgoeLow90": -2.5,
+        "fgoeHigh90": 4.17,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0037692",
+        "kicker": "B.Aubrey",
+        "teams": [
+          "DAL"
+        ],
+        "attempts": 27,
+        "made": 21,
+        "expected": 20.23,
+        "fgoe": 0.77,
+        "fgoeLow90": -2.49,
+        "fgoeHigh90": 4.03,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0038562",
+        "kicker": "J.Moody",
+        "teams": [
+          "BAL",
+          "ATL"
+        ],
+        "attempts": 3,
+        "made": 3,
+        "expected": 2.52,
+        "fgoe": 0.48,
+        "fgoeLow90": -0.51,
+        "fgoeHigh90": 1.46,
+        "signal": "few_kicks"
+      },
+      {
+        "kickerId": "00-0031492",
+        "kicker": "J.Myers",
+        "teams": [
+          "SEA"
+        ],
+        "attempts": 20,
+        "made": 17,
+        "expected": 16.71,
+        "fgoe": 0.29,
+        "fgoeLow90": -2.3,
+        "fgoeHigh90": 2.88,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0038905",
+        "kicker": "B.Grupe",
+        "teams": [
+          "LA"
+        ],
+        "attempts": 1,
+        "made": 1,
+        "expected": 0.8,
+        "fgoe": 0.2,
+        "fgoeLow90": -0.46,
+        "fgoeHigh90": 0.86,
+        "signal": "few_kicks"
+      },
+      {
+        "kickerId": "00-0034161",
+        "kicker": "D.Carlson",
+        "teams": [
+          "NO",
+          "MIA"
+        ],
+        "attempts": 17,
+        "made": 13,
+        "expected": 13.01,
+        "fgoe": -0.01,
+        "fgoeLow90": -2.65,
+        "fgoeHigh90": 2.64,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0039229",
+        "kicker": "C.Smyth",
+        "teams": [
+          "NO"
+        ],
+        "attempts": 9,
+        "made": 7,
+        "expected": 7.06,
+        "fgoe": -0.06,
+        "fgoeLow90": -1.97,
+        "fgoeHigh90": 1.86,
+        "signal": "few_kicks"
+      },
+      {
+        "kickerId": "00-0032569",
+        "kicker": "W.Lutz",
+        "teams": [
+          "DEN"
+        ],
+        "attempts": 22,
+        "made": 18,
+        "expected": 18.14,
+        "fgoe": -0.14,
+        "fgoeLow90": -2.93,
+        "fgoeHigh90": 2.66,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0031203",
+        "kicker": "C.Santos",
+        "teams": [
+          "CHI"
+        ],
+        "attempts": 22,
+        "made": 18,
+        "expected": 18.37,
+        "fgoe": -0.37,
+        "fgoeLow90": -3.07,
+        "fgoeHigh90": 2.32,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0040074",
+        "kicker": "T.Loop",
+        "teams": [
+          "BAL"
+        ],
+        "attempts": 17,
+        "made": 13,
+        "expected": 13.38,
+        "fgoe": -0.38,
+        "fgoeLow90": -2.88,
+        "fgoeHigh90": 2.12,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0041145",
+        "kicker": "D.Zvada",
+        "teams": [
+          "NYG"
+        ],
+        "attempts": 29,
+        "made": 22,
+        "expected": 23.07,
+        "fgoe": -1.07,
+        "fgoeLow90": -4.47,
+        "fgoeHigh90": 2.32,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0040200",
+        "kicker": "A.Borregales",
+        "teams": [
+          "NE"
+        ],
+        "attempts": 14,
+        "made": 11,
+        "expected": 12.18,
+        "fgoe": -1.18,
+        "fgoeLow90": -3.18,
+        "fgoeHigh90": 0.81,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0034173",
+        "kicker": "E.Pineiro",
+        "teams": [
+          "SF"
+        ],
+        "attempts": 14,
+        "made": 10,
+        "expected": 11.22,
+        "fgoe": -1.22,
+        "fgoeLow90": -3.47,
+        "fgoeHigh90": 1.02,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0036816",
+        "kicker": "R.Patterson",
+        "teams": [
+          "MIA",
+          "BAL"
+        ],
+        "attempts": 16,
+        "made": 13,
+        "expected": 14.62,
+        "fgoe": -1.62,
+        "fgoeLow90": -3.39,
+        "fgoeHigh90": 0.16,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0040899",
+        "kicker": "T.Smack",
+        "teams": [
+          "GB"
+        ],
+        "attempts": 23,
+        "made": 17,
+        "expected": 18.73,
+        "fgoe": -1.73,
+        "fgoeLow90": -4.61,
+        "fgoeHigh90": 1.15,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0033862",
+        "kicker": "Z.Gonzalez",
+        "teams": [
+          "MIA"
+        ],
+        "attempts": 10,
+        "made": 6,
+        "expected": 7.99,
+        "fgoe": -1.99,
+        "fgoeLow90": -4.0,
+        "fgoeHigh90": 0.02,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0025565",
+        "kicker": "N.Folk",
+        "teams": [
+          "ATL"
+        ],
+        "attempts": 18,
+        "made": 13,
+        "expected": 15.08,
+        "fgoe": -2.08,
+        "fgoeLow90": -4.54,
+        "fgoeHigh90": 0.38,
+        "signal": "inconclusive"
+      },
+      {
+        "kickerId": "00-0039498",
+        "kicker": "H.Mevis",
+        "teams": [
+          "LA"
+        ],
+        "attempts": 9,
+        "made": 5,
+        "expected": 7.24,
+        "fgoe": -2.24,
+        "fgoeLow90": -4.16,
+        "fgoeHigh90": -0.32,
+        "signal": "few_kicks"
+      },
+      {
+        "kickerId": "00-0033303",
+        "kicker": "H.Butker",
+        "teams": [
+          "KC"
+        ],
+        "attempts": 23,
+        "made": 15,
+        "expected": 18.49,
+        "fgoe": -3.49,
+        "fgoeLow90": -6.48,
+        "fgoeHigh90": -0.51,
+        "signal": "below"
+      }
+    ],
+    "byTeam": {
+      "ARI": [
+        {
+          "kickerId": "00-0038567",
+          "kicker": "C.Ryland",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 5,
+              "made": 4,
+              "expected": 4.08,
+              "fgoe": -0.08,
+              "fgoeLow90": -1.44,
+              "fgoeHigh90": 1.28,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 8,
+              "made": 7,
+              "expected": 6.61,
+              "fgoe": 0.39,
+              "fgoeLow90": -1.29,
+              "fgoeHigh90": 2.07,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 8,
+              "expected": 7.07,
+              "fgoe": 0.93,
+              "fgoeLow90": -0.94,
+              "fgoeHigh90": 2.8,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 10,
+              "made": 8,
+              "expected": 7.75,
+              "fgoe": 0.25,
+              "fgoeLow90": -1.77,
+              "fgoeHigh90": 2.28,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 16,
+              "made": 14,
+              "expected": 13.27,
+              "fgoe": 0.73,
+              "fgoeLow90": -1.56,
+              "fgoeHigh90": 3.01,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 19,
+              "made": 17,
+              "expected": 16.04,
+              "fgoe": 0.96,
+              "fgoeLow90": -1.44,
+              "fgoeHigh90": 3.36,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 21,
+              "made": 19,
+              "expected": 17.76,
+              "fgoe": 1.24,
+              "fgoeLow90": -1.29,
+              "fgoeHigh90": 3.77,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 22,
+              "made": 20,
+              "expected": 18.72,
+              "fgoe": 1.28,
+              "fgoeLow90": -1.27,
+              "fgoeHigh90": 3.82,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 24,
+              "made": 22,
+              "expected": 20.17,
+              "fgoe": 1.83,
+              "fgoeLow90": -0.92,
+              "fgoeHigh90": 4.59,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 25,
+              "made": 23,
+              "expected": 21.13,
+              "fgoe": 1.87,
+              "fgoeLow90": -0.9,
+              "fgoeHigh90": 4.64,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "ATL": [
+        {
+          "kickerId": "00-0025565",
+          "kicker": "N.Folk",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 4,
+              "made": 2,
+              "expected": 2.95,
+              "fgoe": -0.95,
+              "fgoeLow90": -2.39,
+              "fgoeHigh90": 0.48,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 6,
+              "made": 3,
+              "expected": 4.47,
+              "fgoe": -1.47,
+              "fgoeLow90": -3.2,
+              "fgoeHigh90": 0.27,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 8,
+              "made": 5,
+              "expected": 6.21,
+              "fgoe": -1.21,
+              "fgoeLow90": -3.11,
+              "fgoeHigh90": 0.68,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 6,
+              "expected": 7.18,
+              "fgoe": -1.18,
+              "fgoeLow90": -3.09,
+              "fgoeHigh90": 0.74,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 12,
+              "made": 9,
+              "expected": 9.82,
+              "fgoe": -0.82,
+              "fgoeLow90": -2.93,
+              "fgoeHigh90": 1.28,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 15,
+              "made": 12,
+              "expected": 12.57,
+              "fgoe": -0.57,
+              "fgoeLow90": -2.82,
+              "fgoeHigh90": 1.67,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 16,
+              "made": 12,
+              "expected": 13.25,
+              "fgoe": -1.25,
+              "fgoeLow90": -3.62,
+              "fgoeHigh90": 1.13,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 18,
+              "made": 13,
+              "expected": 15.08,
+              "fgoe": -2.08,
+              "fgoeLow90": -4.54,
+              "fgoeHigh90": 0.38,
+              "signal": "inconclusive"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0038562",
+          "kicker": "J.Moody",
+          "byWeek": [
+            {
+              "throughWeek": 10,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.85,
+              "fgoe": 0.15,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 0.77,
+              "signal": "few_kicks"
+            }
+          ]
+        }
+      ],
+      "BAL": [
+        {
+          "kickerId": "00-0040074",
+          "kicker": "T.Loop",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.36,
+              "fgoe": 0.64,
+              "fgoeLow90": -0.42,
+              "fgoeHigh90": 1.69,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 4,
+              "made": 3,
+              "expected": 2.8,
+              "fgoe": 0.2,
+              "fgoeLow90": -1.29,
+              "fgoeHigh90": 1.68,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 6,
+              "made": 5,
+              "expected": 4.39,
+              "fgoe": 0.61,
+              "fgoeLow90": -1.1,
+              "fgoeHigh90": 2.32,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 8,
+              "made": 6,
+              "expected": 5.55,
+              "fgoe": 0.45,
+              "fgoeLow90": -1.51,
+              "fgoeHigh90": 2.42,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 11,
+              "made": 9,
+              "expected": 7.92,
+              "fgoe": 1.08,
+              "fgoeLow90": -1.16,
+              "fgoeHigh90": 3.32,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 13,
+              "made": 10,
+              "expected": 9.57,
+              "fgoe": 0.43,
+              "fgoeLow90": -1.97,
+              "fgoeHigh90": 2.83,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 15,
+              "made": 12,
+              "expected": 11.48,
+              "fgoe": 0.52,
+              "fgoeLow90": -1.92,
+              "fgoeHigh90": 2.97,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 17,
+              "made": 13,
+              "expected": 13.38,
+              "fgoe": -0.38,
+              "fgoeLow90": -2.88,
+              "fgoeHigh90": 2.12,
+              "signal": "inconclusive"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0036816",
+          "kicker": "R.Patterson",
+          "byWeek": [
+            {
+              "throughWeek": 10,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.88,
+              "fgoe": 0.12,
+              "fgoeLow90": -0.43,
+              "fgoeHigh90": 0.67,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.85,
+              "fgoe": 0.15,
+              "fgoeLow90": -0.47,
+              "fgoeHigh90": 0.78,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 7,
+              "made": 6,
+              "expected": 6.59,
+              "fgoe": -0.59,
+              "fgoeLow90": -1.59,
+              "fgoeHigh90": 0.41,
+              "signal": "few_kicks"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0038562",
+          "kicker": "J.Moody",
+          "byWeek": [
+            {
+              "throughWeek": 9,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.68,
+              "fgoe": 0.32,
+              "fgoeLow90": -0.45,
+              "fgoeHigh90": 1.09,
+              "signal": "few_kicks"
+            }
+          ]
+        }
+      ],
+      "BUF": [
+        {
+          "kickerId": "00-0036162",
+          "kicker": "T.Bass",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.63,
+              "fgoe": 0.37,
+              "fgoeLow90": -0.54,
+              "fgoeHigh90": 1.28,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 4,
+              "made": 4,
+              "expected": 3.6,
+              "fgoe": 0.4,
+              "fgoeLow90": -0.55,
+              "fgoeHigh90": 1.36,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 6,
+              "made": 6,
+              "expected": 5.45,
+              "fgoe": 0.55,
+              "fgoeLow90": -0.58,
+              "fgoeHigh90": 1.68,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 9,
+              "made": 9,
+              "expected": 7.94,
+              "fgoe": 1.06,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 2.59,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 13,
+              "made": 13,
+              "expected": 11.33,
+              "fgoe": 1.67,
+              "fgoeLow90": -0.24,
+              "fgoeHigh90": 3.58,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 16,
+              "made": 16,
+              "expected": 13.63,
+              "fgoe": 2.37,
+              "fgoeLow90": 0.16,
+              "fgoeHigh90": 4.58,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 19,
+              "made": 19,
+              "expected": 16.16,
+              "fgoe": 2.84,
+              "fgoeLow90": 0.42,
+              "fgoeHigh90": 5.26,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 20,
+              "made": 20,
+              "expected": 17.05,
+              "fgoe": 2.95,
+              "fgoeLow90": 0.48,
+              "fgoeHigh90": 5.42,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 25,
+              "made": 24,
+              "expected": 21.01,
+              "fgoe": 2.99,
+              "fgoeLow90": 0.14,
+              "fgoeHigh90": 5.85,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 27,
+              "made": 26,
+              "expected": 22.25,
+              "fgoe": 3.75,
+              "fgoeLow90": 0.68,
+              "fgoeHigh90": 6.82,
+              "signal": "above"
+            }
+          ]
+        }
+      ],
+      "CAR": [
+        {
+          "kickerId": "00-0040279",
+          "kicker": "R.Fitzgerald",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.8,
+              "fgoe": 0.2,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 0.86,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.67,
+              "fgoe": 0.33,
+              "fgoeLow90": -0.54,
+              "fgoeHigh90": 1.2,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 7,
+              "made": 7,
+              "expected": 5.99,
+              "fgoe": 1.01,
+              "fgoeLow90": -0.47,
+              "fgoeHigh90": 2.49,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 9,
+              "expected": 7.68,
+              "fgoe": 1.32,
+              "fgoeLow90": -0.37,
+              "fgoeHigh90": 3.01,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 11,
+              "made": 11,
+              "expected": 9.12,
+              "fgoe": 1.88,
+              "fgoeLow90": -0.1,
+              "fgoeHigh90": 3.87,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 13,
+              "made": 13,
+              "expected": 10.68,
+              "fgoe": 2.32,
+              "fgoeLow90": 0.12,
+              "fgoeHigh90": 4.51,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 14,
+              "made": 13,
+              "expected": 11.5,
+              "fgoe": 1.5,
+              "fgoeLow90": -0.78,
+              "fgoeHigh90": 3.79,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 17,
+              "made": 15,
+              "expected": 13.56,
+              "fgoe": 1.44,
+              "fgoeLow90": -1.2,
+              "fgoeHigh90": 4.08,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 19,
+              "made": 17,
+              "expected": 15.38,
+              "fgoe": 1.62,
+              "fgoeLow90": -1.1,
+              "fgoeHigh90": 4.33,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 20,
+              "made": 18,
+              "expected": 16.37,
+              "fgoe": 1.63,
+              "fgoeLow90": -1.1,
+              "fgoeHigh90": 4.35,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "CHI": [
+        {
+          "kickerId": "00-0031203",
+          "kicker": "C.Santos",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.85,
+              "fgoe": 0.15,
+              "fgoeLow90": -0.44,
+              "fgoeHigh90": 0.75,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 3,
+              "made": 2,
+              "expected": 2.53,
+              "fgoe": -0.53,
+              "fgoeLow90": -1.51,
+              "fgoeHigh90": 0.45,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 5,
+              "made": 4,
+              "expected": 4.23,
+              "fgoe": -0.23,
+              "fgoeLow90": -1.49,
+              "fgoeHigh90": 1.03,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 8,
+              "made": 7,
+              "expected": 7.13,
+              "fgoe": -0.13,
+              "fgoeLow90": -1.49,
+              "fgoeHigh90": 1.23,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 9,
+              "made": 7,
+              "expected": 7.94,
+              "fgoe": -0.94,
+              "fgoeLow90": -2.45,
+              "fgoeHigh90": 0.56,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 11,
+              "made": 8,
+              "expected": 9.27,
+              "fgoe": -1.27,
+              "fgoeLow90": -3.13,
+              "fgoeHigh90": 0.6,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 15,
+              "made": 11,
+              "expected": 12.24,
+              "fgoe": -1.24,
+              "fgoeLow90": -3.54,
+              "fgoeHigh90": 1.05,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 17,
+              "made": 13,
+              "expected": 13.92,
+              "fgoe": -0.92,
+              "fgoeLow90": -3.37,
+              "fgoeHigh90": 1.53,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 19,
+              "made": 15,
+              "expected": 15.77,
+              "fgoe": -0.77,
+              "fgoeLow90": -3.29,
+              "fgoeHigh90": 1.74,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 21,
+              "made": 17,
+              "expected": 17.53,
+              "fgoe": -0.53,
+              "fgoeLow90": -3.16,
+              "fgoeHigh90": 2.1,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 22,
+              "made": 18,
+              "expected": 18.37,
+              "fgoe": -0.37,
+              "fgoeLow90": -3.07,
+              "fgoeHigh90": 2.32,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "CIN": [
+        {
+          "kickerId": "00-0036854",
+          "kicker": "E.McPherson",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 4,
+              "made": 4,
+              "expected": 3.13,
+              "fgoe": 0.87,
+              "fgoeLow90": -0.33,
+              "fgoeHigh90": 2.08,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 6,
+              "made": 6,
+              "expected": 4.4,
+              "fgoe": 1.6,
+              "fgoeLow90": -0.04,
+              "fgoeHigh90": 3.24,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 8,
+              "made": 8,
+              "expected": 5.98,
+              "fgoe": 2.02,
+              "fgoeLow90": 0.13,
+              "fgoeHigh90": 3.9,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 9,
+              "expected": 6.95,
+              "fgoe": 2.05,
+              "fgoeLow90": 0.15,
+              "fgoeHigh90": 3.96,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 10,
+              "made": 10,
+              "expected": 7.92,
+              "fgoe": 2.08,
+              "fgoeLow90": 0.15,
+              "fgoeHigh90": 4.01,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 12,
+              "made": 12,
+              "expected": 9.31,
+              "fgoe": 2.69,
+              "fgoeLow90": 0.5,
+              "fgoeHigh90": 4.88,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 14,
+              "made": 13,
+              "expected": 11.1,
+              "fgoe": 1.9,
+              "fgoeLow90": -0.39,
+              "fgoeHigh90": 4.19,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 16,
+              "made": 15,
+              "expected": 12.6,
+              "fgoe": 2.4,
+              "fgoeLow90": -0.08,
+              "fgoeHigh90": 4.89,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 18,
+              "made": 17,
+              "expected": 14.21,
+              "fgoe": 2.79,
+              "fgoeLow90": 0.16,
+              "fgoeHigh90": 5.41,
+              "signal": "above"
+            }
+          ]
+        }
+      ],
+      "CLE": [
+        {
+          "kickerId": "00-0038428",
+          "kicker": "A.Szmyt",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.97,
+              "fgoe": 0.03,
+              "fgoeLow90": -0.23,
+              "fgoeHigh90": 0.29,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 4,
+              "made": 4,
+              "expected": 3.53,
+              "fgoe": 0.47,
+              "fgoeLow90": -0.53,
+              "fgoeHigh90": 1.47,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 6,
+              "made": 6,
+              "expected": 5.05,
+              "fgoe": 0.95,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 2.36,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 8,
+              "made": 8,
+              "expected": 6.47,
+              "fgoe": 1.53,
+              "fgoeLow90": -0.22,
+              "fgoeHigh90": 3.28,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 10,
+              "made": 10,
+              "expected": 8.28,
+              "fgoe": 1.72,
+              "fgoeLow90": -0.15,
+              "fgoeHigh90": 3.59,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 13,
+              "made": 12,
+              "expected": 10.65,
+              "fgoe": 1.35,
+              "fgoeLow90": -0.84,
+              "fgoeHigh90": 3.54,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 16,
+              "made": 14,
+              "expected": 13.37,
+              "fgoe": 0.63,
+              "fgoeLow90": -1.7,
+              "fgoeHigh90": 2.96,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 18,
+              "made": 16,
+              "expected": 15.04,
+              "fgoe": 0.96,
+              "fgoeLow90": -1.51,
+              "fgoeHigh90": 3.44,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 21,
+              "made": 19,
+              "expected": 17.52,
+              "fgoe": 1.48,
+              "fgoeLow90": -1.2,
+              "fgoeHigh90": 4.16,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 24,
+              "made": 21,
+              "expected": 19.88,
+              "fgoe": 1.12,
+              "fgoeLow90": -1.78,
+              "fgoeHigh90": 4.02,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 26,
+              "made": 23,
+              "expected": 21.53,
+              "fgoe": 1.47,
+              "fgoeLow90": -1.55,
+              "fgoeHigh90": 4.5,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "DAL": [
+        {
+          "kickerId": "00-0037692",
+          "kicker": "B.Aubrey",
+          "byWeek": [
+            {
+              "throughWeek": 2,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.23,
+              "fgoe": 0.77,
+              "fgoeLow90": -0.31,
+              "fgoeHigh90": 1.85,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 7,
+              "made": 6,
+              "expected": 5.56,
+              "fgoe": 0.44,
+              "fgoeLow90": -1.06,
+              "fgoeHigh90": 1.95,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 11,
+              "made": 8,
+              "expected": 7.78,
+              "fgoe": 0.22,
+              "fgoeLow90": -1.86,
+              "fgoeHigh90": 2.3,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 12,
+              "made": 9,
+              "expected": 8.61,
+              "fgoe": 0.39,
+              "fgoeLow90": -1.78,
+              "fgoeHigh90": 2.55,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 15,
+              "made": 12,
+              "expected": 11.22,
+              "fgoe": 0.78,
+              "fgoeLow90": -1.55,
+              "fgoeHigh90": 3.11,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 19,
+              "made": 15,
+              "expected": 14.34,
+              "fgoe": 0.66,
+              "fgoeLow90": -1.95,
+              "fgoeHigh90": 3.27,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 22,
+              "made": 17,
+              "expected": 16.79,
+              "fgoe": 0.21,
+              "fgoeLow90": -2.61,
+              "fgoeHigh90": 3.02,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 24,
+              "made": 19,
+              "expected": 18.16,
+              "fgoe": 0.84,
+              "fgoeLow90": -2.18,
+              "fgoeHigh90": 3.85,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 25,
+              "made": 20,
+              "expected": 18.88,
+              "fgoe": 1.12,
+              "fgoeLow90": -1.99,
+              "fgoeHigh90": 4.22,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 27,
+              "made": 21,
+              "expected": 20.23,
+              "fgoe": 0.77,
+              "fgoeLow90": -2.49,
+              "fgoeHigh90": 4.03,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "DEN": [
+        {
+          "kickerId": "00-0032569",
+          "kicker": "W.Lutz",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.95,
+              "fgoe": 0.05,
+              "fgoeLow90": -0.31,
+              "fgoeHigh90": 0.41,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.72,
+              "fgoe": 0.28,
+              "fgoeLow90": -0.51,
+              "fgoeHigh90": 1.06,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 4,
+              "made": 3,
+              "expected": 3.53,
+              "fgoe": -0.53,
+              "fgoeLow90": -1.55,
+              "fgoeHigh90": 0.48,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 7,
+              "made": 5,
+              "expected": 5.6,
+              "fgoe": -0.6,
+              "fgoeLow90": -2.23,
+              "fgoeHigh90": 1.02,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 11,
+              "made": 8,
+              "expected": 9.25,
+              "fgoe": -1.25,
+              "fgoeLow90": -3.11,
+              "fgoeHigh90": 0.61,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 12,
+              "made": 9,
+              "expected": 9.93,
+              "fgoe": -0.93,
+              "fgoeLow90": -2.94,
+              "fgoeHigh90": 1.09,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 15,
+              "made": 12,
+              "expected": 12.42,
+              "fgoe": -0.42,
+              "fgoeLow90": -2.69,
+              "fgoeHigh90": 1.84,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 17,
+              "made": 14,
+              "expected": 14.07,
+              "fgoe": -0.07,
+              "fgoeLow90": -2.5,
+              "fgoeHigh90": 2.36,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 19,
+              "made": 16,
+              "expected": 15.78,
+              "fgoe": 0.22,
+              "fgoeLow90": -2.33,
+              "fgoeHigh90": 2.77,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 20,
+              "made": 17,
+              "expected": 16.66,
+              "fgoe": 0.34,
+              "fgoeLow90": -2.27,
+              "fgoeHigh90": 2.94,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 22,
+              "made": 18,
+              "expected": 18.14,
+              "fgoe": -0.14,
+              "fgoeLow90": -2.93,
+              "fgoeHigh90": 2.66,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "DET": [
+        {
+          "kickerId": "00-0039172",
+          "kicker": "J.Bates",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.98,
+              "fgoe": 0.02,
+              "fgoeLow90": -0.2,
+              "fgoeHigh90": 0.23,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.93,
+              "fgoe": 0.07,
+              "fgoeLow90": -0.35,
+              "fgoeHigh90": 0.48,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.89,
+              "fgoe": 0.11,
+              "fgoeLow90": -0.42,
+              "fgoeHigh90": 0.65,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 7,
+              "made": 7,
+              "expected": 6.18,
+              "fgoe": 0.82,
+              "fgoeLow90": -0.5,
+              "fgoeHigh90": 2.14,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 8,
+              "made": 8,
+              "expected": 6.95,
+              "fgoe": 1.05,
+              "fgoeLow90": -0.44,
+              "fgoeHigh90": 2.55,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 10,
+              "made": 10,
+              "expected": 8.78,
+              "fgoe": 1.22,
+              "fgoeLow90": -0.39,
+              "fgoeHigh90": 2.84,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 13,
+              "made": 12,
+              "expected": 11.42,
+              "fgoe": 0.58,
+              "fgoeLow90": -1.26,
+              "fgoeHigh90": 2.43,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 17,
+              "made": 16,
+              "expected": 14.98,
+              "fgoe": 1.02,
+              "fgoeLow90": -1.08,
+              "fgoeHigh90": 3.13,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 19,
+              "made": 17,
+              "expected": 16.27,
+              "fgoe": 0.73,
+              "fgoeLow90": -1.65,
+              "fgoeHigh90": 3.11,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 21,
+              "made": 19,
+              "expected": 18.1,
+              "fgoe": 0.9,
+              "fgoeLow90": -1.56,
+              "fgoeHigh90": 3.36,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "GB": [
+        {
+          "kickerId": "00-0040899",
+          "kicker": "T.Smack",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.28,
+              "fgoe": 0.72,
+              "fgoeLow90": -0.36,
+              "fgoeHigh90": 1.79,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 5,
+              "made": 5,
+              "expected": 4.18,
+              "fgoe": 0.82,
+              "fgoeLow90": -0.37,
+              "fgoeHigh90": 2.0,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 6,
+              "made": 5,
+              "expected": 4.94,
+              "fgoe": 0.06,
+              "fgoeLow90": -1.32,
+              "fgoeHigh90": 1.44,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 7,
+              "made": 6,
+              "expected": 5.48,
+              "fgoe": 0.52,
+              "fgoeLow90": -1.09,
+              "fgoeHigh90": 2.13,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 10,
+              "made": 7,
+              "expected": 7.96,
+              "fgoe": -0.96,
+              "fgoeLow90": -2.88,
+              "fgoeHigh90": 0.97,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 13,
+              "made": 10,
+              "expected": 10.7,
+              "fgoe": -0.7,
+              "fgoeLow90": -2.77,
+              "fgoeHigh90": 1.38,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 16,
+              "made": 11,
+              "expected": 13.4,
+              "fgoe": -2.4,
+              "fgoeLow90": -4.63,
+              "fgoeHigh90": -0.16,
+              "signal": "below"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 19,
+              "made": 14,
+              "expected": 15.81,
+              "fgoe": -1.81,
+              "fgoeLow90": -4.3,
+              "fgoeHigh90": 0.69,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 21,
+              "made": 15,
+              "expected": 17.33,
+              "fgoe": -2.33,
+              "fgoeLow90": -5.01,
+              "fgoeHigh90": 0.35,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 23,
+              "made": 17,
+              "expected": 18.73,
+              "fgoe": -1.73,
+              "fgoeLow90": -4.61,
+              "fgoeHigh90": 1.15,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "HOU": [
+        {
+          "kickerId": "00-0032726",
+          "kicker": "K.Fairbairn",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.54,
+              "fgoe": 0.46,
+              "fgoeLow90": -0.36,
+              "fgoeHigh90": 1.28,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 4,
+              "made": 3,
+              "expected": 2.76,
+              "fgoe": 0.24,
+              "fgoeLow90": -1.19,
+              "fgoeHigh90": 1.68,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 5,
+              "made": 4,
+              "expected": 3.74,
+              "fgoe": 0.26,
+              "fgoeLow90": -1.19,
+              "fgoeHigh90": 1.72,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 8,
+              "made": 7,
+              "expected": 5.96,
+              "fgoe": 1.04,
+              "fgoeLow90": -0.86,
+              "fgoeHigh90": 2.94,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 12,
+              "made": 11,
+              "expected": 9.31,
+              "fgoe": 1.69,
+              "fgoeLow90": -0.53,
+              "fgoeHigh90": 3.91,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 14,
+              "made": 13,
+              "expected": 11.01,
+              "fgoe": 1.99,
+              "fgoeLow90": -0.36,
+              "fgoeHigh90": 4.35,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 16,
+              "made": 15,
+              "expected": 12.13,
+              "fgoe": 2.87,
+              "fgoeLow90": 0.25,
+              "fgoeHigh90": 5.49,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 19,
+              "made": 18,
+              "expected": 14.53,
+              "fgoe": 3.47,
+              "fgoeLow90": 0.64,
+              "fgoeHigh90": 6.3,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 20,
+              "made": 19,
+              "expected": 15.31,
+              "fgoe": 3.69,
+              "fgoeLow90": 0.78,
+              "fgoeHigh90": 6.6,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 21,
+              "made": 20,
+              "expected": 16.28,
+              "fgoe": 3.72,
+              "fgoeLow90": 0.79,
+              "fgoeHigh90": 6.64,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 26,
+              "made": 24,
+              "expected": 20.29,
+              "fgoe": 3.71,
+              "fgoeLow90": 0.47,
+              "fgoeHigh90": 6.95,
+              "signal": "above"
+            }
+          ]
+        }
+      ],
+      "IND": [
+        {
+          "kickerId": "00-0039576",
+          "kicker": "S.Shrader",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.54,
+              "fgoe": 0.46,
+              "fgoeLow90": -0.36,
+              "fgoeHigh90": 1.28,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 4,
+              "made": 4,
+              "expected": 2.96,
+              "fgoe": 1.04,
+              "fgoeLow90": -0.34,
+              "fgoeHigh90": 2.41,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 8,
+              "made": 8,
+              "expected": 5.93,
+              "fgoe": 2.07,
+              "fgoeLow90": 0.13,
+              "fgoeHigh90": 4.0,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 11,
+              "made": 11,
+              "expected": 8.16,
+              "fgoe": 2.84,
+              "fgoeLow90": 0.55,
+              "fgoeHigh90": 5.14,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 16,
+              "made": 16,
+              "expected": 12.15,
+              "fgoe": 3.85,
+              "fgoeLow90": 1.19,
+              "fgoeHigh90": 6.51,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 18,
+              "made": 18,
+              "expected": 13.89,
+              "fgoe": 4.11,
+              "fgoeLow90": 1.35,
+              "fgoeHigh90": 6.87,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 21,
+              "made": 19,
+              "expected": 16.05,
+              "fgoe": 2.95,
+              "fgoeLow90": -0.08,
+              "fgoeHigh90": 5.98,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 24,
+              "made": 22,
+              "expected": 18.01,
+              "fgoe": 3.99,
+              "fgoeLow90": 0.68,
+              "fgoeHigh90": 7.3,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 25,
+              "made": 23,
+              "expected": 18.7,
+              "fgoe": 4.3,
+              "fgoeLow90": 0.9,
+              "fgoeHigh90": 7.69,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 28,
+              "made": 24,
+              "expected": 20.63,
+              "fgoe": 3.37,
+              "fgoeLow90": -0.23,
+              "fgoeHigh90": 6.97,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 31,
+              "made": 27,
+              "expected": 23.03,
+              "fgoe": 3.97,
+              "fgoeLow90": 0.2,
+              "fgoeHigh90": 7.75,
+              "signal": "above"
+            }
+          ]
+        }
+      ],
+      "JAX": [
+        {
+          "kickerId": "00-0039409",
+          "kicker": "C.Little",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.6,
+              "fgoe": 0.4,
+              "fgoeLow90": -0.52,
+              "fgoeHigh90": 1.32,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 5,
+              "made": 4,
+              "expected": 4.05,
+              "fgoe": -0.05,
+              "fgoeLow90": -1.44,
+              "fgoeHigh90": 1.35,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 6,
+              "made": 4,
+              "expected": 4.19,
+              "fgoe": -0.19,
+              "fgoeLow90": -1.69,
+              "fgoeHigh90": 1.32,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 7,
+              "expected": 6.48,
+              "fgoe": 0.52,
+              "fgoeLow90": -1.37,
+              "fgoeHigh90": 2.41,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 11,
+              "made": 9,
+              "expected": 7.98,
+              "fgoe": 1.02,
+              "fgoeLow90": -1.08,
+              "fgoeHigh90": 3.12,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 12,
+              "made": 10,
+              "expected": 8.44,
+              "fgoe": 1.56,
+              "fgoeLow90": -0.69,
+              "fgoeHigh90": 3.81,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 16,
+              "made": 14,
+              "expected": 11.82,
+              "fgoe": 2.18,
+              "fgoeLow90": -0.36,
+              "fgoeHigh90": 4.72,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 20,
+              "made": 18,
+              "expected": 15.08,
+              "fgoe": 2.92,
+              "fgoeLow90": 0.09,
+              "fgoeHigh90": 5.75,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 24,
+              "made": 22,
+              "expected": 18.74,
+              "fgoe": 3.26,
+              "fgoeLow90": 0.29,
+              "fgoeHigh90": 6.23,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 27,
+              "made": 25,
+              "expected": 21.24,
+              "fgoe": 3.76,
+              "fgoeLow90": 0.62,
+              "fgoeHigh90": 6.89,
+              "signal": "above"
+            }
+          ]
+        }
+      ],
+      "KC": [
+        {
+          "kickerId": "00-0033303",
+          "kicker": "H.Butker",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.97,
+              "fgoe": 0.03,
+              "fgoeLow90": -0.26,
+              "fgoeHigh90": 0.33,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 6,
+              "made": 5,
+              "expected": 5.19,
+              "fgoe": -0.19,
+              "fgoeLow90": -1.5,
+              "fgoeHigh90": 1.11,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 8,
+              "made": 6,
+              "expected": 6.82,
+              "fgoe": -0.82,
+              "fgoeLow90": -2.39,
+              "fgoeHigh90": 0.74,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 7,
+              "expected": 7.79,
+              "fgoe": -0.79,
+              "fgoeLow90": -2.39,
+              "fgoeHigh90": 0.8,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 13,
+              "made": 10,
+              "expected": 10.93,
+              "fgoe": -0.93,
+              "fgoeLow90": -2.99,
+              "fgoeHigh90": 1.13,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 16,
+              "made": 11,
+              "expected": 12.96,
+              "fgoe": -1.96,
+              "fgoeLow90": -4.4,
+              "fgoeHigh90": 0.48,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 18,
+              "made": 12,
+              "expected": 14.41,
+              "fgoe": -2.41,
+              "fgoeLow90": -5.05,
+              "fgoeHigh90": 0.24,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 19,
+              "made": 12,
+              "expected": 15.1,
+              "fgoe": -3.1,
+              "fgoeLow90": -5.85,
+              "fgoeHigh90": -0.35,
+              "signal": "below"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 21,
+              "made": 14,
+              "expected": 16.75,
+              "fgoe": -2.75,
+              "fgoeLow90": -5.64,
+              "fgoeHigh90": 0.14,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 23,
+              "made": 15,
+              "expected": 18.49,
+              "fgoe": -3.49,
+              "fgoeLow90": -6.48,
+              "fgoeHigh90": -0.51,
+              "signal": "below"
+            }
+          ]
+        }
+      ],
+      "LA": [
+        {
+          "kickerId": "00-0029822",
+          "kicker": "B.McManus",
+          "byWeek": [
+            {
+              "throughWeek": 8,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.96,
+              "fgoe": 0.04,
+              "fgoeLow90": -0.29,
+              "fgoeHigh90": 0.38,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.88,
+              "fgoe": 0.12,
+              "fgoeLow90": -0.43,
+              "fgoeHigh90": 0.67,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 5,
+              "made": 5,
+              "expected": 4.67,
+              "fgoe": 0.33,
+              "fgoeLow90": -0.55,
+              "fgoeHigh90": 1.21,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 9,
+              "made": 9,
+              "expected": 8.12,
+              "fgoe": 0.88,
+              "fgoeLow90": -0.54,
+              "fgoeHigh90": 2.3,
+              "signal": "few_kicks"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0039498",
+          "kicker": "H.Mevis",
+          "byWeek": [
+            {
+              "throughWeek": 2,
+              "attempts": 1,
+              "made": 0,
+              "expected": 0.81,
+              "fgoe": -0.81,
+              "fgoeLow90": -1.45,
+              "fgoeHigh90": -0.17,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 5,
+              "made": 4,
+              "expected": 4.22,
+              "fgoe": -0.22,
+              "fgoeLow90": -1.53,
+              "fgoeHigh90": 1.1,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 7,
+              "made": 5,
+              "expected": 5.8,
+              "fgoe": -0.8,
+              "fgoeLow90": -2.42,
+              "fgoeHigh90": 0.81,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 9,
+              "made": 5,
+              "expected": 7.24,
+              "fgoe": -2.24,
+              "fgoeLow90": -4.16,
+              "fgoeHigh90": -0.32,
+              "signal": "few_kicks"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0038905",
+          "kicker": "B.Grupe",
+          "byWeek": [
+            {
+              "throughWeek": 6,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.8,
+              "fgoe": 0.2,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 0.86,
+              "signal": "few_kicks"
+            }
+          ]
+        }
+      ],
+      "LAC": [
+        {
+          "kickerId": "00-0037224",
+          "kicker": "C.Dicker",
+          "byWeek": [
+            {
+              "throughWeek": 2,
+              "attempts": 1,
+              "made": 0,
+              "expected": 0.54,
+              "fgoe": -0.54,
+              "fgoeLow90": -1.36,
+              "fgoeHigh90": 0.28,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 5,
+              "made": 3,
+              "expected": 4.2,
+              "fgoe": -1.2,
+              "fgoeLow90": -2.4,
+              "fgoeHigh90": 0.01,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 8,
+              "made": 6,
+              "expected": 6.81,
+              "fgoe": -0.81,
+              "fgoeLow90": -2.35,
+              "fgoeHigh90": 0.72,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 9,
+              "made": 7,
+              "expected": 7.64,
+              "fgoe": -0.64,
+              "fgoeLow90": -2.29,
+              "fgoeHigh90": 1.02,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 11,
+              "made": 9,
+              "expected": 9.57,
+              "fgoe": -0.57,
+              "fgoeLow90": -2.28,
+              "fgoeHigh90": 1.13,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 14,
+              "made": 12,
+              "expected": 12.11,
+              "fgoe": -0.11,
+              "fgoeLow90": -2.09,
+              "fgoeHigh90": 1.88,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 17,
+              "made": 15,
+              "expected": 14.54,
+              "fgoe": 0.46,
+              "fgoeLow90": -1.8,
+              "fgoeHigh90": 2.72,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 20,
+              "made": 18,
+              "expected": 17.26,
+              "fgoe": 0.74,
+              "fgoeLow90": -1.67,
+              "fgoeHigh90": 3.14,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 21,
+              "made": 19,
+              "expected": 17.95,
+              "fgoe": 1.05,
+              "fgoeLow90": -1.47,
+              "fgoeHigh90": 3.58,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 22,
+              "made": 20,
+              "expected": 18.91,
+              "fgoe": 1.09,
+              "fgoeLow90": -1.45,
+              "fgoeHigh90": 3.63,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "LV": [
+        {
+          "kickerId": "00-0035269",
+          "kicker": "M.Gay",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.71,
+              "fgoe": 0.29,
+              "fgoeLow90": -0.49,
+              "fgoeHigh90": 1.07,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.21,
+              "fgoe": 0.79,
+              "fgoeLow90": -0.34,
+              "fgoeHigh90": 1.93,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 6,
+              "made": 6,
+              "expected": 4.91,
+              "fgoe": 1.09,
+              "fgoeLow90": -0.32,
+              "fgoeHigh90": 2.49,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 10,
+              "made": 10,
+              "expected": 8.13,
+              "fgoe": 1.87,
+              "fgoeLow90": -0.03,
+              "fgoeHigh90": 3.77,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 12,
+              "made": 11,
+              "expected": 9.62,
+              "fgoe": 1.38,
+              "fgoeLow90": -0.77,
+              "fgoeHigh90": 3.53,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 15,
+              "made": 14,
+              "expected": 12.49,
+              "fgoe": 1.51,
+              "fgoeLow90": -0.72,
+              "fgoeHigh90": 3.74,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 19,
+              "made": 17,
+              "expected": 16.02,
+              "fgoe": 0.98,
+              "fgoeLow90": -1.46,
+              "fgoeHigh90": 3.42,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 20,
+              "made": 18,
+              "expected": 16.69,
+              "fgoe": 1.31,
+              "fgoeLow90": -1.25,
+              "fgoeHigh90": 3.87,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 21,
+              "made": 19,
+              "expected": 17.4,
+              "fgoe": 1.6,
+              "fgoeLow90": -1.06,
+              "fgoeHigh90": 4.27,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 23,
+              "made": 21,
+              "expected": 19.13,
+              "fgoe": 1.87,
+              "fgoeLow90": -0.91,
+              "fgoeHigh90": 4.64,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 24,
+              "made": 22,
+              "expected": 20.1,
+              "fgoe": 1.9,
+              "fgoeLow90": -0.89,
+              "fgoeHigh90": 4.69,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 27,
+              "made": 25,
+              "expected": 22.46,
+              "fgoe": 2.54,
+              "fgoeLow90": -0.48,
+              "fgoeHigh90": 5.56,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "MIA": [
+        {
+          "kickerId": "00-0033862",
+          "kicker": "Z.Gonzalez",
+          "byWeek": [
+            {
+              "throughWeek": 8,
+              "attempts": 3,
+              "made": 2,
+              "expected": 2.45,
+              "fgoe": -0.45,
+              "fgoeLow90": -1.51,
+              "fgoeHigh90": 0.61,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 7,
+              "made": 5,
+              "expected": 5.86,
+              "fgoe": -0.86,
+              "fgoeLow90": -2.4,
+              "fgoeHigh90": 0.67,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 10,
+              "made": 6,
+              "expected": 7.99,
+              "fgoe": -1.99,
+              "fgoeLow90": -4.0,
+              "fgoeHigh90": 0.02,
+              "signal": "inconclusive"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0036816",
+          "kicker": "R.Patterson",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 3,
+              "made": 2,
+              "expected": 2.56,
+              "fgoe": -0.56,
+              "fgoeLow90": -1.57,
+              "fgoeHigh90": 0.44,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 6,
+              "made": 4,
+              "expected": 5.21,
+              "fgoe": -1.21,
+              "fgoeLow90": -2.52,
+              "fgoeHigh90": 0.1,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 7,
+              "made": 5,
+              "expected": 6.1,
+              "fgoe": -1.1,
+              "fgoeLow90": -2.5,
+              "fgoeHigh90": 0.31,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 8,
+              "made": 6,
+              "expected": 7.07,
+              "fgoe": -1.07,
+              "fgoeLow90": -2.5,
+              "fgoeHigh90": 0.36,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 9,
+              "made": 7,
+              "expected": 8.03,
+              "fgoe": -1.03,
+              "fgoeLow90": -2.5,
+              "fgoeHigh90": 0.44,
+              "signal": "few_kicks"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0034161",
+          "kicker": "D.Carlson",
+          "byWeek": [
+            {
+              "throughWeek": 11,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.34,
+              "fgoe": 0.66,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 1.78,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 5,
+              "made": 5,
+              "expected": 4.12,
+              "fgoe": 0.88,
+              "fgoeLow90": -0.45,
+              "fgoeHigh90": 2.21,
+              "signal": "few_kicks"
+            }
+          ]
+        }
+      ],
+      "MIN": [
+        {
+          "kickerId": "00-0039404",
+          "kicker": "W.Reichard",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.88,
+              "fgoe": 0.12,
+              "fgoeLow90": -0.42,
+              "fgoeHigh90": 0.66,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 4,
+              "made": 4,
+              "expected": 3.38,
+              "fgoe": 0.62,
+              "fgoeLow90": -0.55,
+              "fgoeHigh90": 1.78,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 7,
+              "made": 7,
+              "expected": 5.48,
+              "fgoe": 1.52,
+              "fgoeLow90": -0.21,
+              "fgoeHigh90": 3.26,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 12,
+              "made": 12,
+              "expected": 9.67,
+              "fgoe": 2.33,
+              "fgoeLow90": 0.16,
+              "fgoeHigh90": 4.5,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 15,
+              "made": 15,
+              "expected": 11.84,
+              "fgoe": 3.16,
+              "fgoeLow90": 0.66,
+              "fgoeHigh90": 5.67,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 19,
+              "made": 18,
+              "expected": 14.74,
+              "fgoe": 3.26,
+              "fgoeLow90": 0.41,
+              "fgoeHigh90": 6.11,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 20,
+              "made": 18,
+              "expected": 15.32,
+              "fgoe": 2.68,
+              "fgoeLow90": -0.28,
+              "fgoeHigh90": 5.65,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 22,
+              "made": 20,
+              "expected": 16.8,
+              "fgoe": 3.2,
+              "fgoeLow90": 0.07,
+              "fgoeHigh90": 6.32,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 25,
+              "made": 23,
+              "expected": 19.66,
+              "fgoe": 3.34,
+              "fgoeLow90": 0.15,
+              "fgoeHigh90": 6.52,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 28,
+              "made": 24,
+              "expected": 21.18,
+              "fgoe": 2.82,
+              "fgoeLow90": -0.58,
+              "fgoeHigh90": 6.22,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "NE": [
+        {
+          "kickerId": "00-0040200",
+          "kicker": "A.Borregales",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.7,
+              "fgoe": 0.3,
+              "fgoeLow90": -0.45,
+              "fgoeHigh90": 1.05,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 4,
+              "made": 3,
+              "expected": 3.2,
+              "fgoe": -0.2,
+              "fgoeLow90": -1.48,
+              "fgoeHigh90": 1.08,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 7,
+              "made": 5,
+              "expected": 5.84,
+              "fgoe": -0.84,
+              "fgoeLow90": -2.42,
+              "fgoeHigh90": 0.73,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 8,
+              "made": 6,
+              "expected": 6.81,
+              "fgoe": -0.81,
+              "fgoeLow90": -2.41,
+              "fgoeHigh90": 0.8,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 10,
+              "made": 8,
+              "expected": 8.72,
+              "fgoe": -0.72,
+              "fgoeLow90": -2.39,
+              "fgoeHigh90": 0.95,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 11,
+              "made": 9,
+              "expected": 9.47,
+              "fgoe": -0.47,
+              "fgoeLow90": -2.29,
+              "fgoeHigh90": 1.34,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 13,
+              "made": 10,
+              "expected": 11.25,
+              "fgoe": -1.25,
+              "fgoeLow90": -3.2,
+              "fgoeHigh90": 0.71,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 14,
+              "made": 11,
+              "expected": 12.18,
+              "fgoe": -1.18,
+              "fgoeLow90": -3.18,
+              "fgoeHigh90": 0.81,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "NO": [
+        {
+          "kickerId": "00-0034161",
+          "kicker": "D.Carlson",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 2,
+              "made": 1,
+              "expected": 1.34,
+              "fgoe": -0.34,
+              "fgoeLow90": -1.2,
+              "fgoeHigh90": 0.51,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 5,
+              "made": 4,
+              "expected": 3.78,
+              "fgoe": 0.22,
+              "fgoeLow90": -1.13,
+              "fgoeHigh90": 1.58,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 7,
+              "made": 5,
+              "expected": 5.43,
+              "fgoe": -0.43,
+              "fgoeLow90": -2.01,
+              "fgoeHigh90": 1.15,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 10,
+              "made": 7,
+              "expected": 7.32,
+              "fgoe": -0.32,
+              "fgoeLow90": -2.41,
+              "fgoeHigh90": 1.77,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 12,
+              "made": 8,
+              "expected": 8.88,
+              "fgoe": -0.88,
+              "fgoeLow90": -3.17,
+              "fgoeHigh90": 1.4,
+              "signal": "inconclusive"
+            }
+          ]
+        },
+        {
+          "kickerId": "00-0039229",
+          "kicker": "C.Smyth",
+          "byWeek": [
+            {
+              "throughWeek": 9,
+              "attempts": 4,
+              "made": 3,
+              "expected": 3.35,
+              "fgoe": -0.35,
+              "fgoeLow90": -1.49,
+              "fgoeHigh90": 0.79,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 5,
+              "made": 4,
+              "expected": 4.01,
+              "fgoe": -0.01,
+              "fgoeLow90": -1.39,
+              "fgoeHigh90": 1.38,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 8,
+              "made": 6,
+              "expected": 6.07,
+              "fgoe": -0.07,
+              "fgoeLow90": -1.98,
+              "fgoeHigh90": 1.83,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 9,
+              "made": 7,
+              "expected": 7.06,
+              "fgoe": -0.06,
+              "fgoeLow90": -1.97,
+              "fgoeHigh90": 1.86,
+              "signal": "few_kicks"
+            }
+          ]
+        }
+      ],
+      "NYG": [
+        {
+          "kickerId": "00-0041145",
+          "kicker": "D.Zvada",
+          "byWeek": [
+            {
+              "throughWeek": 2,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.67,
+              "fgoe": 0.33,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 1.13,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 6,
+              "made": 6,
+              "expected": 5.32,
+              "fgoe": 0.68,
+              "fgoeLow90": -0.53,
+              "fgoeHigh90": 1.89,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 9,
+              "expected": 7.57,
+              "fgoe": 1.43,
+              "fgoeLow90": -0.28,
+              "fgoeHigh90": 3.14,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 14,
+              "made": 11,
+              "expected": 10.94,
+              "fgoe": 0.06,
+              "fgoeLow90": -2.35,
+              "fgoeHigh90": 2.48,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 16,
+              "made": 13,
+              "expected": 12.7,
+              "fgoe": 0.3,
+              "fgoeLow90": -2.23,
+              "fgoeHigh90": 2.83,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 18,
+              "made": 13,
+              "expected": 14.12,
+              "fgoe": -1.12,
+              "fgoeLow90": -3.85,
+              "fgoeHigh90": 1.62,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 22,
+              "made": 17,
+              "expected": 17.11,
+              "fgoe": -0.11,
+              "fgoeLow90": -3.19,
+              "fgoeHigh90": 2.96,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 23,
+              "made": 17,
+              "expected": 18.05,
+              "fgoe": -1.05,
+              "fgoeLow90": -4.15,
+              "fgoeHigh90": 2.05,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 27,
+              "made": 20,
+              "expected": 21.14,
+              "fgoe": -1.14,
+              "fgoeLow90": -4.51,
+              "fgoeHigh90": 2.23,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 29,
+              "made": 22,
+              "expected": 23.07,
+              "fgoe": -1.07,
+              "fgoeLow90": -4.47,
+              "fgoeHigh90": 2.32,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "NYJ": [
+        {
+          "kickerId": "00-0034794",
+          "kicker": "J.Sanders",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 4,
+              "made": 3,
+              "expected": 2.98,
+              "fgoe": 0.02,
+              "fgoeLow90": -1.37,
+              "fgoeHigh90": 1.41,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 5,
+              "made": 4,
+              "expected": 3.92,
+              "fgoe": 0.08,
+              "fgoeLow90": -1.36,
+              "fgoeHigh90": 1.51,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 6,
+              "made": 5,
+              "expected": 4.75,
+              "fgoe": 0.25,
+              "fgoeLow90": -1.32,
+              "fgoeHigh90": 1.82,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 8,
+              "made": 7,
+              "expected": 6.61,
+              "fgoe": 0.39,
+              "fgoeLow90": -1.28,
+              "fgoeHigh90": 2.06,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 9,
+              "made": 8,
+              "expected": 7.28,
+              "fgoe": 0.72,
+              "fgoeLow90": -1.12,
+              "fgoeHigh90": 2.57,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 13,
+              "made": 12,
+              "expected": 10.76,
+              "fgoe": 1.24,
+              "fgoeLow90": -0.91,
+              "fgoeHigh90": 3.39,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 15,
+              "made": 13,
+              "expected": 12.54,
+              "fgoe": 0.46,
+              "fgoeLow90": -1.8,
+              "fgoeHigh90": 2.72,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 19,
+              "made": 17,
+              "expected": 16.25,
+              "fgoe": 0.75,
+              "fgoeLow90": -1.66,
+              "fgoeHigh90": 3.17,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 24,
+              "made": 21,
+              "expected": 20.03,
+              "fgoe": 0.97,
+              "fgoeLow90": -1.88,
+              "fgoeHigh90": 3.82,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 28,
+              "made": 25,
+              "expected": 23.56,
+              "fgoe": 1.44,
+              "fgoeLow90": -1.58,
+              "fgoeHigh90": 4.47,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 30,
+              "made": 27,
+              "expected": 25.24,
+              "fgoe": 1.76,
+              "fgoeLow90": -1.37,
+              "fgoeHigh90": 4.88,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 34,
+              "made": 30,
+              "expected": 28.38,
+              "fgoe": 1.62,
+              "fgoeLow90": -1.69,
+              "fgoeHigh90": 4.94,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "PHI": [
+        {
+          "kickerId": "00-0033787",
+          "kicker": "J.Elliott",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.92,
+              "fgoe": 0.08,
+              "fgoeLow90": -0.37,
+              "fgoeHigh90": 0.54,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.46,
+              "fgoe": 0.54,
+              "fgoeLow90": -0.39,
+              "fgoeHigh90": 1.48,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 4,
+              "made": 4,
+              "expected": 3.04,
+              "fgoe": 0.96,
+              "fgoeLow90": -0.31,
+              "fgoeHigh90": 2.24,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 5,
+              "made": 5,
+              "expected": 3.77,
+              "fgoe": 1.23,
+              "fgoeLow90": -0.24,
+              "fgoeHigh90": 2.69,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 7,
+              "made": 6,
+              "expected": 5.46,
+              "fgoe": 0.54,
+              "fgoeLow90": -1.15,
+              "fgoeHigh90": 2.24,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 8,
+              "made": 7,
+              "expected": 6.24,
+              "fgoe": 0.76,
+              "fgoeLow90": -1.06,
+              "fgoeHigh90": 2.58,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 12,
+              "made": 11,
+              "expected": 9.37,
+              "fgoe": 1.63,
+              "fgoeLow90": -0.6,
+              "fgoeHigh90": 3.87,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 14,
+              "made": 13,
+              "expected": 10.6,
+              "fgoe": 2.4,
+              "fgoeLow90": -0.09,
+              "fgoeHigh90": 4.88,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "PIT": [
+        {
+          "kickerId": "00-0031136",
+          "kicker": "C.Boswell",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 3,
+              "made": 2,
+              "expected": 2.4,
+              "fgoe": -0.4,
+              "fgoeLow90": -1.46,
+              "fgoeHigh90": 0.67,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 5,
+              "made": 3,
+              "expected": 3.59,
+              "fgoe": -0.59,
+              "fgoeLow90": -2.16,
+              "fgoeHigh90": 0.97,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 8,
+              "made": 6,
+              "expected": 6.23,
+              "fgoe": -0.23,
+              "fgoeLow90": -2.04,
+              "fgoeHigh90": 1.58,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 10,
+              "made": 7,
+              "expected": 7.92,
+              "fgoe": -0.92,
+              "fgoeLow90": -2.9,
+              "fgoeHigh90": 1.06,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 12,
+              "made": 9,
+              "expected": 9.32,
+              "fgoe": -0.32,
+              "fgoeLow90": -2.57,
+              "fgoeHigh90": 1.92,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 17,
+              "made": 13,
+              "expected": 13.14,
+              "fgoe": -0.14,
+              "fgoeLow90": -2.82,
+              "fgoeHigh90": 2.54,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 20,
+              "made": 16,
+              "expected": 15.72,
+              "fgoe": 0.28,
+              "fgoeLow90": -2.56,
+              "fgoeHigh90": 3.12,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 23,
+              "made": 18,
+              "expected": 18.18,
+              "fgoe": -0.18,
+              "fgoeLow90": -3.19,
+              "fgoeHigh90": 2.82,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 24,
+              "made": 19,
+              "expected": 18.97,
+              "fgoe": 0.03,
+              "fgoeLow90": -3.05,
+              "fgoeHigh90": 3.11,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 27,
+              "made": 22,
+              "expected": 21.48,
+              "fgoe": 0.52,
+              "fgoeLow90": -2.71,
+              "fgoeHigh90": 3.76,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 29,
+              "made": 24,
+              "expected": 23.17,
+              "fgoe": 0.83,
+              "fgoeLow90": -2.5,
+              "fgoeHigh90": 4.17,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "SEA": [
+        {
+          "kickerId": "00-0031492",
+          "kicker": "J.Myers",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.93,
+              "fgoe": 0.07,
+              "fgoeLow90": -0.36,
+              "fgoeHigh90": 0.49,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.87,
+              "fgoe": 0.13,
+              "fgoeLow90": -0.45,
+              "fgoeHigh90": 0.72,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 4,
+              "made": 4,
+              "expected": 3.45,
+              "fgoe": 0.55,
+              "fgoeLow90": -0.45,
+              "fgoeHigh90": 1.56,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 5,
+              "made": 5,
+              "expected": 4.36,
+              "fgoe": 0.64,
+              "fgoeLow90": -0.46,
+              "fgoeHigh90": 1.74,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 10,
+              "made": 10,
+              "expected": 8.18,
+              "fgoe": 1.82,
+              "fgoeLow90": -0.08,
+              "fgoeHigh90": 3.72,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 13,
+              "made": 12,
+              "expected": 10.52,
+              "fgoe": 1.48,
+              "fgoeLow90": -0.73,
+              "fgoeHigh90": 3.7,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 15,
+              "made": 14,
+              "expected": 12.41,
+              "fgoe": 1.59,
+              "fgoeLow90": -0.69,
+              "fgoeHigh90": 3.86,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 17,
+              "made": 15,
+              "expected": 14.32,
+              "fgoe": 0.68,
+              "fgoeLow90": -1.65,
+              "fgoeHigh90": 3.01,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 18,
+              "made": 16,
+              "expected": 15.1,
+              "fgoe": 0.9,
+              "fgoeLow90": -1.53,
+              "fgoeHigh90": 3.32,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 19,
+              "made": 16,
+              "expected": 15.9,
+              "fgoe": 0.1,
+              "fgoeLow90": -2.41,
+              "fgoeHigh90": 2.61,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 20,
+              "made": 17,
+              "expected": 16.71,
+              "fgoe": 0.29,
+              "fgoeLow90": -2.3,
+              "fgoeHigh90": 2.88,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "SF": [
+        {
+          "kickerId": "00-0034173",
+          "kicker": "E.Pineiro",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 3,
+              "made": 2,
+              "expected": 2.29,
+              "fgoe": -0.29,
+              "fgoeLow90": -1.41,
+              "fgoeHigh90": 0.83,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 4,
+              "made": 3,
+              "expected": 2.87,
+              "fgoe": 0.13,
+              "fgoeLow90": -1.25,
+              "fgoeHigh90": 1.51,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 6,
+              "made": 4,
+              "expected": 4.52,
+              "fgoe": -0.52,
+              "fgoeLow90": -2.12,
+              "fgoeHigh90": 1.09,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 8,
+              "made": 5,
+              "expected": 6.0,
+              "fgoe": -1.0,
+              "fgoeLow90": -2.89,
+              "fgoeHigh90": 0.89,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 9,
+              "made": 6,
+              "expected": 6.94,
+              "fgoe": -0.94,
+              "fgoeLow90": -2.87,
+              "fgoeHigh90": 1.0,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 10,
+              "made": 7,
+              "expected": 7.85,
+              "fgoe": -0.85,
+              "fgoeLow90": -2.84,
+              "fgoeHigh90": 1.14,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 11,
+              "made": 8,
+              "expected": 8.82,
+              "fgoe": -0.82,
+              "fgoeLow90": -2.83,
+              "fgoeHigh90": 1.19,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 14,
+              "made": 10,
+              "expected": 11.22,
+              "fgoe": -1.22,
+              "fgoeLow90": -3.47,
+              "fgoeHigh90": 1.02,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "TB": [
+        {
+          "kickerId": "00-0035358",
+          "kicker": "C.McLaughlin",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 2,
+              "made": 2,
+              "expected": 1.62,
+              "fgoe": 0.38,
+              "fgoeLow90": -0.49,
+              "fgoeHigh90": 1.25,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 6,
+              "made": 6,
+              "expected": 4.8,
+              "fgoe": 1.2,
+              "fgoeLow90": -0.27,
+              "fgoeHigh90": 2.66,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 9,
+              "made": 9,
+              "expected": 7.32,
+              "fgoe": 1.68,
+              "fgoeLow90": -0.08,
+              "fgoeHigh90": 3.45,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 10,
+              "made": 10,
+              "expected": 8.15,
+              "fgoe": 1.85,
+              "fgoeLow90": -0.02,
+              "fgoeHigh90": 3.72,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 14,
+              "made": 14,
+              "expected": 11.33,
+              "fgoe": 2.67,
+              "fgoeLow90": 0.4,
+              "fgoeHigh90": 4.95,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 16,
+              "made": 16,
+              "expected": 13.11,
+              "fgoe": 2.89,
+              "fgoeLow90": 0.51,
+              "fgoeHigh90": 5.27,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 19,
+              "made": 19,
+              "expected": 15.63,
+              "fgoe": 3.37,
+              "fgoeLow90": 0.78,
+              "fgoeHigh90": 5.96,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 22,
+              "made": 22,
+              "expected": 18.5,
+              "fgoe": 3.5,
+              "fgoeLow90": 0.85,
+              "fgoeHigh90": 6.15,
+              "signal": "above"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 24,
+              "made": 22,
+              "expected": 19.98,
+              "fgoe": 2.02,
+              "fgoeLow90": -0.82,
+              "fgoeHigh90": 4.86,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "TEN": [
+        {
+          "kickerId": "00-0035192",
+          "kicker": "J.Slye",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 1,
+              "made": 1,
+              "expected": 0.82,
+              "fgoe": 0.18,
+              "fgoeLow90": -0.45,
+              "fgoeHigh90": 0.8,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 3,
+              "made": 3,
+              "expected": 2.65,
+              "fgoe": 0.35,
+              "fgoeLow90": -0.55,
+              "fgoeHigh90": 1.25,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 4,
+              "made": 3,
+              "expected": 3.15,
+              "fgoe": -0.15,
+              "fgoeLow90": -1.37,
+              "fgoeHigh90": 1.07,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 5,
+              "made": 4,
+              "expected": 4.09,
+              "fgoe": -0.09,
+              "fgoeLow90": -1.37,
+              "fgoeHigh90": 1.2,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 6,
+              "made": 5,
+              "expected": 5.04,
+              "fgoe": -0.04,
+              "fgoeLow90": -1.37,
+              "fgoeHigh90": 1.29,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 10,
+              "made": 9,
+              "expected": 8.14,
+              "fgoe": 0.86,
+              "fgoeLow90": -1.01,
+              "fgoeHigh90": 2.73,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 7,
+              "attempts": 11,
+              "made": 10,
+              "expected": 9.1,
+              "fgoe": 0.9,
+              "fgoeLow90": -1.0,
+              "fgoeHigh90": 2.79,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 13,
+              "made": 12,
+              "expected": 10.83,
+              "fgoe": 1.17,
+              "fgoeLow90": -0.87,
+              "fgoeHigh90": 3.21,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 16,
+              "made": 15,
+              "expected": 12.88,
+              "fgoe": 2.12,
+              "fgoeLow90": -0.31,
+              "fgoeHigh90": 4.55,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 19,
+              "made": 18,
+              "expected": 15.46,
+              "fgoe": 2.54,
+              "fgoeLow90": -0.07,
+              "fgoeHigh90": 5.15,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 22,
+              "made": 20,
+              "expected": 17.96,
+              "fgoe": 2.04,
+              "fgoeLow90": -0.78,
+              "fgoeHigh90": 4.86,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ],
+      "WAS": [
+        {
+          "kickerId": "00-0041182",
+          "kicker": "D.Stevens",
+          "byWeek": [
+            {
+              "throughWeek": 1,
+              "attempts": 2,
+              "made": 1,
+              "expected": 1.32,
+              "fgoe": -0.32,
+              "fgoeLow90": -1.42,
+              "fgoeHigh90": 0.78,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 2,
+              "attempts": 5,
+              "made": 3,
+              "expected": 3.74,
+              "fgoe": -0.74,
+              "fgoeLow90": -2.28,
+              "fgoeHigh90": 0.8,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 3,
+              "attempts": 7,
+              "made": 5,
+              "expected": 5.23,
+              "fgoe": -0.23,
+              "fgoeLow90": -2.03,
+              "fgoeHigh90": 1.58,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 4,
+              "attempts": 9,
+              "made": 7,
+              "expected": 7.14,
+              "fgoe": -0.14,
+              "fgoeLow90": -2.0,
+              "fgoeHigh90": 1.73,
+              "signal": "few_kicks"
+            },
+            {
+              "throughWeek": 5,
+              "attempts": 11,
+              "made": 9,
+              "expected": 8.95,
+              "fgoe": 0.05,
+              "fgoeLow90": -1.93,
+              "fgoeHigh90": 2.03,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 6,
+              "attempts": 12,
+              "made": 10,
+              "expected": 9.65,
+              "fgoe": 0.35,
+              "fgoeLow90": -1.77,
+              "fgoeHigh90": 2.48,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 8,
+              "attempts": 17,
+              "made": 14,
+              "expected": 13.58,
+              "fgoe": 0.42,
+              "fgoeLow90": -2.14,
+              "fgoeHigh90": 2.97,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 9,
+              "attempts": 19,
+              "made": 16,
+              "expected": 15.31,
+              "fgoe": 0.69,
+              "fgoeLow90": -1.99,
+              "fgoeHigh90": 3.36,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 10,
+              "attempts": 20,
+              "made": 17,
+              "expected": 16.08,
+              "fgoe": 0.92,
+              "fgoeLow90": -1.84,
+              "fgoeHigh90": 3.68,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 11,
+              "attempts": 25,
+              "made": 22,
+              "expected": 20.62,
+              "fgoe": 1.38,
+              "fgoeLow90": -1.57,
+              "fgoeHigh90": 4.33,
+              "signal": "inconclusive"
+            },
+            {
+              "throughWeek": 12,
+              "attempts": 28,
+              "made": 24,
+              "expected": 22.91,
+              "fgoe": 1.09,
+              "fgoeLow90": -2.08,
+              "fgoeHigh90": 4.26,
+              "signal": "inconclusive"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "prospective": {
+    "cutoffUtc": "2026-12-04T00:00:00Z",
+    "unit": "kicks",
+    "n": 0,
+    "games": 0,
+    "metrics": {
+      "logLoss": null,
+      "brier": null,
+      "made": 0,
+      "expected": 0.0
+    },
+    "references": {
+      "nflverse": {
+        "logLoss": null,
+        "brier": null,
+        "expected": 0.0
+      }
+    },
+    "vsNflverse": null,
+    "weekly": [],
+    "note": "Prospective samples are small: an interval that crosses zero means the data cannot tell the model and the reference apart yet."
+  },
+  "limitations": [
+    "It describes an average kicker: it does not know who is kicking, so kicker skill shows up only in FGOE.",
+    "Since 2020 it predicts about 2 to 4 percentage points too low, mostly from 50 yards and beyond: kickers keep getting better and the frozen curve does not follow them, so most kickers look slightly above expected.",
+    "Weather comes from the nflverse game record (a numeric field, then the free-text description); it is game-level, not the conditions at the moment of the kick.",
+    "FGOE intervals assume kicks are independent; a kicker is labeled only after 10 attempts and when the 90% interval excludes zero.",
+    "It joined the lab after the other three models, so it has its own freeze: before week 13 of 2026."
+  ]
+}

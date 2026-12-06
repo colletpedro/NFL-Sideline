@@ -1869,3 +1869,138 @@ a.sports-nav-item:hover {
     font-size: 16.5px;
   }
 }
+
+/* ------------------------------------------------------------
+   MATCHUP TAB — kickers vs expected (FG model)
+   ------------------------------------------------------------ */
+
+.kickers {
+  padding-top: 8px;
+}
+
+.kick-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 132px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider-soft);
+}
+
+.kick-id {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.kick-id .abbr {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+  align-self: center;
+}
+
+.kick-id .name {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kick-id .rec {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.kick-range {
+  position: relative;
+  height: 14px;
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+}
+
+.kick-range .zero {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--text-3);
+}
+
+.kick-range .ci {
+  position: absolute;
+  top: 4px;
+  height: 6px;
+  border-radius: var(--radius-sm);
+  opacity: 0.55;
+}
+
+.kick-range .dot {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.kick-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.kick-val .fgoe {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.kick-val .sig {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.kick-val.above .fgoe,
+.kick-val.above .sig {
+  color: var(--accent);
+}
+
+.kick-val.below .fgoe,
+.kick-val.below .sig {
+  color: var(--red);
+}
+
+.kick-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+@media (max-width: 640px) {
+  .kick-row {
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+
+  .kick-range {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+

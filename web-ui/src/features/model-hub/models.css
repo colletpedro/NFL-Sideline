@@ -1020,3 +1020,73 @@ tr.selected .mh-role {
     grid-template-columns: 62px minmax(0, 1fr) 62px;
   }
 }
+
+/* ---------------- FG: kickers ---------------- */
+
+.fg-kickers .fg-bar-col {
+  min-width: 160px;
+}
+
+.fg-bar {
+  position: relative;
+  display: block;
+  height: 10px;
+  margin-bottom: 4px;
+}
+
+.fg-bar-axis {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--divider);
+}
+
+.fg-bar-ci {
+  position: absolute;
+  top: 4px;
+  height: 2px;
+  background: var(--text-3);
+}
+
+.fg-bar-dot {
+  position: absolute;
+  top: 1px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+
+.fg-bar.above .fg-bar-ci,
+.fg-bar.above .fg-bar-dot {
+  background: var(--accent);
+}
+
+.fg-bar.below .fg-bar-ci,
+.fg-bar.below .fg-bar-dot {
+  background: var(--red);
+}
+
+.fg-signal {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.fg-signal.above {
+  color: var(--accent);
+}
+
+.fg-signal.below {
+  color: var(--red);
+}
+
+.fg-signal.inconclusive {
+  color: var(--text-2);
+}

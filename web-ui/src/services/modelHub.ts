@@ -6,7 +6,7 @@
 
 export const HUB_CONTRACT = "model-hub";
 export const HUB_SCHEMA_VERSION = 1;
-export const MODEL_KEYS = ["wp_pregame", "ratings", "ep"] as const;
+export const MODEL_KEYS = ["wp_pregame", "ratings", "ep", "fg"] as const;
 export type ModelKey = (typeof MODEL_KEYS)[number];
 
 export interface DataThrough {
@@ -39,7 +39,7 @@ export interface HubIndex {
   dataThrough: DataThrough;
   buildSha256: string;
   prospective: { cutoffUtc: string; rule: string };
-  models: { key: ModelKey; name: string; question: string; champion: Champion; headline: Headline }[];
+  models: { key: ModelKey; name: string; question: string; champion: Champion; cutoffUtc?: string; headline: Headline }[];
 }
 
 export interface Interval {
@@ -83,6 +83,7 @@ export interface Backtest {
   rows: BacktestRow[];
   bySeason?: ({ season: number } & Record<string, number | null>)[];
   calibration?: Record<string, CalibrationPoint[]>;
+  reference?: { label: string; n: number; logLoss: number | null; brier: number | null; modelLogLoss: number | null; note: string };
 }
 
 export interface Prospective {
@@ -168,7 +169,47 @@ export interface EpDetail extends DetailBase {
   curve: { season: number; situation: string; points: { yardsToGoal: number; model: number; nflverse: number; n: number }[] };
 }
 
-export type ModelDetail = WpDetail | RatingsDetail | EpDetail;
+export type KickerSignal = "above" | "below" | "inconclusive" | "few_kicks";
+
+export interface KickerLine {
+  attempts: number;
+  made: number;
+  expected: number;
+  fgoe: number;
+  fgoeLow90: number;
+  fgoeHigh90: number;
+  signal: KickerSignal;
+}
+
+export interface KickerSeason extends KickerLine {
+  kickerId: string;
+  kicker: string;
+  teams: string[];
+}
+
+export interface TeamKicker {
+  kickerId: string;
+  kicker: string;
+  byWeek: (KickerLine & { throughWeek: number })[];
+}
+
+export interface FgKickers {
+  season: number;
+  throughWeek: number;
+  minSignalAttempts: number;
+  interval: string;
+  rows: KickerSeason[];
+  byTeam: Record<string, TeamKicker[]>;
+}
+
+export interface FgDetail extends DetailBase {
+  key: "fg";
+  prospective: Prospective;
+  curve: { seasons: [number, number]; points: { from: number; to: number; n: number; actual: number; model: number; nflverse: number }[] };
+  kickers: FgKickers;
+}
+
+export type ModelDetail = WpDetail | RatingsDetail | EpDetail | FgDetail;
 
 export class ModelHubError extends Error {}
 
@@ -271,3 +312,25 @@ export function intervalVerdict(ci: Interval | null | undefined): "better" | "wo
   if (ci.lo > 0) return "worse";
   return "unclear";
 }
+
+/**
+ * A team's kickers as they stood before a given week of the published season: for each kicker, the last
+ * cumulative line with throughWeek < week. Returns [] for another season or when nobody had kicked yet,
+ * so a game page never shows kicks that happened after its own week. Accepts LAR or LA for the Rams.
+ */
+export function kickersBeforeWeek(k: FgKickers, team: string, season: number, week: number): (KickerLine & { kickerId: string; kicker: string; throughWeek: number })[] {
+  if (season !== k.season) return [];
+  const out = [];
+  for (const kk of k.byTeam[team === "LAR" ? "LA" : team] ?? []) {
+    const before = kk.byWeek.filter((w) => w.throughWeek < week);
+    if (before.length) out.push({ kickerId: kk.kickerId, kicker: kk.kicker, ...before[before.length - 1] });
+  }
+  return out.sort((a, b) => b.attempts - a.attempts || a.kicker.localeCompare(b.kicker));
+}
+
+export const SIGNAL_LABEL: Record<KickerSignal, string> = {
+  above: "Above expected",
+  below: "Below expected",
+  inconclusive: "Can't tell yet",
+  few_kicks: "Too few kicks",
+};

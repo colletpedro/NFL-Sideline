@@ -18,6 +18,7 @@ import OverviewPanel from "../components/OverviewPanel";
 import AnalysisSections from "../components/AnalysisSections";
 import MarketComparison from "../components/MarketComparison";
 import TacticalComparison from "../components/TacticalComparison";
+import KickerComparison from "../components/KickerComparison";
 import { usePublication } from "../services/publicationContext";
 
 /** Metrics for the game week; falls back to the latest recorded week. */
@@ -204,6 +205,9 @@ function MatchupDashboard() {
             homeMetric={homeMetric}
             week={game.week}
           />
+        )}
+        {tab === "matchup" && (
+          <KickerComparison awayTeam={game.awayTeam} homeTeam={game.homeTeam} season={game.season} week={game.week} />
         )}
       </div>
 

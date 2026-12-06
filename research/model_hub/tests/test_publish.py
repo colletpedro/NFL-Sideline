@@ -103,12 +103,14 @@ def test_published_files_follow_contract():
         assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", d["generatedAt"])
         assert set(d["dataThrough"]) == {"season", "week", "lastGameUtc"}
     keys = [m["key"] for m in files["index.json"]["models"]]
-    assert keys == ["wp_pregame", "ratings", "ep"]
+    assert keys == list(P.MODEL_ORDER) == ["wp_pregame", "ratings", "ep", "fg"]
+    assert files["index.json"]["prospective"]["cutoffUtc"] == "2026-11-25T00:00:00Z"
     for m in files["index.json"]["models"]:
         detail = files[f"{m['key']}.json"]
         assert detail["champion"] == m["champion"]
         assert detail["prospective"]["n"] == m["headline"]["n"]
-        assert detail["prospective"]["cutoffUtc"] == files["index.json"]["prospective"]["cutoffUtc"] == "2026-11-25T00:00:00Z"
+        assert detail["prospective"]["cutoffUtc"] == m["cutoffUtc"] == P.PR.cutoff_for(m["key"])
+    assert files["fg.json"]["prospective"]["cutoffUtc"] == "2026-12-04T00:00:00Z"  # H-D16
 
 
 def test_published_intervals_bracket_point_estimates():
@@ -140,7 +142,7 @@ def test_published_files_have_no_forbidden_content():
         assert not re.search(r"\b[0-9a-f]{32}\b", text), f"{name}: id de execução do MLflow"
         rest = text.lower().replace(json.dumps(notice, ensure_ascii=False)[1:-1], "")
         for word in ("edge", "value bet", "lock", "best bet"):
-            assert word not in rest, f"{name}: '{word}' fora do aviso"
+            assert not re.search(rf"\b{word}\b", rest), f"{name}: '{word}' fora do aviso"  # palavra inteira: "blocked" passa
 
 
 def test_large_gap_threshold_matches_wp_module():
@@ -175,3 +177,49 @@ def test_published_headlines_compare_the_same_games():
             assert m["headline"]["n"] == refs["market"]["n"]
         if m["key"] == "ratings":
             assert m["headline"]["value"] == refs["market"]["modelRmseSameGames"]
+
+
+# ------------------------------------------------------------------ FG: kickers
+
+def test_kicker_line_by_hand_and_signal_rules():
+    r = P.kicker_line(made=3, expected=2.0, var=1.0, attempts=4)
+    assert r["fgoe"] == 1.0 and r["fgoeLow90"] == round(1 - P.Z90, 2) and r["signal"] == "few_kicks"
+    assert P.kicker_line(12, 9.0, 1.0, 12)["signal"] == "above"
+    assert P.kicker_line(6, 9.0, 1.0, 12)["signal"] == "below"
+    assert P.kicker_line(10, 9.0, 1.0, 12)["signal"] == "inconclusive"
+
+
+def test_fg_kickers_accumulate_by_week_and_by_team():
+    import pandas as pd
+    rows = pd.DataFrame({
+        "season": 2026, "week": [1, 1, 3, 3, 4], "kickoff_utc": pd.to_datetime([1, 2, 3, 4, 5], unit="D", utc=True),
+        "posteam": ["KC", "KC", "KC", "BUF", "BUF"], "kicker_player_id": ["k1", "k1", "k1", "k1", "k2"],
+        "kicker_player_name": ["A", "A", "A", "A", "B"], "made": [1, 0, 1, 1, 1], "p": [0.5, 0.5, 0.8, 0.9, 0.6]})
+    k = P.fg_kickers(rows)
+    assert k["season"] == 2026 and k["throughWeek"] == 4
+    a = next(r for r in k["rows"] if r["kickerId"] == "k1")
+    assert a["teams"] == ["KC", "BUF"] and a["attempts"] == 4 and a["made"] == 3 and a["expected"] == 2.7
+    kc = k["byTeam"]["KC"][0]["byWeek"]
+    assert [w["throughWeek"] for w in kc] == [1, 3] and [w["attempts"] for w in kc] == [2, 3]
+    assert kc[-1]["expected"] == 1.8 and kc[-1]["fgoeHigh90"] == round(0.2 + P.Z90 * (0.25 + 0.25 + 0.16) ** 0.5, 2)
+    assert [t for t in k["byTeam"]] == ["BUF", "KC"] and [x["kickerId"] for x in k["byTeam"]["BUF"]] == ["k1", "k2"]
+
+
+def test_published_fg_kickers_are_consistent():
+    fg = _published()["fg.json"]
+    k = fg["kickers"]
+    assert k["minSignalAttempts"] == P.MIN_SIGNAL_KICKS and k["season"] == fg["dataThrough"]["season"]
+    for r in k["rows"] + [w for ks in k["byTeam"].values() for kk in ks for w in kk["byWeek"]]:
+        assert r["fgoe"] == pytest.approx(r["made"] - r["expected"], abs=0.011)
+        assert r["fgoeLow90"] <= r["fgoe"] <= r["fgoeHigh90"]
+        want = ("few_kicks" if r["attempts"] < P.MIN_SIGNAL_KICKS else "above" if r["fgoeLow90"] > 0
+                else "below" if r["fgoeHigh90"] < 0 else "inconclusive")
+        assert r["signal"] == want
+    for team, ks in k["byTeam"].items():
+        for kk in ks:
+            weeks = [w["throughWeek"] for w in kk["byWeek"]]
+            assert weeks == sorted(set(weeks)) and weeks[-1] <= k["throughWeek"], team
+            att = [w["attempts"] for w in kk["byWeek"]]
+            assert att == sorted(att), team
+    total = sum(r["attempts"] for r in k["rows"])
+    assert total == sum(kk["byWeek"][-1]["attempts"] for ks in k["byTeam"].values() for kk in ks)

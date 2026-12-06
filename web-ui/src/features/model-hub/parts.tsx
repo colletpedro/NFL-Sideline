@@ -29,6 +29,9 @@ const SERIES_COLORS: Record<string, string> = {
   nflverse: "#f4f5f7",
   coin: "#6b7280",
   zero: "#6b7280",
+  actual: "#ff9f43",
+  distance: "#9aa0a8",
+  league: "#6b7280",
 };
 
 export function Section({ id, kicker, title, children, aside }: {
@@ -194,7 +197,7 @@ export function SeriesChart({ rows, x, series, label, xFormat, yDomain, yDigits 
         <Legend wrapperStyle={{ fontFamily: "IBM Plex Mono, monospace", fontSize: 11, color: "#9aa0a8" }} />
         {series.map((s) => (
           <Line key={s.key} dataKey={s.key} name={s.name} stroke={SERIES_COLORS[s.key] ?? "#9aa0a8"}
-            strokeWidth={s.key === "model" ? 2.4 : 1.5} strokeDasharray={s.key === "coin" || s.key === "zero" ? "4 4" : s.key === "nflverse" ? "6 4" : undefined}
+            strokeWidth={s.key === "model" ? 2.4 : 1.5} strokeDasharray={s.key === "coin" || s.key === "zero" || s.key === "league" ? "4 4" : s.key === "nflverse" ? "6 4" : undefined}
             dot={{ r: s.key === "model" ? 3 : 2 }} isAnimationActive={false} connectNulls />
         ))}
       </LineChart>

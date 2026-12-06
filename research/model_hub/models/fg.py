@@ -146,9 +146,10 @@ def add_features(d: pl.DataFrame) -> pl.DataFrame:
     ).drop("temp_raw", "wind_raw")
 
 
-def read_raw_pbp(build_id: str | None, home: Path) -> tuple[pl.DataFrame, pl.DataFrame, str]:
-    """(PBP bruto 2011+ só com PBP_COLUMNS, tabela `games` do build, build_id). Lê os arquivos da aquisição do build,
-    conferindo o sha256 de cada um contra o manifesto."""
+def read_raw_pbp(build_id: str | None, home: Path, columns=None) -> tuple[pl.DataFrame, pl.DataFrame, str]:
+    """(PBP bruto 2011+ só com `columns` (padrão PBP_COLUMNS), tabela `games` do build, build_id). Lê os arquivos da
+    aquisição do build, conferindo o sha256 de cada um contra o manifesto."""
+    columns = tuple(columns or PBP_COLUMNS)
     import acquire as acq
     import features
     bdir = features.resolve_build(build_id, home)
@@ -163,10 +164,10 @@ def read_raw_pbp(build_id: str | None, home: Path) -> tuple[pl.DataFrame, pl.Dat
         if acq.sha256_file(path) != e["sha256"]:
             raise FgError(f"sha256 divergente do manifesto: {e['path']}")
         cols = pl.read_parquet_schema(path)
-        miss = [c for c in PBP_COLUMNS if c not in cols]
+        miss = [c for c in columns if c not in cols]
         if miss:
             raise FgError(f"PBP {season} sem colunas {miss}")
-        parts.append(pl.read_parquet(path, columns=list(PBP_COLUMNS)))
+        parts.append(pl.read_parquet(path, columns=list(columns)))
     if not parts:
         raise FgError("aquisição sem PBP de 2011+")
     games = features.load_tables(bdir.name, home)["games"]
@@ -184,6 +185,22 @@ def attempts_frame(pbp: pl.DataFrame, games: pl.DataFrame) -> pd.DataFrame:
     df["season"] = df["season"].astype("int64")  # o harness usa season/week inteiros; o pyfunc converte para float
     df["week"] = df["week"].astype("int64")
     return df.sort_values(["kickoff_utc", "game_id", "play_id"], kind="mergesort").reset_index(drop=True)
+
+
+def nflverse_fg_prob(build_id: str | None = None, home=None) -> pd.DataFrame:
+    """`fg_prob` do nflverse em cada tentativa (game_id, play_id, fg_prob): REFERÊNCIA para a publicação, fora da regra
+    e fora do treino (o modelo do nflverse foi ajustado em temporadas que se sobrepõem ao teste). Lido à parte para não
+    mudar os dados do backtest nem a impressão digital do champion congelado."""
+    from hubpaths import hub_home
+    home = Path(home) if home else hub_home()
+    pbp, _games, _bid = read_raw_pbp(build_id, home, ("game_id", "play_id", "play_type", "fg_prob"))
+    d = pbp.filter(pl.col("play_type") == "field_goal").select(
+        "game_id", pl.col("play_id").cast(pl.Int64), pl.col("fg_prob").cast(pl.Float64)).to_pandas()
+    if d["fg_prob"].isna().any():
+        raise FgError(f"{int(d['fg_prob'].isna().sum())} tentativa(s) sem fg_prob do nflverse")
+    if d.duplicated(["game_id", "play_id"]).any():
+        raise FgError("tentativa duplicada no fg_prob do nflverse")
+    return d
 
 
 def load_attempts(build_id: str | None = None, home=None) -> tuple[pd.DataFrame, dict]:

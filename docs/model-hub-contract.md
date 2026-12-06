@@ -9,10 +9,11 @@ qualquer outro par; uma mudança incompatível exige `schemaVersion: 2` e suport
 
 | Arquivo | Conteúdo |
 |---|---|
-| `index.json` | Semana dos dados, corte prospectivo e um resumo por modelo (`key`, `name`, `question`, `champion`, `headline`) |
+| `index.json` | Semana dos dados, corte prospectivo global e um resumo por modelo (`key`, `name`, `question`, `champion`, `cutoffUtc`, `headline`) |
 | `wp_pregame.json` | WP pré-jogo: backtest, prospectiva jogo a jogo, próxima semana e aviso de mercado |
 | `ratings.json` | Ratings: backtest, prospectiva, ranking de forças e margem prevista da próxima semana |
 | `ep.json` | Expected points: backtest com calibração, curva em 1ª e 10 e prospectiva por semana |
+| `fg.json` | FG esperado: backtest com calibração e referência do nflverse, curva por distância, kickers da temporada e prospectiva |
 
 Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_publish.py`).
 
@@ -30,11 +31,12 @@ Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_
   `beatsBaselines`, `dataSha256`, `metrics[]` e `rows[]` com `model`, `label`, `role` (`candidate`, `baseline` ou
   `reference`), `selected`, `n` e `metrics`. Opcionais: `bySeason[]` (métrica primária por temporada) e
   `calibration` (decis com `pred`, `actual`, `n`).
-- `prospective`: `cutoffUtc` (fixo em `2026-11-25T00:00:00Z`, decisão H-D15), `unit`, `n`, `metrics` (inclui `hits`,
+- `prospective`: `cutoffUtc` (o corte do modelo: `2026-11-25T00:00:00Z` pela decisão H-D15, exceto o FG, que entrou
+  depois e tem `2026-12-04T00:00:00Z` pela H-D16; igual ao `cutoffUtc` do modelo no `index.json`), `unit`, `n`, `metrics` (inclui `hits`,
   quantos jogos o lado do modelo acertou), `references`, `weekly[]` (uma linha por semana com `n` e cada série), `note`
   e um ou mais intervalos `vs<Referência>`. WP e ratings trazem também `nWithMarket` (jogos com linha de mercado) e,
   em `references.market`, o modelo medido só nesses jogos (`modelLogLossSameGames` ou `modelRmseSameGames`); a série
-  semanal correspondente é `modelSameGames`. EP traz `games` (jogos que contêm as jogadas).
+  semanal correspondente é `modelSameGames`. EP e FG trazem `games` (jogos que contêm as jogadas ou chutes).
 - `headline` (no `index.json`): modelo e referência medidos sempre nos mesmos jogos; `n` é o número desses jogos.
 
 Intervalo (`vsMarket`, `vsCoin`, `vsZero`, `vsNflverse`): `diff` = modelo − referência na métrica de perda (log loss
@@ -53,6 +55,15 @@ semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `n
   `predMargin` (champion congelado), `spread` (mesmo sinal: positivo = mandante favorito) e `actualMargin`.
 - EP: `curve.points[]` com o EP médio do modelo e do nflverse em 1ª e 10 por faixa de 10 jardas (`yardsToGoal` é o
   centro da faixa). É descritivo, não uma métrica de desempenho.
+- FG: `backtest.reference` traz o `fg_prob` do nflverse nos mesmos chutes de teste (`logLoss`, `brier`,
+  `modelLogLoss`, `n`, `note`); é dentro da amostra do nflverse, só referência. `curve.points[]` agrupa os chutes de
+  teste em faixas de 5 jardas (`from`, `to`, `n`, taxa real `actual`, média do modelo walk-forward `model` e do
+  `nflverse`). `kickers` (temporada de `dataThrough`, previsões sempre fora da amostra): `rows[]` com o total da
+  temporada por kicker (`kickerId`, `kicker`, `teams`) e `byTeam` com totais ACUMULADOS por semana (`byWeek[]`,
+  `throughWeek`). Cada linha tem `attempts`, `made`, `expected`, `fgoe` = made − expected, `fgoeLow90`/`fgoeHigh90`
+  (intervalo de 90% pela soma de Bernoullis, chutes independentes) e `signal`: `few_kicks` abaixo de
+  `minSignalAttempts` (10), senão `above`/`below` quando o intervalo exclui zero, senão `inconclusive`. A página de um
+  jogo da semana W usa só a última entrada com `throughWeek < W`.
 
 ## Regras
 

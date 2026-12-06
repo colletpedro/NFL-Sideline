@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   isModelKey,
+  MODEL_KEYS,
   modelHub,
   num,
   shortDate,
@@ -12,6 +13,7 @@ import {
 } from "../../services/modelHub";
 import { BacktestTable, ChampionChip, IntervalPlot, Limitations, Section } from "./parts";
 import { EpPanels } from "./ep";
+import { FgPanels } from "./fg";
 import { RatingsPanels } from "./ratings";
 import { WpBoard, WpPanels } from "./wp";
 import "./models.css";
@@ -59,15 +61,15 @@ function PageState({ state, retry }: { state: "loading" | "error"; retry: () => 
   );
 }
 
-const ORDINAL = ["01", "02", "03"];
-const CI_KEY: Record<ModelKey, "vsMarket" | "vsNflverse"> = { wp_pregame: "vsMarket", ratings: "vsMarket", ep: "vsNflverse" };
-const CI_UNIT: Record<ModelKey, [string, number]> = { wp_pregame: ["log loss", 3], ratings: ["pts RMSE", 2], ep: ["log loss", 3] };
+const ORDINAL = ["01", "02", "03", "04"];
+const CI_KEY: Record<ModelKey, "vsMarket" | "vsNflverse"> = { wp_pregame: "vsMarket", ratings: "vsMarket", ep: "vsNflverse", fg: "vsNflverse" };
+const CI_UNIT: Record<ModelKey, [string, number]> = { wp_pregame: ["log loss", 3], ratings: ["pts RMSE", 2], ep: ["log loss", 3], fg: ["log loss", 3] };
 
 function MetaStrip({ index }: { index: HubIndex }) {
   return (
     <dl className="mh-meta">
       <div><dt>Data through</dt><dd>{index.dataThrough.season} · Week {index.dataThrough.week}</dd></div>
-      <div><dt>Frozen</dt><dd>{shortDate(index.prospective.cutoffUtc)}, before week 12</dd></div>
+      <div><dt>Frozen</dt><dd>{shortDate(index.prospective.cutoffUtc)}, before week 12 (FG: week 13)</dd></div>
       <div><dt>Published</dt><dd>{shortDate(index.generatedAt)}</dd></div>
       <div><dt>Source</dt><dd>nflverse play-by-play, 2011–{index.dataThrough.season}</dd></div>
     </dl>
@@ -76,7 +78,7 @@ function MetaStrip({ index }: { index: HubIndex }) {
 
 export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient }) {
   const [state, retry] = useLoad(
-    () => Promise.all([client.getIndex(), ...(["wp_pregame", "ratings", "ep"] as const).map((k) => client.getModel(k))])
+    () => Promise.all([client.getIndex(), ...MODEL_KEYS.map((k) => client.getModel(k))])
       .then(([index, ...details]) => ({ index: index as HubIndex, details: details as ModelDetail[] })),
     [client],
   );
@@ -90,11 +92,12 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
     <div className="mh">
       <header className="mh-hero">
         <p className="mh-kicker">Model lab</p>
-        <h1 className="mh-title">Three models, frozen before week 12 and graded every week since.</h1>
+        <h1 className="mh-title">Four models, frozen before kickoff and graded every week since.</h1>
         <p className="mh-lede">
-          Each model was trained on nflverse data from 2011, tested walk-forward on every week from 2018 on, and chosen by
-          a rule written down before the test. On {shortDate(index.prospective.cutoffUtc)} the champions were frozen. Every
-          game played since is one none of them had seen.
+          Each model was trained on nflverse data from 2011, tested walk-forward on every week (every season, for field goals) from 2018 on, and chosen by
+          a rule written down before the test. On {shortDate(index.prospective.cutoffUtc)} the first three champions were
+          frozen; expected field goal joined later and was frozen before week 13. Every game played after a model's freeze is
+          one it had never seen.
         </p>
         <MetaStrip index={index} />
       </header>
@@ -118,7 +121,7 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
                 </div>
                 <IntervalPlot ci={ci} label={h.reference.label.toLowerCase()} unit={unit} digits={digits} />
                 <p className="mh-card-foot">
-                  <span>{h.n.toLocaleString("en-US")} {h.unit} since the freeze</span>
+                  <span>{h.n.toLocaleString("en-US")} {h.unit} since {m.cutoffUtc ? shortDate(m.cutoffUtc) : "the freeze"}</span>
                   <span className="mh-card-go">Open model →</span>
                 </p>
               </Link>
@@ -139,7 +142,7 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
           <li>
             <span className="mh-step-n">1</span>
             <h3>Walk-forward backtest</h3>
-            <p>Every candidate is trained only on the past and tested on the next week, from 2018 to {index.dataThrough.season}.
+            <p>Every candidate is trained only on the past and tested on the next week (the next season for field goals), from 2018 to {index.dataThrough.season}.
               Baselines (coin flip, pick'em, class frequencies) are mandatory.</p>
           </li>
           <li>
@@ -175,7 +178,7 @@ export function ModelDetailPage({ client = modelHub }: { client?: ModelHubClient
   if (state.status === "error") return <PageState state="error" retry={() => { client.clearCache(); retry(); }} />;
   if (!current) return <PageState state="loading" retry={retry} />;
   const d = current;
-  const n = ORDINAL[["wp_pregame", "ratings", "ep"].indexOf(d.key)];
+  const n = ORDINAL[MODEL_KEYS.indexOf(d.key)];
   const sel = d.backtest.rows.find((r) => r.selected);
 
   return (
@@ -195,6 +198,7 @@ export function ModelDetailPage({ client = modelHub }: { client?: ModelHubClient
       {d.key === "wp_pregame" && <WpPanels d={d} />}
       {d.key === "ratings" && <RatingsPanels d={d} />}
       {d.key === "ep" && <EpPanels d={d} />}
+      {d.key === "fg" && <FgPanels d={d} />}
 
       <Section id="backtest" kicker={`Backtest ${d.backtest.testSeasons[0]}–${d.backtest.testSeasons[1]} · ${d.backtest.splits} splits`}
         title="How the champion was chosen">

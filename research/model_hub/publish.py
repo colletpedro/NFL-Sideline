@@ -1,4 +1,5 @@
-"""Exporter público do hub de modelos (ADR-013): grava `index.json`, `wp_pregame.json`, `ratings.json` e `ep.json`.
+"""Exporter público do hub de modelos (ADR-013): grava `index.json`, `wp_pregame.json`, `ratings.json`, `ep.json` e
+`fg.json`.
 
 Contrato: `docs/model-hub-contract.md` (`contract: "model-hub"`, `schemaVersion: 1`, independente dos snapshots).
 Lê só o feature store, os champions e o backtest de origem de cada champion no MLflow local; sem rede, banco ou Gemini.
@@ -28,12 +29,15 @@ import prospective as PR
 
 SCHEMA_VERSION = 1
 CONTRACT = "model-hub"
-FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json")
+FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json")
+MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg")
 BOOTSTRAP_B = 2000
 BOOTSTRAP_SEED = 20261125
 DIGITS = 6
 HASH_PREFIX = 12
 LARGE_GAP_PP = 10.0  # = models.wp_pregame.LARGE_DISAGREEMENT_PP (testado)
+Z90 = 1.6448536269514722
+MIN_SIGNAL_KICKS = 10  # abaixo disso o kicker não recebe rótulo (aproximação normal grosseira demais)
 
 MARKET_NOTICE = (
     "Model minus market is not a betting edge or value. The model overrates the home team by about 2.5 percentage "
@@ -456,6 +460,132 @@ def ep_section(build_id, home) -> tuple[dict, dict]:
     return detail, head
 
 
+# ------------------------------------------------------------------ FG esperado
+
+FG_LABELS = {"logit_hinge": "Distance curve (hinges)", "logit_hinge_ctx": "Distance curve + venue, weather, game state",
+             "logit_hinge_ctx_dw": "Distance curve + context + wind × distance, cold",
+             "distance_logit": "Distance, straight line", "league_rate": "League make rate"}
+FG_BINS = (15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 81)
+NFLVERSE_FG_NOTE = ("nflverse's field goal model was fit on seasons that overlap this test, so its numbers here are "
+                    "in-sample: a reference, not a fair contest.")
+
+
+def kicker_line(made: float, expected: float, var: float, attempts: int) -> dict:
+    """FGOE (convertidos − esperados) com intervalo de 90% pela soma de Bernoullis; rótulo só com >= MIN_SIGNAL_KICKS."""
+    fgoe = made - expected
+    sd = float(np.sqrt(var))
+    lo, hi = fgoe - Z90 * sd, fgoe + Z90 * sd
+    signal = ("few_kicks" if attempts < MIN_SIGNAL_KICKS else "above" if lo > 0 else "below" if hi < 0
+              else "inconclusive")
+    return {"attempts": int(attempts), "made": int(made), "expected": _r(expected, 2), "fgoe": _r(fgoe, 2),
+            "fgoeLow90": _r(lo, 2), "fgoeHigh90": _r(hi, 2), "signal": signal}
+
+
+def fg_kickers(season_rows: pd.DataFrame) -> dict:
+    """Kickers da temporada: tabela da temporada (todos os times somados) e, por time, totais ACUMULADOS por semana
+    (`throughWeek`); a página de um jogo da semana W usa só a última entrada com throughWeek < W."""
+    s = season_rows.assign(pq=season_rows["p"] * (1 - season_rows["p"]))
+    names = s.groupby("kicker_player_id")["kicker_player_name"].agg(lambda x: x.mode().iloc[0])
+    rows = []
+    for kid, g in s.groupby("kicker_player_id", sort=True):
+        teams = g.sort_values("kickoff_utc")["posteam"].drop_duplicates().tolist()
+        rows.append({"kickerId": kid, "kicker": names[kid], "teams": teams,
+                     **kicker_line(g["made"].sum(), g["p"].sum(), g["pq"].sum(), len(g))})
+    rows.sort(key=lambda r: (-(r["fgoe"] or 0), r["kicker"]))
+    by_team: dict = {}
+    for (team, kid), g in s.groupby(["posteam", "kicker_player_id"], sort=True):
+        w = g.groupby("week").agg(n=("made", "size"), made=("made", "sum"), expected=("p", "sum"),
+                                  pq=("pq", "sum")).sort_index().cumsum()
+        by_week = [{"throughWeek": int(wk), **kicker_line(r["made"], r["expected"], r["pq"], int(r["n"]))} for wk, r in w.iterrows()]
+        by_team.setdefault(team, []).append({"kickerId": kid, "kicker": names[kid], "byWeek": by_week})
+    for team in by_team:
+        by_team[team].sort(key=lambda k: (-k["byWeek"][-1]["attempts"], k["kicker"]))
+    return {"season": int(s["season"].iloc[0]), "throughWeek": int(s["week"].max()), "minSignalAttempts": MIN_SIGNAL_KICKS,
+            "interval": "90%", "rows": rows, "byTeam": dict(sorted(by_team.items()))}
+
+
+def fg_section(build_id, home) -> tuple[dict, dict]:
+    from models import fg as F
+    mv, champ = champion_info(F.EXP_KEY)
+    params, _ = F.champion_params()
+    df, info = F.load_attempts(build_id, home)
+    selected = params_selected(mv)
+    a = F.attempts_with_p(df, params, F.oos_predictions(mv.tags["source_run_id"], selected))
+    ref = F.nflverse_fg_prob(info["build_id"], home)
+    a = a.merge(ref, on=["game_id", "play_id"], how="left", validate="1:1")
+    if a["fg_prob"].isna().any():
+        raise PublishError("FG: tentativa sem fg_prob do nflverse")
+    y = a["made"].to_numpy(dtype="float64")
+    a["ll_model"] = binary_log_loss(y, a["p"])
+    a["ll_nflverse"] = binary_log_loss(y, a["fg_prob"])
+    a["br_model"] = (y - a["p"]) ** 2
+    a["br_nflverse"] = (y - a["fg_prob"]) ** 2
+    cutoff = PR.cutoff_for(F.MODEL_KEY)
+
+    post = a[a["p_source"] == "champion_prospective"].reset_index(drop=True)
+    if not PR.after_cutoff(post["kickoff_utc"], cutoff).all():
+        raise PublishError("FG: previsão prospectiva antes do corte")
+    prospective = {
+        "cutoffUtc": cutoff, "unit": "kicks", "n": int(len(post)), "games": int(post["game_id"].nunique()),
+        "metrics": {"logLoss": _r(post["ll_model"].mean()) if len(post) else None,
+                    "brier": _r(post["br_model"].mean()) if len(post) else None,
+                    "made": int(post["made"].sum()), "expected": _r(post["p"].sum(), 2)},
+        "references": {"nflverse": {"logLoss": _r(post["ll_nflverse"].mean()) if len(post) else None,
+                                    "brier": _r(post["br_nflverse"].mean()) if len(post) else None,
+                                    "expected": _r(post["fg_prob"].sum(), 2)}},
+        "vsNflverse": cluster_bootstrap(post["ll_model"], post["ll_nflverse"], post["game_id"]) if len(post) else None,
+        "weekly": weekly(post, {"model": "ll_model", "nflverse": "ll_nflverse"}),
+        "note": SMALL_SAMPLE_NOTE}
+
+    wf = a[a["p_source"] == "walk_forward"].reset_index(drop=True)
+    bins = pd.cut(wf["kick_distance"], FG_BINS, right=False)
+    curve = [{"from": int(iv.left), "to": int(iv.right) - 1, "n": int(len(g)), "actual": _r(g["made"].mean(), 4),
+              "model": _r(g["p"].mean(), 4), "nflverse": _r(g["fg_prob"].mean(), 4)}
+             for iv, g in wf.groupby(bins, observed=True, sort=True)]
+    bt_ref = {"label": "nflverse fg_prob", "n": int(len(wf)), "logLoss": _r(wf["ll_nflverse"].mean()),
+              "brier": _r(wf["br_nflverse"].mean()), "modelLogLoss": _r(wf["ll_model"].mean()),
+              "note": NFLVERSE_FG_NOTE}
+
+    season = int(a["season"].max())
+    cur = a[a["season"] == season]
+    if not cur["p_source"].isin(["walk_forward", "champion_prospective"]).all():
+        raise PublishError(f"FG: temporada {season} com previsão dentro da amostra")
+
+    detail = {"key": "fg", "name": "Expected field goal",
+              "question": "How likely is an average NFL kicker to make this kick?",
+              "summary": ("A logistic regression on kick distance, drawn as a curve that bends at 30, 40, 50 and 55 "
+                          "yards. Candidates that also knew the stadium, roof, surface, weather, altitude, season and "
+                          "game situation were tested and lost on log loss, so the rule kept the simpler curve. "
+                          "Made minus expected, kick by kick, gives each kicker's field goals over expected (FGOE). "
+                          "nflverse's own fg_prob is the reference."),
+              "target": "Field goal made (blocked or missed = 0)", "champion": champ,
+              "backtest": {**backtest_section(mv, ["log_loss", "brier", "ece", "auc"],
+                                              "Lowest pooled log loss among candidates, required to beat the best baseline. "
+                                              "Fixed before the backtest; nflverse's fg_prob is a reference outside the rule.",
+                                              FG_LABELS),
+                           "bySeason": by_season(mv, {selected: "model", "distance_logit": "distance",
+                                                      "league_rate": "league"}, "log_loss"),
+                           "calibration": calibration(mv, {selected: "model"}, "calibration.json"),
+                           "reference": bt_ref},
+              "curve": {"seasons": [int(wf["season"].min()), int(wf["season"].max())], "points": curve},
+              "kickers": fg_kickers(cur),
+              "prospective": prospective,
+              "limitations": [
+                  "It describes an average kicker: it does not know who is kicking, so kicker skill shows up only in FGOE.",
+                  "Since 2020 it predicts about 2 to 4 percentage points too low, mostly from 50 yards and beyond: kickers "
+                  "keep getting better and the frozen curve does not follow them, so most kickers look slightly above "
+                  "expected.",
+                  "Weather comes from the nflverse game record (a numeric field, then the free-text description); it is "
+                  "game-level, not the conditions at the moment of the kick.",
+                  "FGOE intervals assume kicks are independent; a kicker is labeled only after "
+                  f"{MIN_SIGNAL_KICKS} attempts and when the 90% interval excludes zero.",
+                  "It joined the lab after the other three models, so it has its own freeze: before week 13 of 2026."]}
+    head = {"metric": "logLoss", "label": "Log loss since the freeze", "value": prospective["metrics"]["logLoss"],
+            "reference": {"label": "nflverse fg_prob", "value": prospective["references"]["nflverse"]["logLoss"]},
+            "n": prospective["n"], "unit": "kicks", "lowerIsBetter": True}
+    return detail, head
+
+
 # ------------------------------------------------------------------ montagem e escrita
 
 def build_payloads(build_id=None, home=None) -> dict:
@@ -464,7 +594,7 @@ def build_payloads(build_id=None, home=None) -> dict:
     from hubpaths import hub_home
     home = Path(home) if home else hub_home()
     freeze = PR.load_freeze()
-    for key in ("ep", "ratings", "wp_pregame"):
+    for key in MODEL_ORDER:
         PR.check_frozen(key, freeze, PR.current_champion(key))
     bdir = features.resolve_build(build_id, home)
     build_id = bdir.name
@@ -476,16 +606,19 @@ def build_payloads(build_id=None, home=None) -> dict:
     wp, wp_head = wp_section(build_id, home)
     rt, rt_head = ratings_section(build_id, home)
     ep, ep_head = ep_section(build_id, home)
+    fg, fg_head = fg_section(build_id, home)
+    sections = ((wp, wp_head), (rt, rt_head), (ep, ep_head), (fg, fg_head))
     common = {"contract": CONTRACT, "schemaVersion": SCHEMA_VERSION, "dataThrough": through,
               "buildSha256": _short(build_id)}
-    out = {f"{d['key']}.json": {**common, **d} for d in (wp, rt, ep)}
+    out = {f"{d['key']}.json": {**common, **d} for d, _h in sections}
     out["index.json"] = {
         **common,
         "prospective": {"cutoffUtc": PR.CUTOFF_UTC,
-                        "rule": ("Champions were frozen before the first kickoff of week 12, 2026. Nothing was chosen "
-                                 "with games played after the cutoff.")},
+                        "rule": ("Champions were frozen before the first kickoff of week 12, 2026; expected field goal "
+                                 "joined later and was frozen before week 13. Nothing was chosen with games played "
+                                 "after a model's cutoff.")},
         "models": [{"key": d["key"], "name": d["name"], "question": d["question"], "champion": d["champion"],
-                    "headline": h} for d, h in ((wp, wp_head), (rt, rt_head), (ep, ep_head))]}
+                    "cutoffUtc": d["prospective"]["cutoffUtc"], "headline": h} for d, h in sections]}
     return out
 
 

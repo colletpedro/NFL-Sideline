@@ -7,7 +7,11 @@ import indexJson from "../../../public/data/models/index.json";
 import wpJson from "../../../public/data/models/wp_pregame.json";
 import ratingsJson from "../../../public/data/models/ratings.json";
 import epJson from "../../../public/data/models/ep.json";
-import { gameDate, intervalVerdict, modelSideWon, ModelHubClient, ModelHubError, pct, signed } from "../../services/modelHub";
+import fgJson from "../../../public/data/models/fg.json";
+import {
+  gameDate, intervalVerdict, kickersBeforeWeek, modelSideWon, ModelHubClient, ModelHubError, pct, signed, type FgKickers,
+} from "../../services/modelHub";
+import KickerComparison from "../../components/KickerComparison";
 import { ModelDetailPage, ModelsOverview } from "./pages";
 
 const FILES: Record<string, unknown> = {
@@ -15,6 +19,7 @@ const FILES: Record<string, unknown> = {
   "/data/models/wp_pregame.json": wpJson,
   "/data/models/ratings.json": ratingsJson,
   "/data/models/ep.json": epJson,
+  "/data/models/fg.json": fgJson,
 };
 
 function stubFetch(files: Record<string, unknown> = FILES) {
@@ -99,7 +104,7 @@ describe("model hub client", () => {
 });
 
 describe("models overview", () => {
-  it("shows the three models with their prospective numbers and the market notice", async () => {
+  it("shows the four models with their prospective numbers and the market notice", async () => {
     await render("/models", new ModelHubClient(stubFetch() as unknown as typeof fetch));
     const text = host.textContent ?? "";
     for (const m of indexJson.models) {
@@ -126,7 +131,7 @@ describe("models overview", () => {
 });
 
 describe("model detail", () => {
-  it.each(["wp_pregame", "ratings", "ep"])("never calls the gap an edge on %s", async (key) => {
+  it.each(["wp_pregame", "ratings", "ep", "fg"])("never calls the gap an edge on %s", async (key) => {
     await render(`/models/${key}`, new ModelHubClient(stubFetch() as unknown as typeof fetch));
     const text = (host.textContent ?? "").split(wpJson.marketNotice).join("").toLowerCase();
     expect(text.length).toBeGreaterThan(500);
@@ -168,10 +173,94 @@ describe("model detail", () => {
     expect(text).toContain(`${epJson.prospective.n.toLocaleString("en-US")} plays`);
   });
 
+  it("renders expected field goal with every kicker, its own freeze and the nflverse reference", async () => {
+    await render("/models/fg", new ModelHubClient(stubFetch() as unknown as typeof fetch));
+    const text = host.textContent ?? "";
+    expect(text).toContain("Field goals over expected");
+    expect(host.querySelectorAll(".fg-kickers tbody tr")).toHaveLength(fgJson.kickers.rows.length);
+    expect(host.querySelectorAll(".fg-signal.below")).toHaveLength(fgJson.kickers.rows.filter((r) => r.signal === "below").length);
+    expect(text).toContain("Next to nflverse's own field goal model");
+    expect(text).toContain("before week 13");
+  });
+
   it("answers unknown models without fetching", async () => {
     const fetchImpl = stubFetch();
     await render("/models/nope", new ModelHubClient(fetchImpl as unknown as typeof fetch));
     expect(host.textContent).toContain("No model with that name");
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+const KICKERS: FgKickers = {
+  season: 2026, throughWeek: 12, minSignalAttempts: 10, interval: "90%", rows: [],
+  byTeam: {
+    LA: [{ kickerId: "r", kicker: "R.Ram", byWeek: [
+      { throughWeek: 2, attempts: 3, made: 3, expected: 2.5, fgoe: 0.5, fgoeLow90: -0.6, fgoeHigh90: 1.6, signal: "few_kicks" },
+    ] }],
+    KC: [
+      { kickerId: "k1", kicker: "H.Butker", byWeek: [
+        { throughWeek: 2, attempts: 6, made: 5, expected: 5.3, fgoe: -0.3, fgoeLow90: -1.6, fgoeHigh90: 0.9, signal: "few_kicks" },
+        { throughWeek: 12, attempts: 23, made: 15, expected: 18.5, fgoe: -3.5, fgoeLow90: -6.5, fgoeHigh90: -0.5, signal: "below" },
+      ] },
+      { kickerId: "k2", kicker: "Late.Signing", byWeek: [
+        { throughWeek: 10, attempts: 2, made: 2, expected: 1.7, fgoe: 0.3, fgoeLow90: -0.6, fgoeHigh90: 1.2, signal: "few_kicks" },
+      ] },
+    ],
+  },
+};
+
+describe("kickers before a game week", () => {
+  it("uses only weeks strictly before the game and nothing from another season", () => {
+    expect(kickersBeforeWeek(KICKERS, "KC", 2026, 1)).toEqual([]);
+    expect(kickersBeforeWeek(KICKERS, "KC", 2026, 3).map((k) => [k.kicker, k.attempts])).toEqual([["H.Butker", 6]]);
+    expect(kickersBeforeWeek(KICKERS, "KC", 2026, 12).map((k) => [k.kicker, k.throughWeek])).toEqual([["H.Butker", 2], ["Late.Signing", 10]]);
+    expect(kickersBeforeWeek(KICKERS, "KC", 2026, 13)[0].signal).toBe("below");
+    expect(kickersBeforeWeek(KICKERS, "KC", 2025, 13)).toEqual([]);
+    expect(kickersBeforeWeek(KICKERS, "LAR", 2026, 5)).toHaveLength(1);
+  });
+
+  it("matches the published file", () => {
+    const team = Object.keys(fgJson.kickers.byTeam)[0];
+    const lines = kickersBeforeWeek(fgJson.kickers as FgKickers, team, fgJson.kickers.season, 99);
+    expect(lines.length).toBe((fgJson.kickers.byTeam as FgKickers["byTeam"])[team].length);
+  });
+});
+
+describe("matchup kicker panel", () => {
+  const team = (abbr: string) => ({ teamAbbr: abbr }) as never;
+  async function renderPanel(files: Record<string, unknown>, week: number, season = 2026) {
+    const fg = { ...fgJson, kickers: KICKERS };
+    const client = new ModelHubClient(stubFetch({ ...files, ...(files.fg ? { "/data/models/fg.json": fg } : {}) }) as unknown as typeof fetch);
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <KickerComparison awayTeam={team("LA")} homeTeam={team("KC")} season={season} week={week} client={client} />
+        </MemoryRouter>,
+      );
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+  }
+
+  it("shows both teams' kickers as of the week before the game", async () => {
+    await renderPanel({ fg: true }, 13);
+    expect(host.querySelectorAll(".kick-row")).toHaveLength(3);
+    expect(host.textContent).toContain("Through week 12");
+    expect(host.querySelector(".kick-val.below")?.textContent).toContain("Below expected");
+  });
+
+  it("does not show kicks from the game week or later", async () => {
+    await renderPanel({ fg: true }, 3);
+    expect(host.textContent).toContain("5/6 made");
+    expect(host.textContent).not.toContain("15/23");
+    expect(host.textContent).not.toContain("Late.Signing");
+  });
+
+  it("hides itself when the model file is missing or from another season", async () => {
+    await renderPanel({}, 13);
+    expect(host.querySelector(".kickers")).toBeNull();
+    await renderPanel({ fg: true }, 13, 2025);
+    expect(host.querySelector(".kickers")).toBeNull();
   });
 });
