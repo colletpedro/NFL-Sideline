@@ -98,10 +98,14 @@ def read_inputs(build_id: str | None, home: Path):
     return plays, raw, tables["team_asof"], games, bid
 
 
-def build_rows(plays: pl.DataFrame, raw: pl.DataFrame, team_asof: pl.DataFrame, games: pl.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Linhas de 3ª e 4ª descida com alvo, features e kickoff. Devolve (df, contagens)."""
+def build_rows(plays: pl.DataFrame, raw: pl.DataFrame, team_asof: pl.DataFrame, games: pl.DataFrame,
+               downs=(3, 4), play_types=("pass", "run"), extra=()) -> tuple[pd.DataFrame, dict]:
+    """Linhas de 3ª e 4ª descida com alvo, features e kickoff. Devolve (df, contagens).
+
+    Com `play_types` incluindo punt e field_goal (camada de decisão), `converted` fica nulo nessas linhas (-1) e só
+    as tentativas exigem rótulo. `extra`: colunas de `plays` a manter na saída."""
     p = plays.filter((pl.col("season") >= FIRST_TRAIN_SEASON) & pl.col("season_type").is_in(["REG", "POST"])
-                     & pl.col("down").is_in([3, 4]) & pl.col("play_type").is_in(["pass", "run"]))
+                     & pl.col("down").is_in(list(downs)) & pl.col("play_type").is_in(list(play_types)))
     p = p.with_columns(pl.col("play_id").cast(pl.Int64))
     r = raw.with_columns(pl.col("play_id").cast(pl.Int64))
     if r.select(pl.struct("game_id", "play_id").is_duplicated().any()).item():
@@ -119,8 +123,10 @@ def build_rows(plays: pl.DataFrame, raw: pl.DataFrame, team_asof: pl.DataFrame, 
         pl.col("roof").is_in(list(INDOOR_ROOFS)).cast(pl.Float64).alias("indoor"),
         pl.col("posteam_home_field").cast(pl.Float64),
     ).with_columns(pl.col("is_fourth").alias("scored"))
-    if d["converted"].null_count():
-        raise FourthError(f"{d['converted'].null_count()} jogada(s) sem rótulo de conversão")
+    attempt = pl.col("play_type").is_in(["pass", "run"])
+    if d.filter(attempt)["converted"].null_count():
+        raise FourthError(f"{d.filter(attempt)['converted'].null_count()} jogada(s) sem rótulo de conversão")
+    d = d.with_columns(pl.when(attempt).then(pl.col("converted")).otherwise(pl.lit(-1.0)).alias("converted"))
     off = team_asof.select("game_id", pl.col("team").alias("posteam"), pl.col("ewm4_off_epa").alias("off_epa"),
                            pl.col("ewm4_off_success").alias("off_success"))
     dfn = team_asof.select("game_id", pl.col("team").alias("defteam"), pl.col("ewm4_def_epa").alias("def_epa"),
@@ -134,7 +140,7 @@ def build_rows(plays: pl.DataFrame, raw: pl.DataFrame, team_asof: pl.DataFrame, 
     counts["null_features"] = int(d.select(null_any.sum()).item())
     counts["null_features_by_column"] = {c: int(d[c].null_count()) for c in need if d[c].null_count()}
     d = d.filter(~null_any)
-    df = d.select([*dict.fromkeys([*ID_COLUMNS, "converted", "scored", *pf.RAW_COLUMNS])]).to_pandas()
+    df = d.select([*dict.fromkeys([*ID_COLUMNS, "play_type", "converted", "scored", *pf.RAW_COLUMNS, *extra])]).to_pandas()
     for c in ("season", "week", "down", "converted", "scored"):
         df[c] = df[c].astype("int64")
     df["is_fourth"] = df["is_fourth"].astype("float64")
