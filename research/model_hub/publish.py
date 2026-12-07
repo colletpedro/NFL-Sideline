@@ -29,7 +29,9 @@ import prospective as PR
 
 SCHEMA_VERSION = 1
 CONTRACT = "model-hub"
-FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json", "fourth.json")
+FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json", "fourth.json",
+         "fourth_games.json")
+COMPACT_FILES = ("fourth_games.json",)
 MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg", "fourth")
 BOOTSTRAP_B = 2000
 BOOTSTRAP_SEED = 20261125
@@ -598,7 +600,25 @@ def _opt(v, digits=3):
     return None if v is None or (isinstance(v, float) and np.isnan(v)) else _r(float(v), digits)
 
 
-def fourth_section(build_id, home) -> tuple[dict, dict]:
+def fourth_games_section(dec: pd.DataFrame, season: int) -> dict:
+    """4ªs descidas por jogo da temporada publicada, na ordem do jogo (play_id). Arquivo à parte (`fourth_games.json`)
+    para não pesar a página do modelo; sai do MESMO `dec` de `fourth_section`. Só há jogos já disputados."""
+    cur = dec[dec["season"] == season].copy()
+    cur["_pid"] = pd.to_numeric(cur["play_id"])
+    cur = cur.sort_values(["game_id", "_pid"], kind="stable")
+    games: dict[str, list] = {}
+    for r in cur.itertuples(index=False):
+        games.setdefault(r.game_id, []).append({
+            "quarter": int(r.qtr), "clock": int(round(float(r.game_seconds_remaining))), "team": r.posteam,
+            "toGo": int(r.ydstogo), "yardsToGoal": int(r.yardline_100), "chosen": r.chosen,
+            "recommended": r.recommended, "go": _opt(r.v_go, 2), "fg": _opt(r.v_fg, 2), "punt": _opt(r.v_punt, 2),
+            "pConvert": _opt(r.p_convert, 3), "pointsLeft": _opt(r.left_on_table, 2),
+            "close": bool(r.close_call), "late": bool(r.late_game),
+            "converted": (None if r.chosen != "go" or pd.isna(r.converted) else bool(r.converted))})
+    return {"season": int(season), "throughWeek": int(cur["week"].max()), "games": games}
+
+
+def fourth_section(build_id, home) -> tuple[dict, dict, dict]:
     from models import fourth as F4
     from models import fourth_decision as D
     mv, champ = champion_info(F4.EXP_KEY)
@@ -696,7 +716,7 @@ def fourth_section(build_id, home) -> tuple[dict, dict]:
     head = {"metric": "logLoss", "label": "Conversion log loss since the freeze", "value": prospective["metrics"]["logLoss"],
             "reference": {"label": "Yards-to-go table", "value": prospective["references"]["ydstogo_table"]["logLoss"]},
             "n": prospective["n"], "unit": "attempts", "lowerIsBetter": True}
-    return detail, head
+    return detail, head, fourth_games_section(dec, season)
 
 
 # ------------------------------------------------------------------ montagem e escrita
@@ -720,11 +740,12 @@ def build_payloads(build_id=None, home=None) -> dict:
     rt, rt_head = ratings_section(build_id, home)
     ep, ep_head = ep_section(build_id, home)
     fg, fg_head = fg_section(build_id, home)
-    fo, fo_head = fourth_section(build_id, home)
+    fo, fo_head, fo_games = fourth_section(build_id, home)
     sections = ((wp, wp_head), (rt, rt_head), (ep, ep_head), (fg, fg_head), (fo, fo_head))
     common = {"contract": CONTRACT, "schemaVersion": SCHEMA_VERSION, "dataThrough": through,
               "buildSha256": _short(build_id)}
     out = {f"{d['key']}.json": {**common, **d} for d, _h in sections}
+    out["fourth_games.json"] = {**common, **fo_games}
     out["index.json"] = {
         **common,
         "prospective": {"cutoffUtc": PR.CUTOFF_UTC,
@@ -736,7 +757,9 @@ def build_payloads(build_id=None, home=None) -> dict:
     return out
 
 
-def _dump(obj) -> str:
+def _dump(obj, compact: bool = False) -> str:
+    if compact:  # fourth_games.json: milhares de jogadas, sem indentação para ficar pequeno
+        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False) + "\n"
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
@@ -761,7 +784,7 @@ def write(payloads: dict, out_dir, now: str | None = None) -> bool:
     tmp = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}-", dir=out_dir.parent))
     try:
         for f in FILES:
-            (tmp / f).write_text(_dump({"generatedAt": now, **payloads[f]}))
+            (tmp / f).write_text(_dump({"generatedAt": now, **payloads[f]}, compact=f in COMPACT_FILES))
         backup = None
         if out_dir.exists():
             backup = out_dir.parent / f".{out_dir.name}-old"

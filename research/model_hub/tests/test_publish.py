@@ -115,7 +115,7 @@ def test_published_files_follow_contract():
 
 def test_published_intervals_bracket_point_estimates():
     for name, d in _published().items():
-        if name == "index.json":
+        if name in ("index.json", "fourth_games.json"):
             continue
         for k, ci in d["prospective"].items():
             if k.startswith("vs") and ci is not None:
@@ -245,3 +245,27 @@ def test_published_fourth_down_is_consistent():
     for c in d["calls"]["rows"]:
         assert c["chosen"] != c["recommended"] and c["pointsLeft"] > 0
     assert d["prospective"]["cutoffUtc"] == "2026-12-18T00:00:00Z"
+
+
+def test_published_fourth_games_are_consistent():
+    files = _published()
+    fg = files["fourth_games.json"]
+    assert fg["season"] == files["fourth.json"]["teams"]["season"] and fg["throughWeek"] == files["fourth.json"]["teams"]["throughWeek"]
+    assert fg["games"]
+    options = {"go", "fg", "punt"}
+    for game_id, plays in fg["games"].items():
+        assert re.fullmatch(rf"{fg['season']}_\d\d_[A-Z]+_[A-Z]+", game_id) and plays
+        order = [(p["quarter"], -p["clock"]) for p in plays]
+        assert order == sorted(order), game_id  # na ordem do jogo: o relógio do jogo só diminui
+        for p in plays:
+            assert p["recommended"] in options
+            assert p[p["recommended"]] is not None
+            assert p["team"] in game_id.split("_")[2:]
+            assert 1 <= p["quarter"] <= 5 and p["clock"] >= 0
+            if p["pointsLeft"] is not None:
+                assert p["pointsLeft"] >= 0 and p[p["chosen"]] is not None
+            elif p["chosen"] in options:
+                assert p[p["chosen"]] is None
+            assert (p["converted"] is None) == (p["chosen"] != "go")
+            assert isinstance(p["close"], bool) and isinstance(p["late"], bool)
+    assert sum(len(v) for v in fg["games"].values()) > 1000

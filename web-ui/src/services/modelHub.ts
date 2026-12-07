@@ -259,6 +259,37 @@ export interface FourthDetail extends DetailBase {
   sensitivity: { changedShare: number; note: string };
 }
 
+/** One fourth down in `fourth_games.json` (docs/model-hub-contract.md). `clock` = seconds left in the GAME. */
+export interface FourthPlay {
+  quarter: number;
+  clock: number;
+  team: string;
+  toGo: number;
+  yardsToGoal: number;
+  chosen: FourthAction;
+  recommended: FourthAction;
+  go: number | null;
+  fg: number | null;
+  punt: number | null;
+  pConvert: number | null;
+  pointsLeft: number | null;
+  close: boolean;
+  late: boolean;
+  converted: boolean | null;
+}
+
+/** Not a model: the fourth downs of every played game of one season, keyed by the nflverse game id. */
+export interface FourthGames {
+  contract: string;
+  schemaVersion: number;
+  generatedAt: string;
+  dataThrough: DataThrough;
+  buildSha256: string;
+  season: number;
+  throughWeek: number;
+  games: Record<string, FourthPlay[]>;
+}
+
 export type ModelDetail = WpDetail | RatingsDetail | EpDetail | FgDetail | FourthDetail;
 
 export class ModelHubError extends Error {}
@@ -288,6 +319,10 @@ export class ModelHubClient {
       if (d.key !== key) throw new ModelHubError(`Unexpected model in ${key}.json`);
       return d;
     });
+  }
+
+  getFourthGames(): Promise<FourthGames> {
+    return this.load<FourthGames>("fourth_games.json");
   }
 
   clearCache(): void {
@@ -392,3 +427,28 @@ export const SIGNAL_LABEL: Record<KickerSignal, string> = {
   inconclusive: "Can't tell yet",
   few_kicks: "Too few kicks",
 };
+
+/** Quarter label and the clock inside the quarter: "Q2 4:12", "OT 7:30". */
+export function playClock(quarter: number, gameSecondsRemaining: number): string {
+  const left = quarter >= 5 ? gameSecondsRemaining : gameSecondsRemaining - (4 - quarter) * 900;
+  const secs = Math.max(0, Math.round(left));
+  return `${quarter >= 5 ? "OT" : `Q${quarter}`} ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+}
+
+export interface FourthTotals {
+  fourthDowns: number;
+  wentForIt: number;
+  pointsLeft: number;
+  lateGame: number;
+}
+
+/** Totals leave out the end of the game (last 10 minutes of the 4th quarter, overtime), as the model page does. */
+export function fourthTotals(plays: FourthPlay[]): FourthTotals {
+  const counted = plays.filter((p) => !p.late);
+  return {
+    fourthDowns: counted.length,
+    wentForIt: counted.filter((p) => p.chosen === "go").length,
+    pointsLeft: counted.reduce((sum, p) => sum + (p.pointsLeft ?? 0), 0),
+    lateGame: plays.length - counted.length,
+  };
+}

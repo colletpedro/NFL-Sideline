@@ -15,6 +15,7 @@ qualquer outro par; uma mudança incompatível exige `schemaVersion: 2` e suport
 | `ep.json` | Expected points: backtest com calibração, curva em 1ª e 10 e prospectiva por semana |
 | `fg.json` | FG esperado: backtest com calibração e referência do nflverse, curva por distância, kickers da temporada e prospectiva |
 | `fourth.json` | Decisão de 4ª descida: backtest da conversão, checagem contra a realidade, tendência por temporada, mapa de decisão, tabela por time, maiores chamadas e prospectiva |
+| `fourth_games.json` | Não é um modelo: as 4ªs descidas de cada jogo já disputado da temporada publicada, para o painel da página do jogo. Sai do mesmo cálculo de `fourth.json`, em JSON compacto (< 600 KB) |
 
 Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_publish.py`).
 
@@ -79,6 +80,15 @@ semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `n
   maiores diferenças da temporada (`gameId`, `week`, `team`, `opponent`, `quarter`, `toGo`, `yardsToGoal`, `chosen`,
   `recommended`, valores, `pConvert`, `pointsLeft`). `sensitivity`: fração das recomendações que muda com a variante
   que desconta o drive seguinte (H-D18).
+- `fourth_games.json` (sem `key`, `champion` nem `prospective`; só os campos comuns mais): `season` e `throughWeek`
+  (iguais a `fourth.json.teams`) e `games`, mapa de `gameId` do nflverse (o mesmo id das páginas `/game/:id`) para a
+  lista das 4ªs descidas na ordem do jogo (`play_id`). Cada jogada: `quarter` (5 = prorrogação), `clock` (segundos
+  restantes no JOGO; o relógio do quarto é `clock − (4 − quarter) × 900` até o 4º quarto e `clock` na prorrogação),
+  `team` (ataque), `toGo`, `yardsToGoal`, `chosen`, `recommended` (`go`, `fg` ou `punt`), `go`, `fg`, `punt`
+  (`null` quando a opção não se calcula), `pConvert`, `pointsLeft` (melhor − escolhida, >= 0; `null` quando a escolha
+  não é uma opção calculada), `close` (margem < `closeMargin`), `late` (4º quarto com menos de 10 minutos ou
+  prorrogação: valores mostrados, mas o ponto esperado ignora o placar) e `converted` (só tentativas; `null` em chute
+  ou punt). Jogos futuros ou de outras temporadas não aparecem.
 
 ## Regras
 
@@ -89,11 +99,13 @@ semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `n
 
 ## Publicar
 
+A rotina semanal é o comando `refresh` (acquire, build, checagens de integridade, avaliação prospectiva e publish,
+com fail-fast). Passo a passo, conferências e o que fazer se algo falhar: [runbooks/model-hub-weekly.md](runbooks/model-hub-weekly.md).
+
 ```bash
-research/model_hub/.venv/bin/python research/model_hub/cli.py acquire --season 2026
-research/model_hub/.venv/bin/python research/model_hub/cli.py build
-research/model_hub/.venv/bin/python research/model_hub/cli.py publish --out web-ui/public/data/models
+research/model_hub/.venv/bin/python research/model_hub/cli.py refresh --out web-ui/public/data/models
 ```
 
-Revise o diff dos JSON, rode `pytest research/model_hub/tests/test_publish.py` e os testes do web-ui, e commite. O
-merge em `main` publica em produção pela Vercel.
+Para só validar sem tocar em nada: `refresh --check --out web-ui/public/data/models`. Revise o diff dos JSON, rode
+`pytest research/model_hub/tests/test_publish.py` e os testes do web-ui, e commite. O merge em `main` publica em
+produção pela Vercel.
