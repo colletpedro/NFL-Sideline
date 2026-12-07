@@ -1,6 +1,6 @@
 # Desenho: decisão de 4ª descida (`hub-fourth`)
 
-Status: **aprovado pelo dono em 06/12/2026** (corte H-D17 antes da semana 15). Nada treinado ainda. Os números abaixo vêm do build atual do hub (`62a52f12…`,
+Status: **aprovado pelo dono em 06/12/2026** (corte H-D17 antes da semana 15). **Implementado e congelado em 07/12/2026** (`hub-fourth` v1, `gbm_ctx_3rd`; tabelas em `research/model_hub/prospective/fourth_tables.json`). Os números abaixo vêm do build atual do hub (`62a52f12…`,
 dados de 2011 até a semana 12 de 2026) e foram medidos só para dimensionar o desenho; nenhum modelo foi ajustado.
 
 ## 1. Pergunta
@@ -86,6 +86,16 @@ Cada transição consome 6 s (constante documentada). Na troca de posse, timeout
   empírica congelada da zona (quantis do treino; touchback na 20).
 - **Saída após kickoff**: média real da posição inicial depois de kickoff nas temporadas de treino, **por regra de
   kickoff** (as regras mudaram em 2024 e 2025); congelada com o champion.
+
+**Correção depois da checagem contra a realidade (06/12/2026, antes do congelamento).** As fórmulas acima
+descontavam o kickoff seguinte só nos ramos que pontuam (`7 − EP_adv(...)`, `3 − EP_adv(...)`). Mas o EP do hub olha
+**um** placar à frente: depois de um field goal certo, o próximo placar é o próprio field goal. Descontar o drive
+seguinte só nesses ramos mistura duas definições, e a checagem (§5.3) mostrou o efeito: o valor previsto do FG
+ficava 0,97 ponto abaixo do realizado (IC 95% 0,91 a 1,03), enquanto tentar e punt já batiam. A versão implementada
+usa a unidade do EP em todos os ramos: **TD = 7, FG certo = 3**. Com ela, o viés fica −0,11 (tentar), +0,01 (FG) e
+−0,03 (punt), todos com zero no intervalo. A variante antiga continua calculada como sensibilidade (`v_*_net`,
+`recommended_net`): ela muda 11% das recomendações, quase sempre de FG para tentar. Nada foi ajustado aos dados:
+só a definição foi corrigida, e a saída após kickoff ficou só na sensibilidade.
 
 Saída por jogada: `V_go`, `V_fg`, `V_punt`, a recomendação, a margem (melhor − segunda) e **pontos deixados na mesa**
 = melhor − escolhida. Com margem menor que 0,5 ponto a jogada é "chamada apertada": o site não diz que o técnico

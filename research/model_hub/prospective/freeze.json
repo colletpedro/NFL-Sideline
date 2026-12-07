@@ -15,6 +15,13 @@
       "params_sha256": "df840164870add720b644f6005d74f6dfbd3af562f573434acc311e7641743cb",
       "selected_model": "logit_hinge"
     },
+    "fourth": {
+      "champion_version": "1",
+      "cutoff_utc": "2026-12-18T00:00:00Z",
+      "experiment": "hub-fourth",
+      "params_sha256": "6de3e4cec39e4ded54d02f9bc2949e0d5462f2038442c4b46fd9d621e008e9af",
+      "selected_model": "gbm_ctx_3rd"
+    },
     "ratings": {
       "champion_version": "3",
       "experiment": "hub-ratings",
@@ -28,5 +35,5 @@
       "selected_model": "logit_combo"
     }
   },
-  "status": "congelado em 2026-12-02T14:12:16Z (\u00faltimo modelo: fg)"
+  "status": "congelado em 2026-12-07T01:56:40Z (\u00faltimo modelo: fourth)"
 }

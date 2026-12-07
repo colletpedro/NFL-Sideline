@@ -176,6 +176,20 @@ def add_prospective(sub):
     p.set_defaults(func=run)
 
 
+@register_command("decision")
+def add_decision(sub):
+    p = sub.add_parser("decision", help="camada de decisão de 4ª descida: tentar × FG × punt (backtest e prospectivo)")
+    p.add_argument("--build", help="id (ou prefixo) do build; padrão: o atual")
+    p.add_argument("--freeze-tables", action="store_true",
+                   help="grava prospective/fourth_tables.json com os eventos anteriores ao corte (H-D17)")
+    _add_home(p)
+
+    def run(args):
+        from models import fourth_decision
+        fourth_decision.cmd_decision(args)
+    p.set_defaults(func=run)
+
+
 @register_command("publish")
 def add_publish(sub):
     p = sub.add_parser("publish", help="grava os JSON públicos do hub para o site (ADR-013)")
