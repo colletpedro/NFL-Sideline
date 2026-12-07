@@ -28,6 +28,13 @@
       "params_sha256": "de248fb1e6b29844921147ee550e2ff90ad13fb49e9a3532ef11ceaf64e115c8",
       "selected_model": "elo"
     },
+    "wp_ingame": {
+      "champion_version": "2",
+      "cutoff_utc": "2026-12-25T00:00:00Z",
+      "experiment": "hub-wp-ingame",
+      "params_sha256": "f02afd8a74fecc2dae8f69da0e836d724a209a09df2802a22cd90d8deabb0e16",
+      "selected_model": "logit_state"
+    },
     "wp_pregame": {
       "champion_version": "6",
       "experiment": "hub-wp-pregame",
@@ -35,5 +42,5 @@
       "selected_model": "logit_combo"
     }
   },
-  "status": "congelado em 2026-12-07T01:56:40Z (\u00faltimo modelo: fourth)"
+  "status": "congelado em 2026-12-07T17:05:00Z (\u00faltimo modelo: wp_ingame)"
 }
