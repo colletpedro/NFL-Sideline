@@ -14,6 +14,7 @@ qualquer outro par; uma mudança incompatível exige `schemaVersion: 2` e suport
 | `ratings.json` | Ratings: backtest, prospectiva, ranking de forças e margem prevista da próxima semana |
 | `ep.json` | Expected points: backtest com calibração, curva em 1ª e 10 e prospectiva por semana |
 | `fg.json` | FG esperado: backtest com calibração e referência do nflverse, curva por distância, kickers da temporada e prospectiva |
+| `fourth.json` | Decisão de 4ª descida: backtest da conversão, checagem contra a realidade, tendência por temporada, mapa de decisão, tabela por time, maiores chamadas e prospectiva |
 
 Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_publish.py`).
 
@@ -32,14 +33,14 @@ Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_
   `reference`), `selected`, `n` e `metrics`. Opcionais: `bySeason[]` (métrica primária por temporada) e
   `calibration` (decis com `pred`, `actual`, `n`).
 - `prospective`: `cutoffUtc` (o corte do modelo: `2026-11-25T00:00:00Z` pela decisão H-D15, exceto o FG, que entrou
-  depois e tem `2026-12-04T00:00:00Z` pela H-D16; igual ao `cutoffUtc` do modelo no `index.json`), `unit`, `n`, `metrics` (inclui `hits`,
+  depois e tem `2026-12-04T00:00:00Z` pela H-D16, e a 4ª descida, `2026-12-18T00:00:00Z` pela H-D17; igual ao `cutoffUtc` do modelo no `index.json`), `unit`, `n`, `metrics` (inclui `hits`,
   quantos jogos o lado do modelo acertou), `references`, `weekly[]` (uma linha por semana com `n` e cada série), `note`
   e um ou mais intervalos `vs<Referência>`. WP e ratings trazem também `nWithMarket` (jogos com linha de mercado) e,
   em `references.market`, o modelo medido só nesses jogos (`modelLogLossSameGames` ou `modelRmseSameGames`); a série
-  semanal correspondente é `modelSameGames`. EP e FG trazem `games` (jogos que contêm as jogadas ou chutes).
+  semanal correspondente é `modelSameGames`. EP, FG e 4ª descida trazem `games` (jogos que contêm as jogadas, chutes ou tentativas).
 - `headline` (no `index.json`): modelo e referência medidos sempre nos mesmos jogos; `n` é o número desses jogos.
 
-Intervalo (`vsMarket`, `vsCoin`, `vsZero`, `vsNflverse`): `diff` = modelo − referência na métrica de perda (log loss
+Intervalo (`vsMarket`, `vsCoin`, `vsZero`, `vsNflverse`, `vsTable`): `diff` = modelo − referência na métrica de perda (log loss
 ou RMSE), com `lo` e `hi` do intervalo de 95% por bootstrap pareado que reamostra jogos inteiros (`resamples` = 2000,
 semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `null` sem jogos comparáveis.
 
@@ -64,6 +65,20 @@ semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `n
   (intervalo de 90% pela soma de Bernoullis, chutes independentes) e `signal`: `few_kicks` abaixo de
   `minSignalAttempts` (10), senão `above`/`below` quando o intervalo exclui zero, senão `inconclusive`. A página de um
   jogo da semana W usa só a última entrada com `throughWeek < W`.
+- 4ª descida (valores em pontos esperados do próximo placar da metade, do ponto de vista do ataque; `go`, `fg`,
+  `punt` são `null` quando a opção não se calcula). A prospectiva é da conversão: tentativas depois do corte, champion
+  contra a tabela por jardas (`references.ydstogo_table`, `vsTable`). `reality` (temporadas de teste, walk-forward,
+  sem fim de jogo): `rows[]` por opção escolhida (`action` = `go`, `fg`, `punt` ou `all`) com `n`, `predicted`,
+  `realized` (`next_score_points`), `bias` = realizado − previsto e `lo`/`hi` (95%, bootstrap de jogos);
+  `goByPredicted[]` em quintis do valor previsto de tentar. `trend[]` por temporada: `agree` (escolha = recomendação),
+  `goClear` (tentar recomendado com margem >= `map.closeMargin`), `wentForIt` (fração desses em que o time tentou) e
+  `leftPerPlay`. `map`: estado padrão em texto e `cells[]` (`yardsToGoal`, `toGo`, `recommended`, `margin`, `go`,
+  `fg`, `punt`, `pConvert`); margem abaixo de `closeMargin` (0,5) é chamada apertada. `teams` (temporada de
+  `dataThrough`, sem fim de jogo): `fourthDowns`, `wentForIt`, `clearMisses` (escolha diferente da recomendação com
+  pelo menos 0,5 ponto de diferença), `pointsLeft` (soma de melhor − escolhida) e `perGame`. `calls.rows[]`: as
+  maiores diferenças da temporada (`gameId`, `week`, `team`, `opponent`, `quarter`, `toGo`, `yardsToGoal`, `chosen`,
+  `recommended`, valores, `pConvert`, `pointsLeft`). `sensitivity`: fração das recomendações que muda com a variante
+  que desconta o drive seguinte (H-D18).
 
 ## Regras
 

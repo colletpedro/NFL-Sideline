@@ -14,6 +14,7 @@ import {
 import { BacktestTable, ChampionChip, IntervalPlot, Limitations, Section } from "./parts";
 import { EpPanels } from "./ep";
 import { FgPanels } from "./fg";
+import { FourthPanels } from "./fourth";
 import { RatingsPanels } from "./ratings";
 import { spreadIndex, WpBoard, WpPanels } from "./wp";
 import "./models.css";
@@ -61,15 +62,15 @@ function PageState({ state, retry }: { state: "loading" | "error"; retry: () => 
   );
 }
 
-const ORDINAL = ["01", "02", "03", "04"];
-const CI_KEY: Record<ModelKey, "vsMarket" | "vsNflverse"> = { wp_pregame: "vsMarket", ratings: "vsMarket", ep: "vsNflverse", fg: "vsNflverse" };
-const CI_UNIT: Record<ModelKey, [string, number]> = { wp_pregame: ["log loss", 3], ratings: ["pts RMSE", 2], ep: ["log loss", 3], fg: ["log loss", 3] };
+const ORDINAL = ["01", "02", "03", "04", "05"];
+const CI_KEY: Record<ModelKey, "vsMarket" | "vsNflverse" | "vsTable"> = { wp_pregame: "vsMarket", ratings: "vsMarket", ep: "vsNflverse", fg: "vsNflverse", fourth: "vsTable" };
+const CI_UNIT: Record<ModelKey, [string, number]> = { wp_pregame: ["log loss", 3], ratings: ["pts RMSE", 2], ep: ["log loss", 3], fg: ["log loss", 3], fourth: ["log loss", 3] };
 
 function MetaStrip({ index }: { index: HubIndex }) {
   return (
     <dl className="mh-meta">
       <div><dt>Data through</dt><dd>{index.dataThrough.season} · Week {index.dataThrough.week}</dd></div>
-      <div><dt>Frozen</dt><dd>{shortDate(index.prospective.cutoffUtc)}, before week 12 (FG: week 13)</dd></div>
+      <div><dt>Frozen</dt><dd>{shortDate(index.prospective.cutoffUtc)}, before week 12 (FG: week 13; 4th down: week 15)</dd></div>
       <div><dt>Published</dt><dd>{shortDate(index.generatedAt)}</dd></div>
       <div><dt>Source</dt><dd>nflverse play-by-play, 2011–{index.dataThrough.season}</dd></div>
     </dl>
@@ -92,12 +93,12 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
     <div className="mh">
       <header className="mh-hero">
         <p className="mh-kicker">Model lab</p>
-        <h1 className="mh-title">Four models, frozen before kickoff and graded every week since.</h1>
+        <h1 className="mh-title">Five models, frozen before kickoff and graded every week since.</h1>
         <p className="mh-lede">
-          Each model was trained on nflverse data from 2011, tested walk-forward on every week (every season, for field goals) from 2018 on, and chosen by
+          Each model was trained on nflverse data from 2011, tested walk-forward on every week (every season, for field goals and fourth downs) from 2018 on, and chosen by
           a rule written down before the test. On {shortDate(index.prospective.cutoffUtc)} the first three champions were
-          frozen; expected field goal joined later and was frozen before week 13. Every game played after a model's freeze is
-          one it had never seen.
+          frozen; expected field goal joined later and was frozen before week 13, and fourth-down decisions before week 15.
+          Every game played after a model's freeze is one it had never seen.
         </p>
         <MetaStrip index={index} />
       </header>
@@ -143,7 +144,7 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
           <li>
             <span className="mh-step-n">1</span>
             <h3>Walk-forward backtest</h3>
-            <p>Every candidate is trained only on the past and tested on the next week (the next season for field goals), from 2018 to {index.dataThrough.season}.
+            <p>Every candidate is trained only on the past and tested on the next week (the next season for field goals and fourth downs), from 2018 to {index.dataThrough.season}.
               Baselines (coin flip, pick'em, class frequencies) are mandatory.</p>
           </li>
           <li>
@@ -200,6 +201,7 @@ export function ModelDetailPage({ client = modelHub }: { client?: ModelHubClient
       {d.key === "ratings" && <RatingsPanels d={d} />}
       {d.key === "ep" && <EpPanels d={d} />}
       {d.key === "fg" && <FgPanels d={d} />}
+      {d.key === "fourth" && <FourthPanels d={d} />}
 
       <Section id="backtest" kicker={`Backtest ${d.backtest.testSeasons[0]}–${d.backtest.testSeasons[1]} · ${d.backtest.splits} splits`}
         title="How the champion was chosen">

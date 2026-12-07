@@ -6,7 +6,7 @@
 
 export const HUB_CONTRACT = "model-hub";
 export const HUB_SCHEMA_VERSION = 1;
-export const MODEL_KEYS = ["wp_pregame", "ratings", "ep", "fg"] as const;
+export const MODEL_KEYS = ["wp_pregame", "ratings", "ep", "fg", "fourth"] as const;
 export type ModelKey = (typeof MODEL_KEYS)[number];
 
 export interface DataThrough {
@@ -100,6 +100,7 @@ export interface Prospective {
   vsCoin?: Interval | null;
   vsZero?: Interval | null;
   vsNflverse?: Interval | null;
+  vsTable?: Interval | null;
 }
 
 interface GameBase {
@@ -209,7 +210,56 @@ export interface FgDetail extends DetailBase {
   kickers: FgKickers;
 }
 
-export type ModelDetail = WpDetail | RatingsDetail | EpDetail | FgDetail;
+export type FourthAction = "go" | "fg" | "punt";
+
+export interface FourthValues {
+  go: number | null;
+  fg: number | null;
+  punt: number | null;
+  pConvert: number | null;
+}
+
+export interface FourthCell extends FourthValues {
+  yardsToGoal: number;
+  toGo: number;
+  recommended: FourthAction;
+  margin: number | null;
+}
+
+export interface FourthCall extends FourthValues {
+  gameId: string;
+  week: number;
+  team: string;
+  opponent: string;
+  quarter: number;
+  toGo: number;
+  yardsToGoal: number;
+  chosen: FourthAction;
+  recommended: FourthAction;
+  pointsLeft: number | null;
+}
+
+export interface FourthDetail extends DetailBase {
+  key: "fourth";
+  prospective: Prospective;
+  reality: {
+    seasons: [number, number];
+    unit: string;
+    rows: { action: FourthAction | "all"; label: string; n: number; predicted: number; realized: number; bias: number; lo: number; hi: number }[];
+    goByPredicted: { predicted: number; realized: number; n: number }[];
+  };
+  trend: { season: number; n: number; agree: number; goClear: number; wentForIt: number | null; leftPerPlay: number }[];
+  map: { season: number; closeMargin: number; state: string; cells: FourthCell[] };
+  teams: {
+    season: number;
+    throughWeek: number;
+    rows: { team: string; fourthDowns: number; wentForIt: number; clearMisses: number; pointsLeft: number; perGame: number }[];
+  };
+  calls: { season: number; rows: FourthCall[] };
+  sensitivity: { changedShare: number; note: string };
+}
+
+export type ModelDetail = WpDetail | RatingsDetail | EpDetail | FgDetail | FourthDetail;
 
 export class ModelHubError extends Error {}
 
@@ -326,6 +376,14 @@ export function kickersBeforeWeek(k: FgKickers, team: string, season: number, we
     if (before.length) out.push({ kickerId: kk.kickerId, kicker: kk.kicker, ...before[before.length - 1] });
   }
   return out.sort((a, b) => b.attempts - a.attempts || a.kicker.localeCompare(b.kicker));
+}
+
+export const ACTION_LABEL: Record<FourthAction, string> = { go: "Go for it", fg: "Field goal", punt: "Punt" };
+
+/** Field position from the offense's side: yards to the opponent's goal line → "Own 25", "Midfield", "Opp 30". */
+export function fieldSpot(yardsToGoal: number): string {
+  if (yardsToGoal === 50) return "Midfield";
+  return yardsToGoal > 50 ? `Own ${100 - yardsToGoal}` : `Opp ${yardsToGoal}`;
 }
 
 export const SIGNAL_LABEL: Record<KickerSignal, string> = {

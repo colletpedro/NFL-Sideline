@@ -548,47 +548,60 @@ def decision_map(rows: pd.DataFrame, tables: dict, champs: dict, season: int) ->
 
 # ------------------------------------------------------------------ CLI
 
-def cmd_decision(args):
+def build_report(build_id, home, require_frozen: bool = False, log=print) -> tuple[dict, pd.DataFrame]:
+    """(relatório, decisões). Com `require_frozen`, exige `hub-fourth` e as tabelas congelados (publicação)."""
     import prospective as PR
-    from hubpaths import hub_home
-    home = Path(args.home) if args.home else hub_home()
     t0 = time.time()
-    rows, events, bid, counts = load_inputs(args.build, home)
+    rows, events, bid, counts = load_inputs(build_id, home)
     gains = gain_events(rows)
     cutoff = PR.cutoff_for(MODEL_KEY)
-    print(f"dados: {len(rows)} linhas, {len(events['punt'])} punts, {len(events['kickoff'])} kickoffs, "
-          f"{len(gains)} ganhos; build {bid[:12]} ({time.time() - t0:.1f}s)")
-    if args.freeze_tables:
-        t = freeze_tables(events, gains, rows, cutoff, bid)
-        print(f"tabelas congeladas em {TABLES_PATH} (eventos até {t['data']['through_kickoff_utc']})")
-        return
-    champs = champions()
+    log(f"dados: {len(rows)} linhas, {len(events['punt'])} punts, {len(events['kickoff'])} kickoffs, "
+        f"{len(gains)} ganhos; build {bid[:12]} ({time.time() - t0:.1f}s)")
+    champs = champions(require_fourth_frozen=require_frozen)
+    if require_frozen and not TABLES_PATH.exists():
+        raise DecisionError("tabelas de transição não congeladas")
     frozen = load_frozen_tables(events, gains, cutoff) if TABLES_PATH.exists() else None
     if frozen is None:
-        print("AVISO: tabelas ainda não congeladas; mapa usa as tabelas de todos os dados anteriores ao corte")
-    dec = decide_all(rows, events, gains, champs, cutoff, frozen)
-    out_dir = home / "predictions" / MODEL_KEY / bid
-    out_dir.mkdir(parents=True, exist_ok=True)
-    tmp = out_dir / "decisions.parquet.tmp"
-    dec.to_parquet(tmp, index=False)
-    os.replace(tmp, out_dir / "decisions.parquet")
+        log("AVISO: tabelas ainda não congeladas; mapa usa as tabelas de todos os dados anteriores ao corte")
+    dec = decide_all(rows, events, gains, champs, cutoff, frozen, log=log)
     season = int(rows["season"].max())
     tables = frozen or frozen_tables(events, gains, cutoff)
+    post = dec["source"] == "prospective"
     report = {"format": REPORT_FORMAT, "build_id": bid, "cutoff_utc": cutoff,
               "champions": {k: {"version": str(champs[k][1].version), "params_sha256": champs[k][1].tags.get("params_sha256"),
                                 "selected_model": champs[k][1].tags.get("selected_model")} for k in ("ep", "fg", "fourth")},
               "fourth_frozen": champs["fourth_frozen"], "tables_frozen": frozen is not None,
+              "tables_through_utc": tables["data"]["through_kickoff_utc"],
               "constants": {"transition_seconds": TRANSITION_SECONDS, "fg_extra_yards": FG_EXTRA_YARDS,
                             "fg_max_distance": FG_MAX_DISTANCE, "punt_min_yardline": PUNT_MIN_YARDLINE,
                             "close_margin": CLOSE_MARGIN, "late_game_seconds": LATE_GAME_SECONDS},
               "counts": {"decisions": int(len(dec)), "late_game": int(dec["late_game"].sum()),
                          "by_source": {k: int(v) for k, v in dec["source"].value_counts().items()}, **counts},
-              "reality_check": reality_check(dec[dec["source"] == "walk_forward"]),
-              "reality_check_prospective": reality_check(dec[dec["source"] == "prospective"])
-              if (dec["source"] == "prospective").any() else None,
-              "agreement": agreement(dec), "sensitivity_net": sensitivity(dec), "teams": {"season": season, "rows": team_table(dec, season)},
+              "reality_check": reality_check(dec[~post]),
+              "reality_check_prospective": reality_check(dec[post]) if post.any() else None,
+              "agreement": agreement(dec), "sensitivity_net": sensitivity(dec),
+              "teams": {"season": season, "rows": team_table(dec, season)},
               "biggest_calls": {"season": season, "rows": biggest_calls(dec, season)},
               "map": decision_map(rows, tables, champs, season)}
+    return report, dec
+
+
+def cmd_decision(args):
+    import prospective as PR
+    from hubpaths import hub_home
+    home = Path(args.home) if args.home else hub_home()
+    t0 = time.time()
+    if args.freeze_tables:
+        rows, events, bid, _counts = load_inputs(args.build, home)
+        t = freeze_tables(events, gain_events(rows), rows, PR.cutoff_for(MODEL_KEY), bid)
+        print(f"tabelas congeladas em {TABLES_PATH} (eventos até {t['data']['through_kickoff_utc']})")
+        return
+    report, dec = build_report(args.build, home)
+    out_dir = home / "predictions" / MODEL_KEY / report["build_id"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tmp = out_dir / "decisions.parquet.tmp"
+    dec.to_parquet(tmp, index=False)
+    os.replace(tmp, out_dir / "decisions.parquet")
     (out_dir / "decision_report.json").write_text(json.dumps(report, indent=2, default=str))
     print(f"{len(dec)} decisões -> {out_dir} ({time.time() - t0:.1f}s)")
     for a, r in report["reality_check"]["by_action"].items():

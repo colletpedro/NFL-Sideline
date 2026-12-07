@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T18:29:31Z",
+  "generatedAt": "2026-12-07T04:55:26Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
@@ -10,7 +10,7 @@
   "buildSha256": "62a52f12c31d",
   "prospective": {
     "cutoffUtc": "2026-11-25T00:00:00Z",
-    "rule": "Champions were frozen before the first kickoff of week 12, 2026; expected field goal joined later and was frozen before week 13. Nothing was chosen with games played after a model's cutoff."
+    "rule": "Champions were frozen before the first kickoff of week 12, 2026; expected field goal joined later and was frozen before week 13, fourth-down decisions before week 15. Nothing was chosen with games played after a model's cutoff."
   },
   "models": [
     {
@@ -106,6 +106,30 @@
         },
         "n": 0,
         "unit": "kicks",
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "key": "fourth",
+      "name": "Fourth-down decisions",
+      "question": "Go for it, kick or punt: how many points is each choice worth?",
+      "champion": {
+        "version": 1,
+        "algorithm": "gbm_ctx_3rd",
+        "paramsSha256": "6de3e4cec39e",
+        "codeSha256": "26527bf9d87d"
+      },
+      "cutoffUtc": "2026-12-18T00:00:00Z",
+      "headline": {
+        "metric": "logLoss",
+        "label": "Conversion log loss since the freeze",
+        "value": null,
+        "reference": {
+          "label": "Yards-to-go table",
+          "value": null
+        },
+        "n": 0,
+        "unit": "attempts",
         "lowerIsBetter": true
       }
     }

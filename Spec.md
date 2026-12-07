@@ -428,7 +428,7 @@ Nenhuma etapa posterior é considerada concluída apenas pela presença de códi
 | ADR-010 | Java exporta snapshots públicos; Production é estática | Sem servidor permanente; regras BASIC/FULL do novo motor local ainda pendentes. |
 | ADR-011 | Aceito: MLflow local (SQLite) como índice dos experimentos de ML, alimentado por importador só leitura | Sem servidor nem custo; stores e hashes seguem como fonte de verdade; plano em `docs/plans/mlflow-tracking-v1/`. |
 | ADR-012 | Aceito: hub de modelos de ML em `research/model_hub/` (aquisição própria do nflverse, feature store, backtest walk-forward no MLflow, modelos sem pickle) | Vários modelos pelo mesmo caminho, sem tocar ETL nem produção; plano em docs/plans/model-hub-v1/. |
-| ADR-013 | Proposto: publicação do hub de modelos em `/models`, com JSON próprios (`contract: "model-hub"`, `schemaVersion: 1`) gerados por `research/model_hub/cli.py publish`. A aba Matchup do jogo mostra o painel "Kickers vs Expected" a partir do `fg.json` (só chutes de semanas anteriores ao jogo; sem prever o resultado) | Snapshots, exporter Java e ETL não mudam; contrato em `docs/model-hub-contract.md`. |
+| ADR-013 | Proposto: publicação do hub de modelos em `/models`, com JSON próprios (`contract: "model-hub"`, `schemaVersion: 1`) gerados por `research/model_hub/cli.py publish`. A aba Matchup do jogo mostra o painel "Kickers vs Expected" a partir do `fg.json` (só chutes de semanas anteriores ao jogo; sem prever o resultado). `/models/fourth` publica a decisão de 4ª descida (`fourth.json`): descreve decisões passadas, sem apostas | Snapshots, exporter Java e ETL não mudam; contrato em `docs/model-hub-contract.md`. |
 
 ## 12. Riscos e pendências
 

@@ -8,8 +8,9 @@ import wpJson from "../../../public/data/models/wp_pregame.json";
 import ratingsJson from "../../../public/data/models/ratings.json";
 import epJson from "../../../public/data/models/ep.json";
 import fgJson from "../../../public/data/models/fg.json";
+import fourthJson from "../../../public/data/models/fourth.json";
 import {
-  gameDate, intervalVerdict, kickersBeforeWeek, modelSideWon, ModelHubClient, ModelHubError, pct, signed, type FgKickers,
+  fieldSpot, gameDate, intervalVerdict, kickersBeforeWeek, modelSideWon, ModelHubClient, ModelHubError, pct, signed, type FgKickers,
 } from "../../services/modelHub";
 import KickerComparison from "../../components/KickerComparison";
 import { ModelDetailPage, ModelsOverview } from "./pages";
@@ -20,6 +21,7 @@ const FILES: Record<string, unknown> = {
   "/data/models/ratings.json": ratingsJson,
   "/data/models/ep.json": epJson,
   "/data/models/fg.json": fgJson,
+  "/data/models/fourth.json": fourthJson,
 };
 
 function stubFetch(files: Record<string, unknown> = FILES) {
@@ -104,7 +106,7 @@ describe("model hub client", () => {
 });
 
 describe("models overview", () => {
-  it("shows the four models with their prospective numbers and the market notice", async () => {
+  it("shows the five models with their prospective numbers and the market notice", async () => {
     await render("/models", new ModelHubClient(stubFetch() as unknown as typeof fetch));
     const text = host.textContent ?? "";
     for (const m of indexJson.models) {
@@ -131,7 +133,7 @@ describe("models overview", () => {
 });
 
 describe("model detail", () => {
-  it.each(["wp_pregame", "ratings", "ep", "fg"])("never calls the gap an edge on %s", async (key) => {
+  it.each(["wp_pregame", "ratings", "ep", "fg", "fourth"])("never calls the gap an edge on %s", async (key) => {
     await render(`/models/${key}`, new ModelHubClient(stubFetch() as unknown as typeof fetch));
     const text = (host.textContent ?? "").split(wpJson.marketNotice).join("").toLowerCase();
     expect(text.length).toBeGreaterThan(500);
@@ -204,6 +206,25 @@ describe("model detail", () => {
     expect(host.querySelectorAll(".fg-signal.below")).toHaveLength(fgJson.kickers.rows.filter((r) => r.signal === "below").length);
     expect(text).toContain("Next to nflverse's own field goal model");
     expect(text).toContain("before week 13");
+  });
+
+  it("renders fourth-down decisions: the map, the reality check, teams and the biggest calls", async () => {
+    await render("/models/fourth", new ModelHubClient(stubFetch() as unknown as typeof fetch));
+    const text = host.textContent ?? "";
+    expect(host.querySelectorAll(".fd-cell")).toHaveLength(fourthJson.map.cells.length);
+    const close = fourthJson.map.cells.filter((c) => c.margin !== null && c.margin < fourthJson.map.closeMargin);
+    expect(host.querySelectorAll(".fd-cell.close")).toHaveLength(close.length);
+    expect(host.querySelectorAll(".fd-teams tbody tr")).toHaveLength(fourthJson.teams.rows.length);
+    expect(host.querySelectorAll(".fd-calls tbody tr")).toHaveLength(fourthJson.calls.rows.length);
+    expect(text).toContain("Checked against what happened");
+    expect(text).toContain("before week 15");
+    expect(text.toLowerCase()).not.toMatch(/\bwrong\b|mistake/);
+  });
+
+  it("names field position from the offense's side", () => {
+    expect(fieldSpot(75)).toBe("Own 25");
+    expect(fieldSpot(50)).toBe("Midfield");
+    expect(fieldSpot(30)).toBe("Opp 30");
   });
 
   it("answers unknown models without fetching", async () => {

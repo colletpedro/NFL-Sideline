@@ -31,6 +31,7 @@ const SERIES_COLORS: Record<string, string> = {
   actual: "#ff9f43",
   distance: "#9aa0a8",
   league: "#6b7280",
+  table: "#9aa0a8",
 };
 
 export function Section({ id, kicker, title, children, aside }: {

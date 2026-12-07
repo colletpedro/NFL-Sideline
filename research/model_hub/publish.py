@@ -1,5 +1,5 @@
 """Exporter público do hub de modelos (ADR-013): grava `index.json`, `wp_pregame.json`, `ratings.json`, `ep.json` e
-`fg.json`.
+`fg.json` e `fourth.json`.
 
 Contrato: `docs/model-hub-contract.md` (`contract: "model-hub"`, `schemaVersion: 1`, independente dos snapshots).
 Lê só o feature store, os champions e o backtest de origem de cada champion no MLflow local; sem rede, banco ou Gemini.
@@ -29,8 +29,8 @@ import prospective as PR
 
 SCHEMA_VERSION = 1
 CONTRACT = "model-hub"
-FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json")
-MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg")
+FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json", "fourth.json")
+MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg", "fourth")
 BOOTSTRAP_B = 2000
 BOOTSTRAP_SEED = 20261125
 DIGITS = 6
@@ -586,6 +586,119 @@ def fg_section(build_id, home) -> tuple[dict, dict]:
     return detail, head
 
 
+# ------------------------------------------------------------------ decisão de 4ª descida
+
+FOURTH_LABELS = {"gbm_ctx_3rd": "Gradient boosting, 3rd and 4th downs", "logit_ctx_3rd": "Logistic, 3rd and 4th downs",
+                 "logit_ctx": "Logistic, 4th downs, game state + team form", "logit_dist": "Logistic, distance only",
+                 "ydstogo_table": "Yards-to-go table", "league_rate": "League conversion rate"}
+ACTION_LABEL = {"go": "Go for it", "fg": "Field goal", "punt": "Punt"}
+
+
+def _opt(v, digits=3):
+    return None if v is None or (isinstance(v, float) and np.isnan(v)) else _r(float(v), digits)
+
+
+def fourth_section(build_id, home) -> tuple[dict, dict]:
+    from models import fourth as F4
+    from models import fourth_decision as D
+    mv, champ = champion_info(F4.EXP_KEY)
+    selected = params_selected(mv)
+    report, dec = D.build_report(build_id, home, require_frozen=True, log=lambda *_a: None)
+    cutoff = PR.cutoff_for(F4.MODEL_KEY)
+    if not report["tables_frozen"] or not report["fourth_frozen"]:
+        raise PublishError("4ª descida: modelo ou tabelas não congelados")
+
+    # prospectiva da conversão: tentativas depois do corte, champion congelado contra a tabela por jardas
+    att = dec[(dec["source"] == "prospective") & dec["play_type"].isin(["pass", "run"])].reset_index(drop=True)
+    if len(att):
+        df, _info = F4.load_rows(build_id, home)
+        pre = df[~PR.after_cutoff(df["kickoff_utc"], cutoff).to_numpy()]
+        ref_p = F4.YdsTable().fit(pre).predict(att.assign(**{c: 0.0 for c in F4.pf.RAW_COLUMNS if c not in att})
+                                                .assign(ydstogo=att["ydstogo"]))
+        y = att["converted"].to_numpy(dtype="float64")
+        att = att.assign(ll_model=binary_log_loss(y, att["p_convert"]), ll_table=binary_log_loss(y, ref_p))
+    prospective = {
+        "cutoffUtc": cutoff, "unit": "attempts", "n": int(len(att)), "games": int(att["game_id"].nunique()) if len(att) else 0,
+        "metrics": {"logLoss": _r(att["ll_model"].mean()) if len(att) else None,
+                    "converted": int(att["converted"].sum()) if len(att) else 0,
+                    "expected": _r(att["p_convert"].sum(), 2) if len(att) else None},
+        "references": {"ydstogo_table": {"logLoss": _r(att["ll_table"].mean()) if len(att) else None}},
+        "vsTable": cluster_bootstrap(att["ll_model"], att["ll_table"], att["game_id"]) if len(att) else None,
+        "weekly": weekly(att, {"model": "ll_model", "table": "ll_table"}) if len(att) else [],
+        "note": SMALL_SAMPLE_NOTE}
+
+    rc = report["reality_check"]
+    reality = {"seasons": [int(dec.loc[dec["source"] == "walk_forward", "season"].min()),
+                           int(dec.loc[dec["source"] == "walk_forward", "season"].max())],
+               "unit": "fourth downs", "rows": [
+                   {"action": a, "label": ACTION_LABEL.get(a, "All choices"), "n": r["n"],
+                    "predicted": _r(r["predicted"], 3), "realized": _r(r["realized"], 3), "bias": _r(r["bias"], 3),
+                    "lo": _r(r["bias_ci95"][0], 3), "hi": _r(r["bias_ci95"][1], 3)}
+                   for a, r in rc["by_action"].items()],
+               "goByPredicted": [{"predicted": _r(b["predicted"], 3), "realized": _r(b["realized"], 3), "n": b["n"]}
+                                 for b in rc.get("go_by_predicted", [])]}
+    trend = [{"season": r["season"], "n": r["n"], "agree": _r(r["agree"], 4), "goClear": r["go_recommended_clear"],
+              "wentForIt": _opt(r["went_for_it_when_go_clear"], 4), "leftPerPlay": _r(r["left_on_table_mean"], 3)}
+             for r in report["agreement"]["by_season"]]
+    m = report["map"]
+    st = m["state"]
+    decision_map = {"season": m["season"], "closeMargin": D.CLOSE_MARGIN,
+                    "state": ("1st quarter, 10:00 left in the quarter, tied, 3 timeouts each, neutral field, outdoors on "
+                              f"turf, {st['fg_temp']:.0f}°F and {st['fg_wind']:.0f} mph wind, league-median offense and defense"),
+                    "cells": [{"yardsToGoal": c["yardline_100"], "toGo": c["ydstogo"], "recommended": c["recommended"],
+                               "margin": c["margin"], "go": c["v_go"], "fg": c["v_fg"], "punt": c["v_punt"],
+                               "pConvert": c["p_convert"]} for c in m["cells"]]}
+    season = report["teams"]["season"]
+    cur = dec[(dec["season"] == season)]
+    teams = {"season": season, "throughWeek": int(cur["week"].max()),
+             "rows": [{"team": r["team"], "fourthDowns": r["fourth_downs"], "wentForIt": r["went_for_it"],
+                       "clearMisses": r["clear_misses"], "pointsLeft": _r(r["points_left"], 2),
+                       "perGame": _r(r["points_left_per_game"], 3)} for r in report["teams"]["rows"]]}
+    calls = {"season": season, "rows": [
+        {"gameId": c["game_id"], "week": c["week"], "team": c["posteam"], "opponent": c["defteam"], "quarter": c["qtr"],
+         "toGo": int(c["ydstogo"]), "yardsToGoal": int(c["yardline_100"]), "chosen": c["chosen"],
+         "recommended": c["recommended"], "go": _opt(c["v_go"]), "fg": _opt(c["v_fg"]), "punt": _opt(c["v_punt"]),
+         "pConvert": _opt(c["p_convert"]), "pointsLeft": _opt(c["left_on_table"])} for c in report["biggest_calls"]["rows"][:10]]}
+
+    detail = {"key": "fourth", "name": "Fourth-down decisions",
+              "question": "Go for it, kick or punt: how many points is each choice worth?",
+              "summary": ("A gradient-boosted model, trained on third and fourth downs, gives the chance of converting. "
+                          "A decision layer then combines it with the frozen expected points and field goal models: each "
+                          "option is worth the expected points of where it leaves the game, weighted by its chances. "
+                          "The decision layer learns nothing; it is the rules of the game written by hand plus measured "
+                          "punt, kickoff and gain tables. It is graded the only way possible without a counterfactual: "
+                          "the predicted value of what teams actually chose against the points that followed."),
+              "target": "Fourth down converted (run or pass attempts)", "champion": champ,
+              "backtest": {**backtest_section(mv, ["log_loss", "brier", "ece", "auc"],
+                                              "Lowest pooled log loss on fourth-down attempts among candidates, required to "
+                                              "beat the best baseline. Third downs train the *_3rd candidates but are never "
+                                              "scored. Fixed before the backtest.", FOURTH_LABELS),
+                           "bySeason": by_season(mv, {selected: "model", "ydstogo_table": "table", "league_rate": "league"},
+                                                 "log_loss"),
+                           "calibration": calibration(mv, {selected: "model"}, "calibration.json")},
+              "reality": reality, "trend": trend, "map": decision_map, "teams": teams, "calls": calls,
+              "sensitivity": {"changedShare": _r(report["sensitivity_net"]["changed_share"], 4),
+                              "note": ("Counting a score as 3 or 7 minus the opponent's next drive instead changes "
+                                       f"{report['sensitivity_net']['changed_share'] * 100:.0f}% of recommendations, "
+                                       "nearly all from field goal to go for it.")},
+              "prospective": prospective,
+              "limitations": [
+                  "Expected points ignore the score, so with under 10 minutes left in the 4th quarter, and in overtime, "
+                  "the right call depends on win probability. Those plays are left out of every total here.",
+                  "Selection bias: teams go for it when they expect to convert, so the conversion chance is conditional on "
+                  "trying. Where almost nobody tries (4th and 8 deep in your own end), it rests on little data.",
+                  "No players, injuries or play call. Team strength is recent form (EPA and success rate).",
+                  "The grading can only check what teams chose, never what would have happened with the other option.",
+                  "The expected points and field goal models were fit on seasons that overlap this test; only the "
+                  "conversion model and the transition tables are refit season by season.",
+                  "Calls under half a point apart are close calls: either choice is reasonable, and none counts as a miss.",
+                  "Frozen before week 15 of 2026, after the other models: its own graded sample is small this season."]}
+    head = {"metric": "logLoss", "label": "Conversion log loss since the freeze", "value": prospective["metrics"]["logLoss"],
+            "reference": {"label": "Yards-to-go table", "value": prospective["references"]["ydstogo_table"]["logLoss"]},
+            "n": prospective["n"], "unit": "attempts", "lowerIsBetter": True}
+    return detail, head
+
+
 # ------------------------------------------------------------------ montagem e escrita
 
 def build_payloads(build_id=None, home=None) -> dict:
@@ -607,7 +720,8 @@ def build_payloads(build_id=None, home=None) -> dict:
     rt, rt_head = ratings_section(build_id, home)
     ep, ep_head = ep_section(build_id, home)
     fg, fg_head = fg_section(build_id, home)
-    sections = ((wp, wp_head), (rt, rt_head), (ep, ep_head), (fg, fg_head))
+    fo, fo_head = fourth_section(build_id, home)
+    sections = ((wp, wp_head), (rt, rt_head), (ep, ep_head), (fg, fg_head), (fo, fo_head))
     common = {"contract": CONTRACT, "schemaVersion": SCHEMA_VERSION, "dataThrough": through,
               "buildSha256": _short(build_id)}
     out = {f"{d['key']}.json": {**common, **d} for d, _h in sections}
@@ -615,8 +729,8 @@ def build_payloads(build_id=None, home=None) -> dict:
         **common,
         "prospective": {"cutoffUtc": PR.CUTOFF_UTC,
                         "rule": ("Champions were frozen before the first kickoff of week 12, 2026; expected field goal "
-                                 "joined later and was frozen before week 13. Nothing was chosen with games played "
-                                 "after a model's cutoff.")},
+                                 "joined later and was frozen before week 13, fourth-down decisions before week 15. "
+                                 "Nothing was chosen with games played after a model's cutoff.")},
         "models": [{"key": d["key"], "name": d["name"], "question": d["question"], "champion": d["champion"],
                     "cutoffUtc": d["prospective"]["cutoffUtc"], "headline": h} for d, h in sections]}
     return out

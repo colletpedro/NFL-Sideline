@@ -103,7 +103,7 @@ def test_published_files_follow_contract():
         assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", d["generatedAt"])
         assert set(d["dataThrough"]) == {"season", "week", "lastGameUtc"}
     keys = [m["key"] for m in files["index.json"]["models"]]
-    assert keys == list(P.MODEL_ORDER) == ["wp_pregame", "ratings", "ep", "fg"]
+    assert keys == list(P.MODEL_ORDER) == ["wp_pregame", "ratings", "ep", "fg", "fourth"]
     assert files["index.json"]["prospective"]["cutoffUtc"] == "2026-11-25T00:00:00Z"
     for m in files["index.json"]["models"]:
         detail = files[f"{m['key']}.json"]
@@ -223,3 +223,25 @@ def test_published_fg_kickers_are_consistent():
             assert att == sorted(att), team
     total = sum(r["attempts"] for r in k["rows"])
     assert total == sum(kk["byWeek"][-1]["attempts"] for ks in k["byTeam"].values() for kk in ks)
+
+
+def test_published_fourth_down_is_consistent():
+    d = _published()["fourth.json"]
+    assert d["key"] == "fourth" and d["backtest"]["selected"] == d["champion"]["algorithm"]
+    for r in d["reality"]["rows"]:
+        assert r["lo"] <= r["bias"] <= r["hi"]
+        assert r["bias"] == pytest.approx(r["realized"] - r["predicted"], abs=2e-3)
+    cells = d["map"]["cells"]
+    assert {c["recommended"] for c in cells} <= {"go", "fg", "punt"}
+    for c in cells:
+        assert c["toGo"] <= c["yardsToGoal"]
+        if c["recommended"] == "fg":
+            assert c["yardsToGoal"] + 18 <= 70
+        if c["recommended"] == "punt":
+            assert c["yardsToGoal"] >= 30
+        if c["margin"] is not None:
+            best = max(v for v in (c["go"], c["fg"], c["punt"] if c["yardsToGoal"] >= 30 else None) if v is not None)
+            assert c[c["recommended"]] == pytest.approx(best, abs=1e-3)
+    for c in d["calls"]["rows"]:
+        assert c["chosen"] != c["recommended"] and c["pointsLeft"] > 0
+    assert d["prospective"]["cutoffUtc"] == "2026-12-18T00:00:00Z"

@@ -1159,3 +1159,149 @@ tr.selected .mh-role {
 .fg-signal.inconclusive {
   color: var(--text-2);
 }
+
+/* ---------------- fourth-down decisions ---------------- */
+
+.fd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.fd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.fd-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fd-key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--fd-color);
+}
+
+.fd-key.close i {
+  background: var(--text-3);
+  opacity: 0.35;
+}
+
+.fd-key.go, .fd-cell.go, .fd-tag.go { --fd-color: var(--accent); --fd-ink: #10130a; }
+.fd-key.fg, .fd-cell.fg, .fd-tag.fg { --fd-color: #ff9f43; --fd-ink: #1a0f04; }
+.fd-key.punt, .fd-cell.punt, .fd-tag.punt { --fd-color: #7aa2ff; --fd-ink: #070d1c; }
+
+.fd-map {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  min-width: 420px;
+}
+
+.fd-caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: 6px;
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.fd-map th {
+  color: var(--text-3);
+  font-weight: 500;
+  padding: 2px 6px;
+  text-align: center;
+}
+
+.fd-map tbody th {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fd-corner {
+  text-align: right !important;
+}
+
+.fd-cell {
+  width: 44px;
+  height: 22px;
+  text-align: center;
+  border-radius: 2px;
+  background: var(--fd-color);
+  color: var(--fd-ink);
+  font-weight: 600;
+  cursor: default;
+}
+
+.fd-cell.close {
+  background: color-mix(in srgb, var(--fd-color) 28%, transparent);
+  color: var(--text);
+  font-weight: 400;
+}
+
+.fd-empty {
+  background: transparent;
+}
+
+.fd-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--fd-color) 18%, transparent);
+  color: var(--fd-color);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.fd-total th,
+.fd-total td {
+  border-top: 1px solid var(--divider);
+  color: var(--white);
+}
+
+.fd-calls .mh-sub {
+  display: block;
+}
+
+.fd-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .fd-map {
+    min-width: 0;
+    border-spacing: 1px;
+    font-size: 10px;
+  }
+
+  .fd-map th {
+    padding: 2px 3px;
+  }
+
+  .fd-cell {
+    width: 24px;
+    height: 20px;
+  }
+
+  .fd-long {
+    display: none;
+  }
+
+  .fd-short {
+    display: inline;
+  }
+}

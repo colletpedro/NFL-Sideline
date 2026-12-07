@@ -1,0 +1,2695 @@
+{
+  "generatedAt": "2026-12-07T04:55:26Z",
+  "contract": "model-hub",
+  "schemaVersion": 1,
+  "dataThrough": {
+    "season": 2026,
+    "week": 12,
+    "lastGameUtc": "2026-12-01T01:15:00Z"
+  },
+  "buildSha256": "62a52f12c31d",
+  "key": "fourth",
+  "name": "Fourth-down decisions",
+  "question": "Go for it, kick or punt: how many points is each choice worth?",
+  "summary": "A gradient-boosted model, trained on third and fourth downs, gives the chance of converting. A decision layer then combines it with the frozen expected points and field goal models: each option is worth the expected points of where it leaves the game, weighted by its chances. The decision layer learns nothing; it is the rules of the game written by hand plus measured punt, kickoff and gain tables. It is graded the only way possible without a counterfactual: the predicted value of what teams actually chose against the points that followed.",
+  "target": "Fourth down converted (run or pass attempts)",
+  "champion": {
+    "version": 1,
+    "algorithm": "gbm_ctx_3rd",
+    "paramsSha256": "6de3e4cec39e",
+    "codeSha256": "26527bf9d87d"
+  },
+  "backtest": {
+    "testSeasons": [
+      2018,
+      2026
+    ],
+    "splits": 9,
+    "selectionRule": "Lowest pooled log loss on fourth-down attempts among candidates, required to beat the best baseline. Third downs train the *_3rd candidates but are never scored. Fixed before the backtest.",
+    "selected": "gbm_ctx_3rd",
+    "beatsBaselines": true,
+    "dataSha256": "62a52f12c31d",
+    "metrics": [
+      "log_loss",
+      "brier",
+      "ece",
+      "auc"
+    ],
+    "rows": [
+      {
+        "model": "gbm_ctx_3rd",
+        "label": "Gradient boosting, 3rd and 4th downs",
+        "role": "candidate",
+        "selected": true,
+        "n": 6554,
+        "metrics": {
+          "log_loss": 0.63924,
+          "brier": 0.224257,
+          "ece": 0.011935,
+          "auc": 0.673646
+        }
+      },
+      {
+        "model": "logit_ctx",
+        "label": "Logistic, 4th downs, game state + team form",
+        "role": "candidate",
+        "selected": false,
+        "n": 6554,
+        "metrics": {
+          "log_loss": 0.641,
+          "brier": 0.225048,
+          "ece": 0.013694,
+          "auc": 0.670479
+        }
+      },
+      {
+        "model": "logit_ctx_3rd",
+        "label": "Logistic, 3rd and 4th downs",
+        "role": "candidate",
+        "selected": false,
+        "n": 6554,
+        "metrics": {
+          "log_loss": 0.640397,
+          "brier": 0.224851,
+          "ece": 0.019732,
+          "auc": 0.670343
+        }
+      },
+      {
+        "model": "logit_dist",
+        "label": "Logistic, distance only",
+        "role": "candidate",
+        "selected": false,
+        "n": 6554,
+        "metrics": {
+          "log_loss": 0.644051,
+          "brier": 0.226476,
+          "ece": 0.022931,
+          "auc": 0.661432
+        }
+      },
+      {
+        "model": "league_rate",
+        "label": "League conversion rate",
+        "role": "baseline",
+        "selected": false,
+        "n": 6554,
+        "metrics": {
+          "log_loss": 0.693108,
+          "brier": 0.24998,
+          "ece": 0.035231,
+          "auc": 0.504558
+        }
+      },
+      {
+        "model": "ydstogo_table",
+        "label": "Yards-to-go table",
+        "role": "baseline",
+        "selected": false,
+        "n": 6554,
+        "metrics": {
+          "log_loss": 0.645444,
+          "brier": 0.226986,
+          "ece": 0.022933,
+          "auc": 0.660579
+        }
+      }
+    ],
+    "bySeason": [
+      {
+        "season": 2018,
+        "model": 0.638096,
+        "table": 0.646799,
+        "league": 0.699537
+      },
+      {
+        "season": 2019,
+        "model": 0.672428,
+        "table": 0.662838,
+        "league": 0.692562
+      },
+      {
+        "season": 2020,
+        "model": 0.643936,
+        "table": 0.654193,
+        "league": 0.695251
+      },
+      {
+        "season": 2021,
+        "model": 0.647062,
+        "table": 0.645478,
+        "league": 0.693281
+      },
+      {
+        "season": 2022,
+        "model": 0.64288,
+        "table": 0.648479,
+        "league": 0.692945
+      },
+      {
+        "season": 2023,
+        "model": 0.61187,
+        "table": 0.622945,
+        "league": 0.692794
+      },
+      {
+        "season": 2024,
+        "model": 0.627575,
+        "table": 0.637622,
+        "league": 0.691341
+      },
+      {
+        "season": 2025,
+        "model": 0.645923,
+        "table": 0.652895,
+        "league": 0.690799
+      },
+      {
+        "season": 2026,
+        "model": 0.626882,
+        "table": 0.642049,
+        "league": 0.691283
+      }
+    ],
+    "calibration": {
+      "model": [
+        {
+          "pred": 0.200023,
+          "actual": 0.221037,
+          "n": 656
+        },
+        {
+          "pred": 0.346462,
+          "actual": 0.338931,
+          "n": 655
+        },
+        {
+          "pred": 0.426044,
+          "actual": 0.442748,
+          "n": 655
+        },
+        {
+          "pred": 0.488154,
+          "actual": 0.525915,
+          "n": 656
+        },
+        {
+          "pred": 0.538667,
+          "actual": 0.535878,
+          "n": 655
+        },
+        {
+          "pred": 0.582462,
+          "actual": 0.59084,
+          "n": 655
+        },
+        {
+          "pred": 0.627717,
+          "actual": 0.63872,
+          "n": 656
+        },
+        {
+          "pred": 0.67176,
+          "actual": 0.645802,
+          "n": 655
+        },
+        {
+          "pred": 0.701378,
+          "actual": 0.708397,
+          "n": 655
+        },
+        {
+          "pred": 0.737484,
+          "actual": 0.721037,
+          "n": 656
+        }
+      ]
+    }
+  },
+  "reality": {
+    "seasons": [
+      2018,
+      2026
+    ],
+    "unit": "fourth downs",
+    "rows": [
+      {
+        "action": "go",
+        "label": "Go for it",
+        "n": 3972,
+        "predicted": 1.944,
+        "realized": 1.831,
+        "bias": -0.113,
+        "lo": -0.289,
+        "hi": 0.058
+      },
+      {
+        "action": "fg",
+        "label": "Field goal",
+        "n": 6846,
+        "predicted": 2.285,
+        "realized": 2.294,
+        "bias": 0.009,
+        "lo": -0.05,
+        "hi": 0.069
+      },
+      {
+        "action": "punt",
+        "label": "Punt",
+        "n": 16004,
+        "predicted": -1.054,
+        "realized": -1.083,
+        "bias": -0.028,
+        "lo": -0.088,
+        "hi": 0.027
+      },
+      {
+        "action": "all",
+        "label": "All choices",
+        "n": 26822,
+        "predicted": 0.242,
+        "realized": 0.211,
+        "bias": -0.031,
+        "lo": -0.07,
+        "hi": 0.005
+      }
+    ],
+    "goByPredicted": [
+      {
+        "predicted": -0.007,
+        "realized": -0.162,
+        "n": 795
+      },
+      {
+        "predicted": 1.079,
+        "realized": 0.874,
+        "n": 794
+      },
+      {
+        "predicted": 1.803,
+        "realized": 1.785,
+        "n": 794
+      },
+      {
+        "predicted": 2.778,
+        "realized": 2.795,
+        "n": 794
+      },
+      {
+        "predicted": 4.064,
+        "realized": 3.863,
+        "n": 795
+      }
+    ]
+  },
+  "trend": [
+    {
+      "season": 2018,
+      "n": 2982,
+      "agree": 0.61,
+      "goClear": 816,
+      "wentForIt": 0.2635,
+      "leftPerPlay": 0.281
+    },
+    {
+      "season": 2019,
+      "n": 2999,
+      "agree": 0.6175,
+      "goClear": 853,
+      "wentForIt": 0.2884,
+      "leftPerPlay": 0.267
+    },
+    {
+      "season": 2020,
+      "n": 2854,
+      "agree": 0.5848,
+      "goClear": 875,
+      "wentForIt": 0.328,
+      "leftPerPlay": 0.269
+    },
+    {
+      "season": 2021,
+      "n": 3159,
+      "agree": 0.6151,
+      "goClear": 956,
+      "wentForIt": 0.3808,
+      "leftPerPlay": 0.26
+    },
+    {
+      "season": 2022,
+      "n": 3170,
+      "agree": 0.6454,
+      "goClear": 822,
+      "wentForIt": 0.3856,
+      "leftPerPlay": 0.224
+    },
+    {
+      "season": 2023,
+      "n": 3326,
+      "agree": 0.7168,
+      "goClear": 682,
+      "wentForIt": 0.4589,
+      "leftPerPlay": 0.167
+    },
+    {
+      "season": 2024,
+      "n": 3171,
+      "agree": 0.6998,
+      "goClear": 747,
+      "wentForIt": 0.4766,
+      "leftPerPlay": 0.179
+    },
+    {
+      "season": 2025,
+      "n": 3112,
+      "agree": 0.6915,
+      "goClear": 863,
+      "wentForIt": 0.4925,
+      "leftPerPlay": 0.186
+    },
+    {
+      "season": 2026,
+      "n": 2049,
+      "agree": 0.6901,
+      "goClear": 530,
+      "wentForIt": 0.4491,
+      "leftPerPlay": 0.183
+    }
+  ],
+  "map": {
+    "season": 2026,
+    "closeMargin": 0.5,
+    "state": "1st quarter, 10:00 left in the quarter, tied, 3 timeouts each, neutral field, outdoors on turf, 60°F and 5 mph wind, league-median offense and defense",
+    "cells": [
+      {
+        "yardsToGoal": 5,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.935,
+        "go": 4.874,
+        "fg": 2.939,
+        "punt": null,
+        "pConvert": 0.704
+      },
+      {
+        "yardsToGoal": 5,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.974,
+        "go": 3.913,
+        "fg": 2.939,
+        "punt": null,
+        "pConvert": 0.538
+      },
+      {
+        "yardsToGoal": 5,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.511,
+        "go": 3.45,
+        "fg": 2.939,
+        "punt": null,
+        "pConvert": 0.454
+      },
+      {
+        "yardsToGoal": 5,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.348,
+        "go": 3.287,
+        "fg": 2.939,
+        "punt": null,
+        "pConvert": 0.422
+      },
+      {
+        "yardsToGoal": 5,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.057,
+        "go": 2.996,
+        "fg": 2.939,
+        "punt": null,
+        "pConvert": 0.375
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.48,
+        "go": 4.363,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.71
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.863,
+        "go": 3.746,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.588
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.44,
+        "go": 3.324,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.505
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.33,
+        "go": 3.213,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.477
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 5,
+        "recommended": "fg",
+        "margin": 0.034,
+        "go": 2.85,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.411
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 6,
+        "recommended": "fg",
+        "margin": 0.117,
+        "go": 2.766,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.39
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 7,
+        "recommended": "fg",
+        "margin": 0.315,
+        "go": 2.568,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.354
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 8,
+        "recommended": "fg",
+        "margin": 0.574,
+        "go": 2.309,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.309
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 9,
+        "recommended": "fg",
+        "margin": 0.775,
+        "go": 2.109,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.275
+      },
+      {
+        "yardsToGoal": 10,
+        "toGo": 10,
+        "recommended": "fg",
+        "margin": 1.052,
+        "go": 1.832,
+        "fg": 2.883,
+        "punt": null,
+        "pConvert": 0.233
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.14,
+        "go": 3.908,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.709
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.488,
+        "go": 3.256,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.587
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.04,
+        "go": 2.808,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.504
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 4,
+        "recommended": "fg",
+        "margin": 0.096,
+        "go": 2.672,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.475
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 5,
+        "recommended": "fg",
+        "margin": 0.432,
+        "go": 2.335,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.409
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 6,
+        "recommended": "fg",
+        "margin": 0.507,
+        "go": 2.26,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.388
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 7,
+        "recommended": "fg",
+        "margin": 0.675,
+        "go": 2.093,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.353
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 8,
+        "recommended": "fg",
+        "margin": 0.919,
+        "go": 1.849,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.307
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 9,
+        "recommended": "fg",
+        "margin": 1.104,
+        "go": 1.663,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.273
+      },
+      {
+        "yardsToGoal": 15,
+        "toGo": 10,
+        "recommended": "fg",
+        "margin": 1.292,
+        "go": 1.476,
+        "fg": 2.768,
+        "punt": null,
+        "pConvert": 0.241
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.056,
+        "go": 3.579,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.709
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.373,
+        "go": 2.896,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.587
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.042,
+        "go": 2.565,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.525
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 4,
+        "recommended": "fg",
+        "margin": 0.098,
+        "go": 2.425,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.496
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 5,
+        "recommended": "fg",
+        "margin": 0.351,
+        "go": 2.172,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.448
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 6,
+        "recommended": "fg",
+        "margin": 0.526,
+        "go": 1.996,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.415
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 7,
+        "recommended": "fg",
+        "margin": 0.862,
+        "go": 1.661,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.356
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 8,
+        "recommended": "fg",
+        "margin": 1.106,
+        "go": 1.417,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.313
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 9,
+        "recommended": "fg",
+        "margin": 1.289,
+        "go": 1.234,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.281
+      },
+      {
+        "yardsToGoal": 20,
+        "toGo": 10,
+        "recommended": "fg",
+        "margin": 1.42,
+        "go": 1.102,
+        "fg": 2.523,
+        "punt": null,
+        "pConvert": 0.255
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.087,
+        "go": 3.271,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.714
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.422,
+        "go": 2.606,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.592
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.117,
+        "go": 2.302,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.536
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 4,
+        "recommended": "fg",
+        "margin": 0.004,
+        "go": 2.18,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.509
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 5,
+        "recommended": "fg",
+        "margin": 0.273,
+        "go": 1.912,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.461
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 6,
+        "recommended": "fg",
+        "margin": 0.41,
+        "go": 1.774,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.431
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 7,
+        "recommended": "fg",
+        "margin": 0.693,
+        "go": 1.491,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.382
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 8,
+        "recommended": "fg",
+        "margin": 0.87,
+        "go": 1.315,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.35
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 9,
+        "recommended": "fg",
+        "margin": 1.107,
+        "go": 1.077,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.309
+      },
+      {
+        "yardsToGoal": 25,
+        "toGo": 10,
+        "recommended": "fg",
+        "margin": 1.247,
+        "go": 0.938,
+        "fg": 2.185,
+        "punt": null,
+        "pConvert": 0.283
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.139,
+        "go": 2.908,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.712
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.483,
+        "go": 2.252,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.591
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.196,
+        "go": 1.965,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.535
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.082,
+        "go": 1.851,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.509
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 5,
+        "recommended": "fg",
+        "margin": 0.187,
+        "go": 1.582,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.46
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 6,
+        "recommended": "fg",
+        "margin": 0.325,
+        "go": 1.445,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.431
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 7,
+        "recommended": "fg",
+        "margin": 0.601,
+        "go": 1.169,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.382
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 8,
+        "recommended": "fg",
+        "margin": 0.781,
+        "go": 0.989,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.35
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 9,
+        "recommended": "fg",
+        "margin": 1.015,
+        "go": 0.754,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.309
+      },
+      {
+        "yardsToGoal": 30,
+        "toGo": 10,
+        "recommended": "fg",
+        "margin": 1.164,
+        "go": 0.605,
+        "fg": 1.769,
+        "punt": null,
+        "pConvert": 0.283
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.19,
+        "go": 2.571,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.714
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.538,
+        "go": 1.919,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.594
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.248,
+        "go": 1.629,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.538
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.122,
+        "go": 1.503,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.511
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 5,
+        "recommended": "fg",
+        "margin": 0.138,
+        "go": 1.243,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.462
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 6,
+        "recommended": "fg",
+        "margin": 0.305,
+        "go": 1.077,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.431
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 7,
+        "recommended": "fg",
+        "margin": 0.564,
+        "go": 0.817,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.384
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 8,
+        "recommended": "fg",
+        "margin": 0.735,
+        "go": 0.646,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.352
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 9,
+        "recommended": "fg",
+        "margin": 0.971,
+        "go": 0.41,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.311
+      },
+      {
+        "yardsToGoal": 35,
+        "toGo": 10,
+        "recommended": "fg",
+        "margin": 1.133,
+        "go": 0.248,
+        "fg": 1.381,
+        "punt": 0.167,
+        "pConvert": 0.283
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.675,
+        "go": 2.218,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.714
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 1.041,
+        "go": 1.584,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.594
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.75,
+        "go": 1.293,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.538
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.647,
+        "go": 1.19,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.515
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.409,
+        "go": 0.952,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.47
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.239,
+        "go": 0.782,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.439
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 7,
+        "recommended": "fg",
+        "margin": 0.024,
+        "go": 0.519,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.392
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 8,
+        "recommended": "fg",
+        "margin": 0.216,
+        "go": 0.327,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.357
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 9,
+        "recommended": "fg",
+        "margin": 0.414,
+        "go": 0.067,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.312
+      },
+      {
+        "yardsToGoal": 40,
+        "toGo": 10,
+        "recommended": "fg",
+        "margin": 0.414,
+        "go": -0.072,
+        "fg": 0.543,
+        "punt": 0.129,
+        "pConvert": 0.287
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.834,
+        "go": 1.891,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.724
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 1.199,
+        "go": 1.256,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.606
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.919,
+        "go": 0.976,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.552
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.825,
+        "go": 0.882,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.528
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.607,
+        "go": 0.664,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.485
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.457,
+        "go": 0.514,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.454
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 7,
+        "recommended": "go",
+        "margin": 0.224,
+        "go": 0.281,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.409
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 8,
+        "recommended": "go",
+        "margin": 0.045,
+        "go": 0.102,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.376
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.201,
+        "go": -0.144,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.334
+      },
+      {
+        "yardsToGoal": 45,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.35,
+        "go": -0.293,
+        "fg": -0.743,
+        "punt": 0.057,
+        "pConvert": 0.307
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.592,
+        "go": 1.524,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.716
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.921,
+        "go": 0.853,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.596
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.635,
+        "go": 0.566,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.541
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.532,
+        "go": 0.464,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.518
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.305,
+        "go": 0.237,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.475
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.148,
+        "go": 0.079,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.443
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.094,
+        "go": -0.163,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.399
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.269,
+        "go": -0.338,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.366
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.506,
+        "go": -0.574,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.324
+      },
+      {
+        "yardsToGoal": 50,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.645,
+        "go": -0.714,
+        "fg": -1.841,
+        "punt": -0.068,
+        "pConvert": 0.298
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.454,
+        "go": 1.229,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.715
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.802,
+        "go": 0.578,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.595
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.524,
+        "go": 0.299,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.541
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.419,
+        "go": 0.194,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.518
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.189,
+        "go": -0.036,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.475
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.027,
+        "go": -0.198,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.443
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.227,
+        "go": -0.451,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.399
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.401,
+        "go": -0.626,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.366
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.638,
+        "go": -0.862,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.324
+      },
+      {
+        "yardsToGoal": 55,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.78,
+        "go": -1.005,
+        "fg": null,
+        "punt": -0.225,
+        "pConvert": 0.298
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.353,
+        "go": 0.918,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.713
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.716,
+        "go": 0.281,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.593
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.446,
+        "go": 0.011,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.539
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.346,
+        "go": -0.089,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.516
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.122,
+        "go": -0.312,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.473
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 6,
+        "recommended": "punt",
+        "margin": 0.033,
+        "go": -0.468,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.442
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.273,
+        "go": -0.707,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.397
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.447,
+        "go": -0.882,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.365
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.683,
+        "go": -1.118,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.323
+      },
+      {
+        "yardsToGoal": 60,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.827,
+        "go": -1.261,
+        "fg": null,
+        "punt": -0.435,
+        "pConvert": 0.297
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.39,
+        "go": 0.693,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.74
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.909,
+        "go": 0.212,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.649
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.651,
+        "go": -0.046,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.597
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.557,
+        "go": -0.14,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.575
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.338,
+        "go": -0.359,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.532
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.182,
+        "go": -0.515,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.5
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.064,
+        "go": -0.761,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.455
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.246,
+        "go": -0.943,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.421
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.499,
+        "go": -1.196,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.376
+      },
+      {
+        "yardsToGoal": 65,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.654,
+        "go": -1.351,
+        "fg": null,
+        "punt": -0.697,
+        "pConvert": 0.348
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.401,
+        "go": 0.343,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.739
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.919,
+        "go": -0.139,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.648
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.661,
+        "go": -0.397,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.596
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.567,
+        "go": -0.491,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.574
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.347,
+        "go": -0.71,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.531
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.191,
+        "go": -0.866,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.499
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.054,
+        "go": -1.112,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.454
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.235,
+        "go": -1.293,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.42
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.487,
+        "go": -1.545,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.375
+      },
+      {
+        "yardsToGoal": 70,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.641,
+        "go": -1.698,
+        "fg": null,
+        "punt": -1.058,
+        "pConvert": 0.347
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.384,
+        "go": -0.013,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.739
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.899,
+        "go": -0.498,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.648
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.64,
+        "go": -0.758,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.596
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.546,
+        "go": -0.852,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.574
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.326,
+        "go": -1.071,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.531
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.171,
+        "go": -1.227,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.499
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.077,
+        "go": -1.474,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.454
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.258,
+        "go": -1.656,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.42
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.512,
+        "go": -1.909,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.375
+      },
+      {
+        "yardsToGoal": 75,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.666,
+        "go": -2.063,
+        "fg": null,
+        "punt": -1.397,
+        "pConvert": 0.347
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.354,
+        "go": -0.376,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.734
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.865,
+        "go": -0.865,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.642
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.606,
+        "go": -1.125,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.59
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.511,
+        "go": -1.219,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.568
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.28,
+        "go": -1.45,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.523
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.125,
+        "go": -1.606,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.491
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.121,
+        "go": -1.852,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.446
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.302,
+        "go": -2.032,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.412
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.551,
+        "go": -2.282,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.368
+      },
+      {
+        "yardsToGoal": 80,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.726,
+        "go": -2.457,
+        "fg": null,
+        "punt": -1.731,
+        "pConvert": 0.337
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.375,
+        "go": -0.708,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.734
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.895,
+        "go": -1.189,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.642
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.638,
+        "go": -1.445,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.59
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.545,
+        "go": -1.539,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.568
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.315,
+        "go": -1.769,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.523
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.146,
+        "go": -1.937,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.489
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.099,
+        "go": -2.182,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.444
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.277,
+        "go": -2.361,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.41
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.524,
+        "go": -2.608,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.366
+      },
+      {
+        "yardsToGoal": 85,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.698,
+        "go": -2.781,
+        "fg": null,
+        "punt": -2.084,
+        "pConvert": 0.335
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 1.171,
+        "go": -1.249,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.678
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.7,
+        "go": -1.721,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.579
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.459,
+        "go": -1.962,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.526
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.371,
+        "go": -2.05,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.503
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 5,
+        "recommended": "go",
+        "margin": 0.159,
+        "go": -2.262,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.458
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 6,
+        "recommended": "go",
+        "margin": 0.007,
+        "go": -2.414,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.425
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.232,
+        "go": -2.653,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.378
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.413,
+        "go": -2.834,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.341
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 0.641,
+        "go": -3.061,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.298
+      },
+      {
+        "yardsToGoal": 90,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 0.786,
+        "go": -3.206,
+        "fg": null,
+        "punt": -2.421,
+        "pConvert": 0.27
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 1,
+        "recommended": "go",
+        "margin": 0.977,
+        "go": -1.813,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.678
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 2,
+        "recommended": "go",
+        "margin": 0.444,
+        "go": -2.347,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.579
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 3,
+        "recommended": "go",
+        "margin": 0.169,
+        "go": -2.621,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.526
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 4,
+        "recommended": "go",
+        "margin": 0.067,
+        "go": -2.723,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.503
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 5,
+        "recommended": "punt",
+        "margin": 0.171,
+        "go": -2.961,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.458
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 6,
+        "recommended": "punt",
+        "margin": 0.341,
+        "go": -3.131,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.425
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 7,
+        "recommended": "punt",
+        "margin": 0.606,
+        "go": -3.397,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.378
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 8,
+        "recommended": "punt",
+        "margin": 0.808,
+        "go": -3.598,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.341
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 9,
+        "recommended": "punt",
+        "margin": 1.06,
+        "go": -3.85,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.298
+      },
+      {
+        "yardsToGoal": 95,
+        "toGo": 10,
+        "recommended": "punt",
+        "margin": 1.33,
+        "go": -4.12,
+        "fg": null,
+        "punt": -2.79,
+        "pConvert": 0.253
+      }
+    ]
+  },
+  "teams": {
+    "season": 2026,
+    "throughWeek": 12,
+    "rows": [
+      {
+        "team": "BUF",
+        "fourthDowns": 57,
+        "wentForIt": 14,
+        "clearMisses": 4,
+        "pointsLeft": 4.89,
+        "perGame": 0.444
+      },
+      {
+        "team": "LAC",
+        "fourthDowns": 72,
+        "wentForIt": 10,
+        "clearMisses": 7,
+        "pointsLeft": 7.82,
+        "perGame": 0.711
+      },
+      {
+        "team": "DET",
+        "fourthDowns": 57,
+        "wentForIt": 11,
+        "clearMisses": 8,
+        "pointsLeft": 7.84,
+        "perGame": 0.713
+      },
+      {
+        "team": "PIT",
+        "fourthDowns": 70,
+        "wentForIt": 9,
+        "clearMisses": 8,
+        "pointsLeft": 8.52,
+        "perGame": 0.774
+      },
+      {
+        "team": "TEN",
+        "fourthDowns": 63,
+        "wentForIt": 9,
+        "clearMisses": 9,
+        "pointsLeft": 8.59,
+        "perGame": 0.781
+      },
+      {
+        "team": "MIA",
+        "fourthDowns": 67,
+        "wentForIt": 11,
+        "clearMisses": 6,
+        "pointsLeft": 9.02,
+        "perGame": 0.82
+      },
+      {
+        "team": "CAR",
+        "fourthDowns": 65,
+        "wentForIt": 16,
+        "clearMisses": 8,
+        "pointsLeft": 9.04,
+        "perGame": 0.821
+      },
+      {
+        "team": "PHI",
+        "fourthDowns": 69,
+        "wentForIt": 9,
+        "clearMisses": 7,
+        "pointsLeft": 9.3,
+        "perGame": 0.845
+      },
+      {
+        "team": "NE",
+        "fourthDowns": 57,
+        "wentForIt": 10,
+        "clearMisses": 9,
+        "pointsLeft": 9.64,
+        "perGame": 0.876
+      },
+      {
+        "team": "LV",
+        "fourthDowns": 67,
+        "wentForIt": 12,
+        "clearMisses": 10,
+        "pointsLeft": 10.01,
+        "perGame": 0.834
+      },
+      {
+        "team": "NYG",
+        "fourthDowns": 72,
+        "wentForIt": 10,
+        "clearMisses": 7,
+        "pointsLeft": 10.24,
+        "perGame": 0.931
+      },
+      {
+        "team": "JAX",
+        "fourthDowns": 54,
+        "wentForIt": 9,
+        "clearMisses": 8,
+        "pointsLeft": 10.3,
+        "perGame": 0.936
+      },
+      {
+        "team": "IND",
+        "fourthDowns": 73,
+        "wentForIt": 13,
+        "clearMisses": 6,
+        "pointsLeft": 10.53,
+        "perGame": 0.877
+      },
+      {
+        "team": "NO",
+        "fourthDowns": 63,
+        "wentForIt": 14,
+        "clearMisses": 12,
+        "pointsLeft": 10.69,
+        "perGame": 0.972
+      },
+      {
+        "team": "BAL",
+        "fourthDowns": 69,
+        "wentForIt": 8,
+        "clearMisses": 9,
+        "pointsLeft": 10.7,
+        "perGame": 0.892
+      },
+      {
+        "team": "ATL",
+        "fourthDowns": 64,
+        "wentForIt": 14,
+        "clearMisses": 11,
+        "pointsLeft": 11.67,
+        "perGame": 1.061
+      },
+      {
+        "team": "GB",
+        "fourthDowns": 65,
+        "wentForIt": 13,
+        "clearMisses": 10,
+        "pointsLeft": 11.77,
+        "perGame": 1.07
+      },
+      {
+        "team": "DAL",
+        "fourthDowns": 56,
+        "wentForIt": 13,
+        "clearMisses": 12,
+        "pointsLeft": 11.89,
+        "perGame": 0.991
+      },
+      {
+        "team": "ARI",
+        "fourthDowns": 76,
+        "wentForIt": 11,
+        "clearMisses": 11,
+        "pointsLeft": 11.94,
+        "perGame": 0.995
+      },
+      {
+        "team": "DEN",
+        "fourthDowns": 67,
+        "wentForIt": 4,
+        "clearMisses": 9,
+        "pointsLeft": 12.02,
+        "perGame": 1.093
+      },
+      {
+        "team": "CHI",
+        "fourthDowns": 60,
+        "wentForIt": 14,
+        "clearMisses": 11,
+        "pointsLeft": 12.03,
+        "perGame": 1.093
+      },
+      {
+        "team": "NYJ",
+        "fourthDowns": 73,
+        "wentForIt": 8,
+        "clearMisses": 9,
+        "pointsLeft": 12.43,
+        "perGame": 1.036
+      },
+      {
+        "team": "TB",
+        "fourthDowns": 69,
+        "wentForIt": 6,
+        "clearMisses": 12,
+        "pointsLeft": 12.89,
+        "perGame": 1.172
+      },
+      {
+        "team": "MIN",
+        "fourthDowns": 68,
+        "wentForIt": 8,
+        "clearMisses": 11,
+        "pointsLeft": 13.29,
+        "perGame": 1.208
+      },
+      {
+        "team": "SEA",
+        "fourthDowns": 63,
+        "wentForIt": 5,
+        "clearMisses": 10,
+        "pointsLeft": 13.36,
+        "perGame": 1.215
+      },
+      {
+        "team": "HOU",
+        "fourthDowns": 63,
+        "wentForIt": 7,
+        "clearMisses": 9,
+        "pointsLeft": 13.55,
+        "perGame": 1.232
+      },
+      {
+        "team": "CLE",
+        "fourthDowns": 75,
+        "wentForIt": 8,
+        "clearMisses": 11,
+        "pointsLeft": 14.73,
+        "perGame": 1.339
+      },
+      {
+        "team": "CIN",
+        "fourthDowns": 46,
+        "wentForIt": 8,
+        "clearMisses": 14,
+        "pointsLeft": 14.75,
+        "perGame": 1.341
+      },
+      {
+        "team": "WAS",
+        "fourthDowns": 71,
+        "wentForIt": 4,
+        "clearMisses": 15,
+        "pointsLeft": 15.13,
+        "perGame": 1.376
+      },
+      {
+        "team": "KC",
+        "fourthDowns": 57,
+        "wentForIt": 13,
+        "clearMisses": 13,
+        "pointsLeft": 16.29,
+        "perGame": 1.481
+      },
+      {
+        "team": "SF",
+        "fourthDowns": 44,
+        "wentForIt": 10,
+        "clearMisses": 17,
+        "pointsLeft": 18.01,
+        "perGame": 1.637
+      },
+      {
+        "team": "LA",
+        "fourthDowns": 57,
+        "wentForIt": 11,
+        "clearMisses": 20,
+        "pointsLeft": 22.53,
+        "perGame": 2.048
+      }
+    ]
+  },
+  "calls": {
+    "season": 2026,
+    "rows": [
+      {
+        "gameId": "2026_06_ARI_LA",
+        "week": 6,
+        "team": "LA",
+        "opponent": "ARI",
+        "quarter": 1,
+        "toGo": 1,
+        "yardsToGoal": 56,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 1.917,
+        "fg": null,
+        "punt": -0.311,
+        "pConvert": 0.786,
+        "pointsLeft": 2.228
+      },
+      {
+        "gameId": "2026_11_ARI_KC",
+        "week": 11,
+        "team": "KC",
+        "opponent": "ARI",
+        "quarter": 3,
+        "toGo": 1,
+        "yardsToGoal": 87,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": -0.123,
+        "fg": null,
+        "punt": -2.102,
+        "pConvert": 0.789,
+        "pointsLeft": 1.979
+      },
+      {
+        "gameId": "2026_03_NYJ_DET",
+        "week": 3,
+        "team": "NYJ",
+        "opponent": "DET",
+        "quarter": 1,
+        "toGo": 1,
+        "yardsToGoal": 60,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 0.928,
+        "fg": null,
+        "punt": -1.044,
+        "pConvert": 0.724,
+        "pointsLeft": 1.972
+      },
+      {
+        "gameId": "2026_12_LV_CLE",
+        "week": 12,
+        "team": "CLE",
+        "opponent": "LV",
+        "quarter": 3,
+        "toGo": 1,
+        "yardsToGoal": 48,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 2.001,
+        "fg": -1.442,
+        "punt": 0.05,
+        "pConvert": 0.737,
+        "pointsLeft": 1.951
+      },
+      {
+        "gameId": "2026_07_NYG_HOU",
+        "week": 7,
+        "team": "HOU",
+        "opponent": "NYG",
+        "quarter": 3,
+        "toGo": 1,
+        "yardsToGoal": 77,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 0.426,
+        "fg": null,
+        "punt": -1.524,
+        "pConvert": 0.761,
+        "pointsLeft": 1.949
+      },
+      {
+        "gameId": "2026_02_CIN_HOU",
+        "week": 2,
+        "team": "HOU",
+        "opponent": "CIN",
+        "quarter": 3,
+        "toGo": 1,
+        "yardsToGoal": 40,
+        "chosen": "fg",
+        "recommended": "go",
+        "go": 2.311,
+        "fg": 0.49,
+        "punt": -0.009,
+        "pConvert": 0.697,
+        "pointsLeft": 1.82
+      },
+      {
+        "gameId": "2026_12_SEA_SF",
+        "week": 12,
+        "team": "SEA",
+        "opponent": "SF",
+        "quarter": 3,
+        "toGo": 1,
+        "yardsToGoal": 62,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 0.874,
+        "fg": null,
+        "punt": -0.926,
+        "pConvert": 0.748,
+        "pointsLeft": 1.8
+      },
+      {
+        "gameId": "2026_08_TEN_CIN",
+        "week": 8,
+        "team": "CIN",
+        "opponent": "TEN",
+        "quarter": 1,
+        "toGo": 2,
+        "yardsToGoal": 61,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 1.321,
+        "fg": null,
+        "punt": -0.441,
+        "pConvert": 0.737,
+        "pointsLeft": 1.762
+      },
+      {
+        "gameId": "2026_11_TB_DET",
+        "week": 11,
+        "team": "TB",
+        "opponent": "DET",
+        "quarter": 3,
+        "toGo": 1,
+        "yardsToGoal": 71,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 0.101,
+        "fg": null,
+        "punt": -1.645,
+        "pConvert": 0.711,
+        "pointsLeft": 1.747
+      },
+      {
+        "gameId": "2026_05_CHI_GB",
+        "week": 5,
+        "team": "CHI",
+        "opponent": "GB",
+        "quarter": 4,
+        "toGo": 9,
+        "yardsToGoal": 9,
+        "chosen": "go",
+        "recommended": "fg",
+        "go": 1.149,
+        "fg": 2.881,
+        "punt": null,
+        "pConvert": 0.199,
+        "pointsLeft": 1.733
+      }
+    ]
+  },
+  "sensitivity": {
+    "changedShare": 0.1141,
+    "note": "Counting a score as 3 or 7 minus the opponent's next drive instead changes 11% of recommendations, nearly all from field goal to go for it."
+  },
+  "prospective": {
+    "cutoffUtc": "2026-12-18T00:00:00Z",
+    "unit": "attempts",
+    "n": 0,
+    "games": 0,
+    "metrics": {
+      "logLoss": null,
+      "converted": 0,
+      "expected": null
+    },
+    "references": {
+      "ydstogo_table": {
+        "logLoss": null
+      }
+    },
+    "vsTable": null,
+    "weekly": [],
+    "note": "Prospective samples are small: an interval that crosses zero means the data cannot tell the model and the reference apart yet."
+  },
+  "limitations": [
+    "Expected points ignore the score, so with under 10 minutes left in the 4th quarter, and in overtime, the right call depends on win probability. Those plays are left out of every total here.",
+    "Selection bias: teams go for it when they expect to convert, so the conversion chance is conditional on trying. Where almost nobody tries (4th and 8 deep in your own end), it rests on little data.",
+    "No players, injuries or play call. Team strength is recent form (EPA and success rate).",
+    "The grading can only check what teams chose, never what would have happened with the other option.",
+    "The expected points and field goal models were fit on seasons that overlap this test; only the conversion model and the transition tables are refit season by season.",
+    "Calls under half a point apart are close calls: either choice is reasonable, and none counts as a miss.",
+    "Frozen before week 15 of 2026, after the other models: its own graded sample is small this season."
+  ]
+}
