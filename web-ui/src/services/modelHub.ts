@@ -6,7 +6,7 @@
 
 export const HUB_CONTRACT = "model-hub";
 export const HUB_SCHEMA_VERSION = 1;
-export const MODEL_KEYS = ["wp_pregame", "ratings", "ep", "fg", "fourth"] as const;
+export const MODEL_KEYS = ["wp_pregame", "ratings", "ep", "fg", "fourth", "wp_ingame"] as const;
 export type ModelKey = (typeof MODEL_KEYS)[number];
 
 export interface DataThrough {
@@ -101,6 +101,8 @@ export interface Prospective {
   vsZero?: Interval | null;
   vsNflverse?: Interval | null;
   vsTable?: Interval | null;
+  vsVegas?: Interval | null;
+  vsFormulaPrior?: Interval | null;
 }
 
 interface GameBase {
@@ -290,7 +292,78 @@ export interface FourthGames {
   games: Record<string, FourthPlay[]>;
 }
 
-export type ModelDetail = WpDetail | RatingsDetail | EpDetail | FgDetail | FourthDetail;
+/** Paired comparison of the in-game model against one reference: model minus reference, negative = model better. */
+export interface IngameComparison {
+  reference: string;
+  label: string;
+  role: "baseline" | "reference";
+  logLoss: Interval;
+  brier: Interval;
+}
+
+export type IngameSeries = "model" | "formulaPrior" | "nflverse" | "vegas" | "marketPrior";
+
+export interface IngameBand {
+  band: string;
+  label: string;
+  fromExclusive: number;
+  toInclusive: number;
+  n: number;
+  logLoss: Record<IngameSeries, number | null>;
+  ece: Partial<Record<IngameSeries, number | null>>;
+  vs: Record<Exclude<IngameSeries, "model">, Interval>;
+}
+
+export interface IngameCalibrationBand {
+  band: string;
+  label: string;
+  points: CalibrationPoint[];
+}
+
+export interface IngameAlert {
+  band: string;
+  label: string;
+  decile: number;
+  n: number;
+  pred: number;
+  actual: number;
+  diff: number;
+}
+
+/** One play of the example game; every probability is the HOME team's chance to win. `clock` = seconds left in the game. */
+export interface IngamePoint {
+  clock: number;
+  model: number | null;
+  nflverse: number | null;
+  vegas: number | null;
+  homeLead: number;
+}
+
+export interface IngameExample {
+  gameId: string;
+  season: number;
+  week: number;
+  kickoffUtc: string | null;
+  home: string;
+  away: string;
+  homeScore: number;
+  awayScore: number;
+  selection: string;
+  points: IngamePoint[];
+}
+
+export interface WpIngameDetail extends DetailBase {
+  key: "wp_ingame";
+  backtest: Backtest & {
+    comparisons: { model: string; unit: string; games: number; rows: IngameComparison[]; note: string };
+  };
+  bands: { unit: string; rows: IngameBand[] };
+  calibrationByBand: { alertRule: string; decilesChecked: number; bands: IngameCalibrationBand[]; alerts: IngameAlert[] };
+  example: IngameExample | null;
+  prospective: Prospective;
+}
+
+export type ModelDetail = WpDetail | RatingsDetail | EpDetail | FgDetail | FourthDetail | WpIngameDetail;
 
 export class ModelHubError extends Error {}
 

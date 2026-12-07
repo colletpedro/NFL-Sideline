@@ -9,6 +9,7 @@ import ratingsJson from "../../../public/data/models/ratings.json";
 import epJson from "../../../public/data/models/ep.json";
 import fgJson from "../../../public/data/models/fg.json";
 import fourthJson from "../../../public/data/models/fourth.json";
+import ingameJson from "../../../public/data/models/wp_ingame.json";
 import {
   fieldSpot, gameDate, intervalVerdict, kickersBeforeWeek, modelSideWon, ModelHubClient, ModelHubError, pct, signed, type FgKickers,
 } from "../../services/modelHub";
@@ -22,6 +23,7 @@ const FILES: Record<string, unknown> = {
   "/data/models/ep.json": epJson,
   "/data/models/fg.json": fgJson,
   "/data/models/fourth.json": fourthJson,
+  "/data/models/wp_ingame.json": ingameJson,
 };
 
 function stubFetch(files: Record<string, unknown> = FILES) {
@@ -106,7 +108,7 @@ describe("model hub client", () => {
 });
 
 describe("models overview", () => {
-  it("shows the five models with their prospective numbers and the market notice", async () => {
+  it("shows the six models with their prospective numbers and the market notice", async () => {
     await render("/models", new ModelHubClient(stubFetch() as unknown as typeof fetch));
     const text = host.textContent ?? "";
     for (const m of indexJson.models) {
@@ -133,7 +135,7 @@ describe("models overview", () => {
 });
 
 describe("model detail", () => {
-  it.each(["wp_pregame", "ratings", "ep", "fg", "fourth"])("never calls the gap an edge on %s", async (key) => {
+  it.each(["wp_pregame", "ratings", "ep", "fg", "fourth", "wp_ingame"])("never calls the gap an edge on %s", async (key) => {
     await render(`/models/${key}`, new ModelHubClient(stubFetch() as unknown as typeof fetch));
     const text = (host.textContent ?? "").split(wpJson.marketNotice).join("").toLowerCase();
     expect(text.length).toBeGreaterThan(500);
@@ -219,6 +221,23 @@ describe("model detail", () => {
     expect(text).toContain("Checked against what happened");
     expect(text).toContain("before week 15");
     expect(text.toLowerCase()).not.toMatch(/\bwrong\b|mistake/);
+  });
+
+  it("renders in-game win probability with the honest headline, every band and every alert", async () => {
+    await render("/models/wp_ingame", new ModelHubClient(stubFetch() as unknown as typeof fetch));
+    const text = host.textContent ?? "";
+    expect(text).toContain("Ahead of nflverse's wp, behind its vegas_wp");
+    expect(text).not.toMatch(/beats? nflverse(?!['’]s wp)/i);
+    expect(host.querySelectorAll(".ig-compare tbody tr")).toHaveLength(ingameJson.backtest.comparisons.rows.length);
+    expect(host.querySelectorAll(".ig-bands tbody tr")).toHaveLength(ingameJson.bands.rows.length);
+    expect(host.querySelectorAll(".ig-bands svg.ig-forest")).toHaveLength(2 * ingameJson.bands.rows.length);
+    expect(host.querySelectorAll(".ig-alerts tbody tr")).toHaveLength(ingameJson.calibrationByBand.alerts.length);
+    expect(host.querySelectorAll(".ig-compare .ig-read.worse")).toHaveLength(1);
+    expect(host.querySelector("#example")?.textContent).toContain(ingameJson.example!.home);
+    expect(text).toContain("before week 16");
+    expect(text).toContain("Frozen ahead of week 16");
+    expect(text).toContain(ingameJson.limitations[1]);
+    expect(host.querySelector("tr.selected")?.textContent).toContain(ingameJson.champion.algorithm);
   });
 
   it("names field position from the offense's side", () => {

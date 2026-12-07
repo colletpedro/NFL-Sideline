@@ -1,0 +1,2278 @@
+{
+  "generatedAt": "2026-12-07T17:13:48Z",
+  "contract": "model-hub",
+  "schemaVersion": 1,
+  "dataThrough": {
+    "season": 2026,
+    "week": 12,
+    "lastGameUtc": "2026-12-01T01:15:00Z"
+  },
+  "buildSha256": "62a52f12c31d",
+  "key": "wp_ingame",
+  "name": "In-game win probability",
+  "question": "Mid-game, how likely is the team with the ball to win?",
+  "summary": "A logistic regression on the state of the game before each snap: the score margin and the time left (scaled by how likely a lead is to hold), field position, down and distance, timeouts and home field, plus the team's pre-game win chance from the pre-game model. It never sees the betting line: that is the point of the comparison with nflverse's two models. It grades finished games and draws their win-probability curves; it does not forecast games.",
+  "target": "Team with the ball wins the game (regulation plays; ties excluded)",
+  "champion": {
+    "version": 2,
+    "algorithm": "logit_state",
+    "paramsSha256": "f02afd8a74fe",
+    "codeSha256": "5335946a5487"
+  },
+  "backtest": {
+    "testSeasons": [
+      2018,
+      2026
+    ],
+    "splits": 9,
+    "selectionRule": "Lowest pooled log loss among candidates that pass a monotonicity check (more lead or a stronger pre-game chance never lowers the win chance), required to beat the best baseline. If boosted trees win by under 0.001 and the paired interval includes zero, the logistic wins. Fixed before the backtest; nflverse's two models and the closing-moneyline formula are references outside the rule.",
+    "selected": "logit_state",
+    "beatsBaselines": true,
+    "dataSha256": "62a52f12c31d",
+    "metrics": [
+      "log_loss",
+      "brier",
+      "ece",
+      "auc"
+    ],
+    "rows": [
+      {
+        "model": "gbm_state_free",
+        "label": "Boosted trees, unconstrained",
+        "role": "candidate",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.466346,
+          "brier": 0.155832,
+          "ece": 0.008892,
+          "auc": 0.854408
+        }
+      },
+      {
+        "model": "gbm_state_mono",
+        "label": "Boosted trees, monotone",
+        "role": "candidate",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.463668,
+          "brier": 0.154642,
+          "ece": 0.010883,
+          "auc": 0.856737
+        }
+      },
+      {
+        "model": "logit_score_time",
+        "label": "Logistic, score and clock",
+        "role": "candidate",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.4675,
+          "brier": 0.156185,
+          "ece": 0.007058,
+          "auc": 0.853684
+        }
+      },
+      {
+        "model": "logit_state",
+        "label": "Logistic, full game state",
+        "role": "candidate",
+        "selected": true,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.46158,
+          "brier": 0.154045,
+          "ece": 0.006695,
+          "auc": 0.857652
+        }
+      },
+      {
+        "model": "market_prior",
+        "label": "Formula with the closing moneyline",
+        "role": "reference",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.491701,
+          "brier": 0.155873,
+          "ece": 0.049503,
+          "auc": 0.859896
+        }
+      },
+      {
+        "model": "nflverse_vegas_wp",
+        "label": "nflverse vegas_wp (with betting line)",
+        "role": "reference",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.444565,
+          "brier": 0.147398,
+          "ece": 0.005718,
+          "auc": 0.869592
+        }
+      },
+      {
+        "model": "nflverse_wp",
+        "label": "nflverse wp (no betting line)",
+        "role": "reference",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.483684,
+          "brier": 0.163393,
+          "ece": 0.008328,
+          "auc": 0.838668
+        }
+      },
+      {
+        "model": "formula",
+        "label": "Score and clock formula",
+        "role": "baseline",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.528464,
+          "brier": 0.171558,
+          "ece": 0.052876,
+          "auc": 0.828889
+        }
+      },
+      {
+        "model": "formula_prior",
+        "label": "Score and clock formula + pre-game chance",
+        "role": "baseline",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.502714,
+          "brier": 0.160645,
+          "ece": 0.049816,
+          "auc": 0.85182
+        }
+      },
+      {
+        "model": "prior_only",
+        "label": "Pre-game chance only",
+        "role": "baseline",
+        "selected": false,
+        "n": 349407,
+        "metrics": {
+          "log_loss": 0.634672,
+          "brier": 0.222165,
+          "ece": 0.020318,
+          "auc": 0.692301
+        }
+      }
+    ],
+    "bySeason": [
+      {
+        "season": 2018,
+        "model": 0.431604,
+        "formulaPrior": 0.472747,
+        "nflverse": 0.46099,
+        "vegas": 0.424356
+      },
+      {
+        "season": 2019,
+        "model": 0.436224,
+        "formulaPrior": 0.454872,
+        "nflverse": 0.456885,
+        "vegas": 0.422662
+      },
+      {
+        "season": 2020,
+        "model": 0.446123,
+        "formulaPrior": 0.495011,
+        "nflverse": 0.476294,
+        "vegas": 0.421852
+      },
+      {
+        "season": 2021,
+        "model": 0.448749,
+        "formulaPrior": 0.480064,
+        "nflverse": 0.460311,
+        "vegas": 0.426517
+      },
+      {
+        "season": 2022,
+        "model": 0.532761,
+        "formulaPrior": 0.608199,
+        "nflverse": 0.556188,
+        "vegas": 0.508286
+      },
+      {
+        "season": 2023,
+        "model": 0.463792,
+        "formulaPrior": 0.497382,
+        "nflverse": 0.473153,
+        "vegas": 0.449583
+      },
+      {
+        "season": 2024,
+        "model": 0.436815,
+        "formulaPrior": 0.4633,
+        "nflverse": 0.463088,
+        "vegas": 0.414936
+      },
+      {
+        "season": 2025,
+        "model": 0.485667,
+        "formulaPrior": 0.53774,
+        "nflverse": 0.505511,
+        "vegas": 0.471503
+      },
+      {
+        "season": 2026,
+        "model": 0.475179,
+        "formulaPrior": 0.518641,
+        "nflverse": 0.508399,
+        "vegas": 0.468264
+      }
+    ],
+    "calibration": {
+      "model": [
+        {
+          "pred": 0.022175,
+          "actual": 0.018946,
+          "n": 34941
+        },
+        {
+          "pred": 0.116068,
+          "actual": 0.119544,
+          "n": 34941
+        },
+        {
+          "pred": 0.231633,
+          "actual": 0.246279,
+          "n": 34940
+        },
+        {
+          "pred": 0.346079,
+          "actual": 0.348244,
+          "n": 34941
+        },
+        {
+          "pred": 0.459314,
+          "actual": 0.457527,
+          "n": 34940
+        },
+        {
+          "pred": 0.569811,
+          "actual": 0.563664,
+          "n": 34941
+        },
+        {
+          "pred": 0.677342,
+          "actual": 0.673421,
+          "n": 34941
+        },
+        {
+          "pred": 0.784798,
+          "actual": 0.766686,
+          "n": 34940
+        },
+        {
+          "pred": 0.890586,
+          "actual": 0.885121,
+          "n": 34941
+        },
+        {
+          "pred": 0.977637,
+          "actual": 0.98154,
+          "n": 34941
+        }
+      ],
+      "nflverse": [
+        {
+          "pred": 0.024282,
+          "actual": 0.021035,
+          "n": 34941
+        },
+        {
+          "pred": 0.142254,
+          "actual": 0.1356,
+          "n": 34941
+        },
+        {
+          "pred": 0.267882,
+          "actual": 0.282742,
+          "n": 34940
+        },
+        {
+          "pred": 0.376358,
+          "actual": 0.386423,
+          "n": 34941
+        },
+        {
+          "pred": 0.468312,
+          "actual": 0.480557,
+          "n": 34922
+        },
+        {
+          "pred": 0.554063,
+          "actual": 0.552892,
+          "n": 34958
+        },
+        {
+          "pred": 0.638034,
+          "actual": 0.629615,
+          "n": 34942
+        },
+        {
+          "pred": 0.74086,
+          "actual": 0.723898,
+          "n": 34940
+        },
+        {
+          "pred": 0.862538,
+          "actual": 0.871355,
+          "n": 34941
+        },
+        {
+          "pred": 0.975801,
+          "actual": 0.976818,
+          "n": 34941
+        }
+      ],
+      "vegas": [
+        {
+          "pred": 0.0149,
+          "actual": 0.013165,
+          "n": 34941
+        },
+        {
+          "pred": 0.107957,
+          "actual": 0.109928,
+          "n": 34941
+        },
+        {
+          "pred": 0.230075,
+          "actual": 0.223326,
+          "n": 34940
+        },
+        {
+          "pred": 0.3399,
+          "actual": 0.324347,
+          "n": 34941
+        },
+        {
+          "pred": 0.452358,
+          "actual": 0.451832,
+          "n": 34940
+        },
+        {
+          "pred": 0.569717,
+          "actual": 0.578032,
+          "n": 34941
+        },
+        {
+          "pred": 0.677884,
+          "actual": 0.6867,
+          "n": 34941
+        },
+        {
+          "pred": 0.782926,
+          "actual": 0.788924,
+          "n": 34940
+        },
+        {
+          "pred": 0.894939,
+          "actual": 0.898772,
+          "n": 34941
+        },
+        {
+          "pred": 0.986453,
+          "actual": 0.985948,
+          "n": 34941
+        }
+      ]
+    },
+    "comparisons": {
+      "model": "logit_state",
+      "unit": "log loss and Brier per play, model minus reference; negative means the model is better",
+      "games": 2397,
+      "rows": [
+        {
+          "reference": "prior_only",
+          "label": "Pre-game chance only",
+          "role": "baseline",
+          "logLoss": {
+            "diff": -0.1731,
+            "lo": -0.1869,
+            "hi": -0.159,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "brier": {
+            "diff": -0.0681,
+            "lo": -0.0738,
+            "hi": -0.0624,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        },
+        {
+          "reference": "formula",
+          "label": "Score and clock formula",
+          "role": "baseline",
+          "logLoss": {
+            "diff": -0.0669,
+            "lo": -0.0767,
+            "hi": -0.0566,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "brier": {
+            "diff": -0.0175,
+            "lo": -0.0208,
+            "hi": -0.0141,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        },
+        {
+          "reference": "formula_prior",
+          "label": "Score and clock formula + pre-game chance",
+          "role": "baseline",
+          "logLoss": {
+            "diff": -0.0411,
+            "lo": -0.0483,
+            "hi": -0.0342,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "brier": {
+            "diff": -0.0066,
+            "lo": -0.0075,
+            "hi": -0.0057,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        },
+        {
+          "reference": "market_prior",
+          "label": "Formula with the closing moneyline",
+          "role": "reference",
+          "logLoss": {
+            "diff": -0.0301,
+            "lo": -0.0387,
+            "hi": -0.022,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "brier": {
+            "diff": -0.0018,
+            "lo": -0.0036,
+            "hi": 0.0,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        },
+        {
+          "reference": "nflverse_wp",
+          "label": "nflverse wp (no betting line)",
+          "role": "reference",
+          "logLoss": {
+            "diff": -0.0221,
+            "lo": -0.0299,
+            "hi": -0.0142,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "brier": {
+            "diff": -0.0093,
+            "lo": -0.0125,
+            "hi": -0.0061,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        },
+        {
+          "reference": "nflverse_vegas_wp",
+          "label": "nflverse vegas_wp (with betting line)",
+          "role": "reference",
+          "logLoss": {
+            "diff": 0.017,
+            "lo": 0.0124,
+            "hi": 0.0215,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "brier": {
+            "diff": 0.0066,
+            "lo": 0.0048,
+            "hi": 0.0085,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      ],
+      "note": "nflverse's wp does not use the betting line, but nflverse fit it on seasons that overlap this test; its vegas_wp is the same model with the point spread as an input."
+    }
+  },
+  "bands": {
+    "unit": "log loss per play by time left in the game, 2018 on",
+    "rows": [
+      {
+        "band": ">2700",
+        "label": "Over 45 min left",
+        "fromExclusive": 2700,
+        "toInclusive": 3600,
+        "n": 78341,
+        "logLoss": {
+          "model": 0.6086,
+          "formulaPrior": 0.6148,
+          "nflverse": 0.6555,
+          "vegas": 0.5831,
+          "marketPrior": 0.5939
+        },
+        "ece": {
+          "model": 0.0173,
+          "nflverse": 0.0142,
+          "vegas": 0.0073
+        },
+        "vs": {
+          "formulaPrior": {
+            "diff": -0.0062,
+            "lo": -0.0083,
+            "hi": -0.0039,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "nflverse": {
+            "diff": -0.0469,
+            "lo": -0.0596,
+            "hi": -0.0333,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "vegas": {
+            "diff": 0.0255,
+            "lo": 0.0178,
+            "hi": 0.0332,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "marketPrior": {
+            "diff": 0.0147,
+            "lo": 0.0075,
+            "hi": 0.0219,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      },
+      {
+        "band": "1800-2700",
+        "label": "30 to 45 min",
+        "fromExclusive": 1800,
+        "toInclusive": 2700,
+        "n": 96460,
+        "logLoss": {
+          "model": 0.5261,
+          "formulaPrior": 0.541,
+          "nflverse": 0.5566,
+          "vegas": 0.5063,
+          "marketPrior": 0.5268
+        },
+        "ece": {
+          "model": 0.01,
+          "nflverse": 0.0147,
+          "vegas": 0.0092
+        },
+        "vs": {
+          "formulaPrior": {
+            "diff": -0.0149,
+            "lo": -0.0189,
+            "hi": -0.011,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "nflverse": {
+            "diff": -0.0305,
+            "lo": -0.0406,
+            "hi": -0.0202,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "vegas": {
+            "diff": 0.0198,
+            "lo": 0.0138,
+            "hi": 0.0257,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "marketPrior": {
+            "diff": -0.0007,
+            "lo": -0.0069,
+            "hi": 0.0057,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      },
+      {
+        "band": "900-1800",
+        "label": "15 to 30 min",
+        "fromExclusive": 900,
+        "toInclusive": 1800,
+        "n": 79081,
+        "logLoss": {
+          "model": 0.4311,
+          "formulaPrior": 0.452,
+          "nflverse": 0.4468,
+          "vegas": 0.4198,
+          "marketPrior": 0.4439
+        },
+        "ece": {
+          "model": 0.0067,
+          "nflverse": 0.0075,
+          "vegas": 0.0093
+        },
+        "vs": {
+          "formulaPrior": {
+            "diff": -0.0208,
+            "lo": -0.0287,
+            "hi": -0.0136,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "nflverse": {
+            "diff": -0.0157,
+            "lo": -0.0226,
+            "hi": -0.008,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "vegas": {
+            "diff": 0.0114,
+            "lo": 0.0073,
+            "hi": 0.0154,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "marketPrior": {
+            "diff": -0.0128,
+            "lo": -0.0214,
+            "hi": -0.0047,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      },
+      {
+        "band": "600-900",
+        "label": "10 to 15 min",
+        "fromExclusive": 600,
+        "toInclusive": 900,
+        "n": 28200,
+        "logLoss": {
+          "model": 0.3548,
+          "formulaPrior": 0.3854,
+          "nflverse": 0.36,
+          "vegas": 0.3458,
+          "marketPrior": 0.3811
+        },
+        "ece": {
+          "model": 0.0165,
+          "nflverse": 0.0057,
+          "vegas": 0.0084
+        },
+        "vs": {
+          "formulaPrior": {
+            "diff": -0.0306,
+            "lo": -0.0429,
+            "hi": -0.0196,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "nflverse": {
+            "diff": -0.0052,
+            "lo": -0.0107,
+            "hi": 0.0002,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "vegas": {
+            "diff": 0.0091,
+            "lo": 0.0057,
+            "hi": 0.0122,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "marketPrior": {
+            "diff": -0.0263,
+            "lo": -0.039,
+            "hi": -0.015,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      },
+      {
+        "band": "300-600",
+        "label": "5 to 10 min",
+        "fromExclusive": 300,
+        "toInclusive": 600,
+        "n": 27391,
+        "logLoss": {
+          "model": 0.304,
+          "formulaPrior": 0.3533,
+          "nflverse": 0.3072,
+          "vegas": 0.2987,
+          "marketPrior": 0.3515
+        },
+        "ece": {
+          "model": 0.008,
+          "nflverse": 0.0058,
+          "vegas": 0.0072
+        },
+        "vs": {
+          "formulaPrior": {
+            "diff": -0.0494,
+            "lo": -0.0663,
+            "hi": -0.0341,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "nflverse": {
+            "diff": -0.0032,
+            "lo": -0.0072,
+            "hi": 0.0005,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "vegas": {
+            "diff": 0.0053,
+            "lo": 0.0025,
+            "hi": 0.0079,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "marketPrior": {
+            "diff": -0.0475,
+            "lo": -0.0646,
+            "hi": -0.0318,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      },
+      {
+        "band": "120-300",
+        "label": "2 to 5 min",
+        "fromExclusive": 120,
+        "toInclusive": 300,
+        "n": 21470,
+        "logLoss": {
+          "model": 0.2603,
+          "formulaPrior": 0.344,
+          "nflverse": 0.2588,
+          "vegas": 0.2532,
+          "marketPrior": 0.3431
+        },
+        "ece": {
+          "model": 0.0145,
+          "nflverse": 0.0109,
+          "vegas": 0.0067
+        },
+        "vs": {
+          "formulaPrior": {
+            "diff": -0.0837,
+            "lo": -0.1065,
+            "hi": -0.0626,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "nflverse": {
+            "diff": 0.0015,
+            "lo": -0.0017,
+            "hi": 0.0048,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "vegas": {
+            "diff": 0.0071,
+            "lo": 0.0035,
+            "hi": 0.0105,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "marketPrior": {
+            "diff": -0.0828,
+            "lo": -0.1057,
+            "hi": -0.0616,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      },
+      {
+        "band": "<=120",
+        "label": "Last 2 min",
+        "fromExclusive": -1,
+        "toInclusive": 120,
+        "n": 18464,
+        "logLoss": {
+          "model": 0.262,
+          "formulaPrior": 0.6298,
+          "nflverse": 0.2436,
+          "vegas": 0.2303,
+          "marketPrior": 0.6294
+        },
+        "ece": {
+          "model": 0.0401,
+          "nflverse": 0.0236,
+          "vegas": 0.0086
+        },
+        "vs": {
+          "formulaPrior": {
+            "diff": -0.3678,
+            "lo": -0.4368,
+            "hi": -0.3005,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "nflverse": {
+            "diff": 0.0184,
+            "lo": 0.0115,
+            "hi": 0.0252,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "vegas": {
+            "diff": 0.0317,
+            "lo": 0.0242,
+            "hi": 0.0391,
+            "resamples": 2000,
+            "clusters": 2397
+          },
+          "marketPrior": {
+            "diff": -0.3674,
+            "lo": -0.4361,
+            "hi": -0.3,
+            "resamples": 2000,
+            "clusters": 2397
+          }
+        }
+      }
+    ]
+  },
+  "calibrationByBand": {
+    "alertRule": "Last 15 minutes: observed minus predicted beyond 3 percentage points in a decile of at least 1,000 plays",
+    "decilesChecked": 40,
+    "bands": [
+      {
+        "band": "600-900",
+        "label": "10 to 15 min",
+        "points": [
+          {
+            "pred": 0.0108,
+            "actual": 0.0014,
+            "n": 2820
+          },
+          {
+            "pred": 0.0551,
+            "actual": 0.0518,
+            "n": 2820
+          },
+          {
+            "pred": 0.136,
+            "actual": 0.1099,
+            "n": 2820
+          },
+          {
+            "pred": 0.2633,
+            "actual": 0.2394,
+            "n": 2820
+          },
+          {
+            "pred": 0.4258,
+            "actual": 0.3805,
+            "n": 2820
+          },
+          {
+            "pred": 0.6036,
+            "actual": 0.6082,
+            "n": 2820
+          },
+          {
+            "pred": 0.7661,
+            "actual": 0.7447,
+            "n": 2820
+          },
+          {
+            "pred": 0.8818,
+            "actual": 0.8791,
+            "n": 2820
+          },
+          {
+            "pred": 0.9542,
+            "actual": 0.9557,
+            "n": 2820
+          },
+          {
+            "pred": 0.9913,
+            "actual": 0.9986,
+            "n": 2820
+          }
+        ]
+      },
+      {
+        "band": "300-600",
+        "label": "5 to 10 min",
+        "points": [
+          {
+            "pred": 0.0034,
+            "actual": 0.0,
+            "n": 2739
+          },
+          {
+            "pred": 0.0258,
+            "actual": 0.0201,
+            "n": 2739
+          },
+          {
+            "pred": 0.0812,
+            "actual": 0.0712,
+            "n": 2740
+          },
+          {
+            "pred": 0.1909,
+            "actual": 0.1972,
+            "n": 2738
+          },
+          {
+            "pred": 0.3798,
+            "actual": 0.3589,
+            "n": 2739
+          },
+          {
+            "pred": 0.5962,
+            "actual": 0.5893,
+            "n": 2739
+          },
+          {
+            "pred": 0.7852,
+            "actual": 0.7912,
+            "n": 2739
+          },
+          {
+            "pred": 0.9115,
+            "actual": 0.9222,
+            "n": 2739
+          },
+          {
+            "pred": 0.9734,
+            "actual": 0.9785,
+            "n": 2739
+          },
+          {
+            "pred": 0.9966,
+            "actual": 1.0,
+            "n": 2740
+          }
+        ]
+      },
+      {
+        "band": "120-300",
+        "label": "2 to 5 min",
+        "points": [
+          {
+            "pred": 0.0007,
+            "actual": 0.0,
+            "n": 2147
+          },
+          {
+            "pred": 0.008,
+            "actual": 0.0047,
+            "n": 2147
+          },
+          {
+            "pred": 0.037,
+            "actual": 0.0368,
+            "n": 2147
+          },
+          {
+            "pred": 0.1148,
+            "actual": 0.1416,
+            "n": 2147
+          },
+          {
+            "pred": 0.2889,
+            "actual": 0.3395,
+            "n": 2147
+          },
+          {
+            "pred": 0.5655,
+            "actual": 0.585,
+            "n": 2147
+          },
+          {
+            "pred": 0.8159,
+            "actual": 0.7951,
+            "n": 2147
+          },
+          {
+            "pred": 0.938,
+            "actual": 0.952,
+            "n": 2147
+          },
+          {
+            "pred": 0.9872,
+            "actual": 0.9986,
+            "n": 2147
+          },
+          {
+            "pred": 0.9988,
+            "actual": 1.0,
+            "n": 2147
+          }
+        ]
+      },
+      {
+        "band": "<=120",
+        "label": "Last 2 min",
+        "points": [
+          {
+            "pred": 0.0001,
+            "actual": 0.0,
+            "n": 1847
+          },
+          {
+            "pred": 0.0034,
+            "actual": 0.0016,
+            "n": 1846
+          },
+          {
+            "pred": 0.0297,
+            "actual": 0.0401,
+            "n": 1846
+          },
+          {
+            "pred": 0.101,
+            "actual": 0.1478,
+            "n": 1847
+          },
+          {
+            "pred": 0.2287,
+            "actual": 0.2768,
+            "n": 1846
+          },
+          {
+            "pred": 0.4162,
+            "actual": 0.4984,
+            "n": 1846
+          },
+          {
+            "pred": 0.6449,
+            "actual": 0.7916,
+            "n": 1847
+          },
+          {
+            "pred": 0.9018,
+            "actual": 0.9588,
+            "n": 1846
+          },
+          {
+            "pred": 0.9883,
+            "actual": 1.0,
+            "n": 1846
+          },
+          {
+            "pred": 0.9998,
+            "actual": 1.0,
+            "n": 1847
+          }
+        ]
+      }
+    ],
+    "alerts": [
+      {
+        "band": "600-900",
+        "label": "10 to 15 min",
+        "decile": 5,
+        "n": 2820,
+        "pred": 0.4258,
+        "actual": 0.3805,
+        "diff": -0.0453
+      },
+      {
+        "band": "120-300",
+        "label": "2 to 5 min",
+        "decile": 5,
+        "n": 2147,
+        "pred": 0.2889,
+        "actual": 0.3395,
+        "diff": 0.0506
+      },
+      {
+        "band": "<=120",
+        "label": "Last 2 min",
+        "decile": 4,
+        "n": 1847,
+        "pred": 0.101,
+        "actual": 0.1478,
+        "diff": 0.0468
+      },
+      {
+        "band": "<=120",
+        "label": "Last 2 min",
+        "decile": 5,
+        "n": 1846,
+        "pred": 0.2287,
+        "actual": 0.2768,
+        "diff": 0.0481
+      },
+      {
+        "band": "<=120",
+        "label": "Last 2 min",
+        "decile": 6,
+        "n": 1846,
+        "pred": 0.4162,
+        "actual": 0.4984,
+        "diff": 0.0822
+      },
+      {
+        "band": "<=120",
+        "label": "Last 2 min",
+        "decile": 7,
+        "n": 1847,
+        "pred": 0.6449,
+        "actual": 0.7916,
+        "diff": 0.1467
+      },
+      {
+        "band": "<=120",
+        "label": "Last 2 min",
+        "decile": 8,
+        "n": 1846,
+        "pred": 0.9018,
+        "actual": 0.9588,
+        "diff": 0.0571
+      }
+    ]
+  },
+  "example": {
+    "gameId": "2026_12_SEA_SF",
+    "season": 2026,
+    "week": 12,
+    "kickoffUtc": "2026-11-29T21:25:00Z",
+    "home": "SF",
+    "away": "SEA",
+    "homeScore": 20,
+    "awayScore": 17,
+    "selection": "The game of the latest published week where the model's home win chance swung the most. Every probability is out of sample: the model had not seen this game when it was fitted.",
+    "points": [
+      {
+        "clock": 3600,
+        "model": 0.6177,
+        "nflverse": 0.5664,
+        "vegas": 0.4489,
+        "homeLead": 0
+      },
+      {
+        "clock": 3563,
+        "model": 0.6369,
+        "nflverse": 0.5844,
+        "vegas": 0.4714,
+        "homeLead": 0
+      },
+      {
+        "clock": 3558,
+        "model": 0.6018,
+        "nflverse": 0.5665,
+        "vegas": 0.459,
+        "homeLead": 0
+      },
+      {
+        "clock": 3516,
+        "model": 0.6024,
+        "nflverse": 0.5447,
+        "vegas": 0.4553,
+        "homeLead": 0
+      },
+      {
+        "clock": 3478,
+        "model": 0.6509,
+        "nflverse": 0.6324,
+        "vegas": 0.4911,
+        "homeLead": 0
+      },
+      {
+        "clock": 3428,
+        "model": 0.6592,
+        "nflverse": 0.6434,
+        "vegas": 0.5129,
+        "homeLead": 0
+      },
+      {
+        "clock": 3423,
+        "model": 0.6265,
+        "nflverse": 0.6289,
+        "vegas": 0.4999,
+        "homeLead": 0
+      },
+      {
+        "clock": 3383,
+        "model": 0.6541,
+        "nflverse": 0.637,
+        "vegas": 0.5064,
+        "homeLead": 0
+      },
+      {
+        "clock": 3344,
+        "model": 0.6068,
+        "nflverse": 0.5742,
+        "vegas": 0.4709,
+        "homeLead": 0
+      },
+      {
+        "clock": 3333,
+        "model": 0.6241,
+        "nflverse": 0.6046,
+        "vegas": 0.4703,
+        "homeLead": 3
+      },
+      {
+        "clock": 3304,
+        "model": 0.6461,
+        "nflverse": 0.6069,
+        "vegas": 0.4777,
+        "homeLead": 3
+      },
+      {
+        "clock": 3262,
+        "model": 0.6418,
+        "nflverse": 0.6196,
+        "vegas": 0.4839,
+        "homeLead": 3
+      },
+      {
+        "clock": 3229,
+        "model": 0.6029,
+        "nflverse": 0.5704,
+        "vegas": 0.452,
+        "homeLead": 3
+      },
+      {
+        "clock": 3193,
+        "model": 0.5778,
+        "nflverse": 0.5228,
+        "vegas": 0.4279,
+        "homeLead": 3
+      },
+      {
+        "clock": 3164,
+        "model": 0.5992,
+        "nflverse": 0.5377,
+        "vegas": 0.4347,
+        "homeLead": 3
+      },
+      {
+        "clock": 3121,
+        "model": 0.6038,
+        "nflverse": 0.5344,
+        "vegas": 0.4425,
+        "homeLead": 3
+      },
+      {
+        "clock": 3078,
+        "model": 0.6774,
+        "nflverse": 0.6232,
+        "vegas": 0.5022,
+        "homeLead": 3
+      },
+      {
+        "clock": 3068,
+        "model": 0.6598,
+        "nflverse": 0.6266,
+        "vegas": 0.4956,
+        "homeLead": 3
+      },
+      {
+        "clock": 3034,
+        "model": 0.7069,
+        "nflverse": 0.6522,
+        "vegas": 0.5093,
+        "homeLead": 3
+      },
+      {
+        "clock": 2992,
+        "model": 0.6741,
+        "nflverse": 0.6366,
+        "vegas": 0.5099,
+        "homeLead": 3
+      },
+      {
+        "clock": 2957,
+        "model": 0.6662,
+        "nflverse": 0.629,
+        "vegas": 0.5093,
+        "homeLead": 3
+      },
+      {
+        "clock": 2923,
+        "model": 0.6959,
+        "nflverse": 0.6653,
+        "vegas": 0.5325,
+        "homeLead": 3
+      },
+      {
+        "clock": 2884,
+        "model": 0.7101,
+        "nflverse": 0.6733,
+        "vegas": 0.5423,
+        "homeLead": 3
+      },
+      {
+        "clock": 2841,
+        "model": 0.6993,
+        "nflverse": 0.6476,
+        "vegas": 0.5288,
+        "homeLead": 3
+      },
+      {
+        "clock": 2837,
+        "model": 0.6672,
+        "nflverse": 0.596,
+        "vegas": 0.4971,
+        "homeLead": 3
+      },
+      {
+        "clock": 2827,
+        "model": 0.6014,
+        "nflverse": 0.5698,
+        "vegas": 0.4561,
+        "homeLead": 3
+      },
+      {
+        "clock": 2787,
+        "model": 0.6328,
+        "nflverse": 0.603,
+        "vegas": 0.4742,
+        "homeLead": 3
+      },
+      {
+        "clock": 2749,
+        "model": 0.5819,
+        "nflverse": 0.5561,
+        "vegas": 0.4414,
+        "homeLead": 3
+      },
+      {
+        "clock": 2719,
+        "model": 0.5445,
+        "nflverse": 0.4798,
+        "vegas": 0.4051,
+        "homeLead": 3
+      },
+      {
+        "clock": 2700,
+        "model": 0.5283,
+        "nflverse": 0.4691,
+        "vegas": 0.3939,
+        "homeLead": 3
+      },
+      {
+        "clock": 2665,
+        "model": 0.5121,
+        "nflverse": 0.454,
+        "vegas": 0.3751,
+        "homeLead": 3
+      },
+      {
+        "clock": 2643,
+        "model": 0.5214,
+        "nflverse": 0.4446,
+        "vegas": 0.3591,
+        "homeLead": 3
+      },
+      {
+        "clock": 2600,
+        "model": 0.5354,
+        "nflverse": 0.4615,
+        "vegas": 0.3698,
+        "homeLead": 3
+      },
+      {
+        "clock": 2596,
+        "model": 0.5617,
+        "nflverse": 0.4864,
+        "vegas": 0.3875,
+        "homeLead": 3
+      },
+      {
+        "clock": 2591,
+        "model": 0.454,
+        "nflverse": 0.3772,
+        "vegas": 0.3166,
+        "homeLead": -4
+      },
+      {
+        "clock": 2591,
+        "model": 0.4801,
+        "nflverse": 0.3827,
+        "vegas": 0.3305,
+        "homeLead": -4
+      },
+      {
+        "clock": 2555,
+        "model": 0.4681,
+        "nflverse": 0.3831,
+        "vegas": 0.3229,
+        "homeLead": -4
+      },
+      {
+        "clock": 2515,
+        "model": 0.4769,
+        "nflverse": 0.4011,
+        "vegas": 0.3322,
+        "homeLead": -4
+      },
+      {
+        "clock": 2510,
+        "model": 0.4506,
+        "nflverse": 0.3825,
+        "vegas": 0.3195,
+        "homeLead": -4
+      },
+      {
+        "clock": 2507,
+        "model": 0.4239,
+        "nflverse": 0.3575,
+        "vegas": 0.3032,
+        "homeLead": -4
+      },
+      {
+        "clock": 2471,
+        "model": 0.3564,
+        "nflverse": 0.2877,
+        "vegas": 0.2539,
+        "homeLead": -4
+      },
+      {
+        "clock": 2458,
+        "model": 0.3738,
+        "nflverse": 0.332,
+        "vegas": 0.2758,
+        "homeLead": -4
+      },
+      {
+        "clock": 2453,
+        "model": 0.4069,
+        "nflverse": 0.3548,
+        "vegas": 0.3034,
+        "homeLead": -4
+      },
+      {
+        "clock": 2419,
+        "model": 0.4179,
+        "nflverse": 0.3661,
+        "vegas": 0.303,
+        "homeLead": -4
+      },
+      {
+        "clock": 2414,
+        "model": 0.4443,
+        "nflverse": 0.3887,
+        "vegas": 0.3196,
+        "homeLead": -4
+      },
+      {
+        "clock": 2387,
+        "model": 0.3439,
+        "nflverse": 0.2856,
+        "vegas": 0.2545,
+        "homeLead": -4
+      },
+      {
+        "clock": 2347,
+        "model": 0.3063,
+        "nflverse": 0.2723,
+        "vegas": 0.2406,
+        "homeLead": -4
+      },
+      {
+        "clock": 2325,
+        "model": 0.3415,
+        "nflverse": 0.2918,
+        "vegas": 0.2512,
+        "homeLead": -4
+      },
+      {
+        "clock": 2288,
+        "model": 0.3288,
+        "nflverse": 0.2879,
+        "vegas": 0.2527,
+        "homeLead": -4
+      },
+      {
+        "clock": 2261,
+        "model": 0.3687,
+        "nflverse": 0.3126,
+        "vegas": 0.2792,
+        "homeLead": -4
+      },
+      {
+        "clock": 2255,
+        "model": 0.5154,
+        "nflverse": 0.4306,
+        "vegas": 0.3638,
+        "homeLead": -4
+      },
+      {
+        "clock": 2255,
+        "model": 0.4972,
+        "nflverse": 0.3971,
+        "vegas": 0.3459,
+        "homeLead": -4
+      },
+      {
+        "clock": 2212,
+        "model": 0.4672,
+        "nflverse": 0.3786,
+        "vegas": 0.3257,
+        "homeLead": -4
+      },
+      {
+        "clock": 2171,
+        "model": 0.4723,
+        "nflverse": 0.4028,
+        "vegas": 0.3384,
+        "homeLead": -4
+      },
+      {
+        "clock": 2162,
+        "model": 0.4268,
+        "nflverse": 0.3644,
+        "vegas": 0.3071,
+        "homeLead": -4
+      },
+      {
+        "clock": 2155,
+        "model": 0.4471,
+        "nflverse": 0.3656,
+        "vegas": 0.321,
+        "homeLead": -4
+      },
+      {
+        "clock": 2150,
+        "model": 0.3338,
+        "nflverse": 0.2803,
+        "vegas": 0.2426,
+        "homeLead": -4
+      },
+      {
+        "clock": 2145,
+        "model": 0.364,
+        "nflverse": 0.3243,
+        "vegas": 0.2707,
+        "homeLead": -4
+      },
+      {
+        "clock": 2113,
+        "model": 0.3746,
+        "nflverse": 0.3256,
+        "vegas": 0.2742,
+        "homeLead": -4
+      },
+      {
+        "clock": 2069,
+        "model": 0.389,
+        "nflverse": 0.346,
+        "vegas": 0.2806,
+        "homeLead": -4
+      },
+      {
+        "clock": 2056,
+        "model": 0.246,
+        "nflverse": 0.1967,
+        "vegas": 0.1634,
+        "homeLead": -11
+      },
+      {
+        "clock": 2020,
+        "model": 0.2376,
+        "nflverse": 0.1931,
+        "vegas": 0.1591,
+        "homeLead": -11
+      },
+      {
+        "clock": 2016,
+        "model": 0.2178,
+        "nflverse": 0.1788,
+        "vegas": 0.1477,
+        "homeLead": -11
+      },
+      {
+        "clock": 2011,
+        "model": 0.1866,
+        "nflverse": 0.1608,
+        "vegas": 0.1288,
+        "homeLead": -11
+      },
+      {
+        "clock": 2000,
+        "model": 0.1763,
+        "nflverse": 0.149,
+        "vegas": 0.1273,
+        "homeLead": -11
+      },
+      {
+        "clock": 1954,
+        "model": 0.1558,
+        "nflverse": 0.1349,
+        "vegas": 0.1179,
+        "homeLead": -11
+      },
+      {
+        "clock": 1920,
+        "model": 0.1574,
+        "nflverse": 0.1333,
+        "vegas": 0.1141,
+        "homeLead": -11
+      },
+      {
+        "clock": 1885,
+        "model": 0.1684,
+        "nflverse": 0.1446,
+        "vegas": 0.1226,
+        "homeLead": -11
+      },
+      {
+        "clock": 1876,
+        "model": 0.1284,
+        "nflverse": 0.1258,
+        "vegas": 0.0942,
+        "homeLead": -11
+      },
+      {
+        "clock": 1854,
+        "model": 0.1219,
+        "nflverse": 0.1211,
+        "vegas": 0.0891,
+        "homeLead": -11
+      },
+      {
+        "clock": 1834,
+        "model": 0.1145,
+        "nflverse": 0.1128,
+        "vegas": 0.0842,
+        "homeLead": -11
+      },
+      {
+        "clock": 1829,
+        "model": 0.133,
+        "nflverse": 0.126,
+        "vegas": 0.1034,
+        "homeLead": -11
+      },
+      {
+        "clock": 1821,
+        "model": 0.1262,
+        "nflverse": 0.1178,
+        "vegas": 0.0939,
+        "homeLead": -11
+      },
+      {
+        "clock": 1802,
+        "model": 0.1638,
+        "nflverse": 0.1294,
+        "vegas": 0.1001,
+        "homeLead": -11
+      },
+      {
+        "clock": 1796,
+        "model": 0.1207,
+        "nflverse": 0.1048,
+        "vegas": 0.0957,
+        "homeLead": -14
+      },
+      {
+        "clock": 1758,
+        "model": 0.1069,
+        "nflverse": 0.095,
+        "vegas": 0.0868,
+        "homeLead": -14
+      },
+      {
+        "clock": 1717,
+        "model": 0.1206,
+        "nflverse": 0.0992,
+        "vegas": 0.0952,
+        "homeLead": -14
+      },
+      {
+        "clock": 1674,
+        "model": 0.1375,
+        "nflverse": 0.102,
+        "vegas": 0.1082,
+        "homeLead": -14
+      },
+      {
+        "clock": 1667,
+        "model": 0.131,
+        "nflverse": 0.1091,
+        "vegas": 0.0907,
+        "homeLead": -14
+      },
+      {
+        "clock": 1641,
+        "model": 0.1233,
+        "nflverse": 0.1015,
+        "vegas": 0.0852,
+        "homeLead": -14
+      },
+      {
+        "clock": 1606,
+        "model": 0.1177,
+        "nflverse": 0.1128,
+        "vegas": 0.0828,
+        "homeLead": -14
+      },
+      {
+        "clock": 1603,
+        "model": 0.0971,
+        "nflverse": 0.0926,
+        "vegas": 0.0699,
+        "homeLead": -14
+      },
+      {
+        "clock": 1592,
+        "model": 0.0993,
+        "nflverse": 0.0765,
+        "vegas": 0.0757,
+        "homeLead": -14
+      },
+      {
+        "clock": 1561,
+        "model": 0.1011,
+        "nflverse": 0.0826,
+        "vegas": 0.0777,
+        "homeLead": -14
+      },
+      {
+        "clock": 1519,
+        "model": 0.1051,
+        "nflverse": 0.0899,
+        "vegas": 0.0792,
+        "homeLead": -14
+      },
+      {
+        "clock": 1477,
+        "model": 0.1385,
+        "nflverse": 0.1131,
+        "vegas": 0.1071,
+        "homeLead": -14
+      },
+      {
+        "clock": 1469,
+        "model": 0.1188,
+        "nflverse": 0.0953,
+        "vegas": 0.0847,
+        "homeLead": -14
+      },
+      {
+        "clock": 1465,
+        "model": 0.1122,
+        "nflverse": 0.0886,
+        "vegas": 0.0787,
+        "homeLead": -14
+      },
+      {
+        "clock": 1459,
+        "model": 0.1008,
+        "nflverse": 0.0793,
+        "vegas": 0.0712,
+        "homeLead": -14
+      },
+      {
+        "clock": 1422,
+        "model": 0.1609,
+        "nflverse": 0.1558,
+        "vegas": 0.1101,
+        "homeLead": -14
+      },
+      {
+        "clock": 1411,
+        "model": 0.0812,
+        "nflverse": 0.0717,
+        "vegas": 0.0638,
+        "homeLead": -14
+      },
+      {
+        "clock": 1379,
+        "model": 0.0788,
+        "nflverse": 0.073,
+        "vegas": 0.0617,
+        "homeLead": -14
+      },
+      {
+        "clock": 1337,
+        "model": 0.0693,
+        "nflverse": 0.0637,
+        "vegas": 0.0554,
+        "homeLead": -14
+      },
+      {
+        "clock": 1295,
+        "model": 0.0691,
+        "nflverse": 0.0613,
+        "vegas": 0.0563,
+        "homeLead": -14
+      },
+      {
+        "clock": 1274,
+        "model": 0.0719,
+        "nflverse": 0.0691,
+        "vegas": 0.0616,
+        "homeLead": -14
+      },
+      {
+        "clock": 1229,
+        "model": 0.0722,
+        "nflverse": 0.0541,
+        "vegas": 0.0593,
+        "homeLead": -14
+      },
+      {
+        "clock": 1186,
+        "model": 0.0923,
+        "nflverse": 0.072,
+        "vegas": 0.0767,
+        "homeLead": -14
+      },
+      {
+        "clock": 1176,
+        "model": 0.1079,
+        "nflverse": 0.0877,
+        "vegas": 0.0745,
+        "homeLead": -14
+      },
+      {
+        "clock": 1130,
+        "model": 0.102,
+        "nflverse": 0.0715,
+        "vegas": 0.0696,
+        "homeLead": -14
+      },
+      {
+        "clock": 1117,
+        "model": 0.0958,
+        "nflverse": 0.0695,
+        "vegas": 0.0627,
+        "homeLead": -14
+      },
+      {
+        "clock": 1084,
+        "model": 0.13,
+        "nflverse": 0.1095,
+        "vegas": 0.0896,
+        "homeLead": -14
+      },
+      {
+        "clock": 1047,
+        "model": 0.1334,
+        "nflverse": 0.1166,
+        "vegas": 0.0987,
+        "homeLead": -14
+      },
+      {
+        "clock": 1016,
+        "model": 0.1375,
+        "nflverse": 0.1138,
+        "vegas": 0.0953,
+        "homeLead": -14
+      },
+      {
+        "clock": 965,
+        "model": 0.1683,
+        "nflverse": 0.1553,
+        "vegas": 0.121,
+        "homeLead": -14
+      },
+      {
+        "clock": 961,
+        "model": 0.1621,
+        "nflverse": 0.1399,
+        "vegas": 0.1117,
+        "homeLead": -14
+      },
+      {
+        "clock": 958,
+        "model": 0.1461,
+        "nflverse": 0.1219,
+        "vegas": 0.1,
+        "homeLead": -14
+      },
+      {
+        "clock": 947,
+        "model": 0.202,
+        "nflverse": 0.1843,
+        "vegas": 0.1684,
+        "homeLead": -7
+      },
+      {
+        "clock": 941,
+        "model": 0.208,
+        "nflverse": 0.2016,
+        "vegas": 0.1809,
+        "homeLead": -7
+      },
+      {
+        "clock": 941,
+        "model": 0.2173,
+        "nflverse": 0.2277,
+        "vegas": 0.1964,
+        "homeLead": -7
+      },
+      {
+        "clock": 936,
+        "model": 0.2378,
+        "nflverse": 0.2474,
+        "vegas": 0.2151,
+        "homeLead": -7
+      },
+      {
+        "clock": 900,
+        "model": 0.1567,
+        "nflverse": 0.1651,
+        "vegas": 0.1343,
+        "homeLead": -7
+      },
+      {
+        "clock": 882,
+        "model": 0.17,
+        "nflverse": 0.1779,
+        "vegas": 0.1613,
+        "homeLead": -7
+      },
+      {
+        "clock": 875,
+        "model": 0.1746,
+        "nflverse": 0.1947,
+        "vegas": 0.1745,
+        "homeLead": -7
+      },
+      {
+        "clock": 867,
+        "model": 0.3944,
+        "nflverse": 0.3649,
+        "vegas": 0.3153,
+        "homeLead": -7
+      },
+      {
+        "clock": 822,
+        "model": 0.3989,
+        "nflverse": 0.3823,
+        "vegas": 0.343,
+        "homeLead": -7
+      },
+      {
+        "clock": 803,
+        "model": 0.4143,
+        "nflverse": 0.3546,
+        "vegas": 0.3425,
+        "homeLead": -7
+      },
+      {
+        "clock": 763,
+        "model": 0.4176,
+        "nflverse": 0.3891,
+        "vegas": 0.3574,
+        "homeLead": -7
+      },
+      {
+        "clock": 726,
+        "model": 0.3757,
+        "nflverse": 0.3328,
+        "vegas": 0.3116,
+        "homeLead": -7
+      },
+      {
+        "clock": 719,
+        "model": 0.4613,
+        "nflverse": 0.5021,
+        "vegas": 0.3983,
+        "homeLead": 0
+      },
+      {
+        "clock": 685,
+        "model": 0.4624,
+        "nflverse": 0.5209,
+        "vegas": 0.4088,
+        "homeLead": 0
+      },
+      {
+        "clock": 648,
+        "model": 0.4886,
+        "nflverse": 0.5571,
+        "vegas": 0.4243,
+        "homeLead": 0
+      },
+      {
+        "clock": 618,
+        "model": 0.5532,
+        "nflverse": 0.6022,
+        "vegas": 0.4702,
+        "homeLead": 0
+      },
+      {
+        "clock": 609,
+        "model": 0.5499,
+        "nflverse": 0.5592,
+        "vegas": 0.5083,
+        "homeLead": 0
+      },
+      {
+        "clock": 569,
+        "model": 0.5559,
+        "nflverse": 0.5761,
+        "vegas": 0.5235,
+        "homeLead": 0
+      },
+      {
+        "clock": 537,
+        "model": 0.5842,
+        "nflverse": 0.5803,
+        "vegas": 0.5342,
+        "homeLead": 0
+      },
+      {
+        "clock": 503,
+        "model": 0.5876,
+        "nflverse": 0.6109,
+        "vegas": 0.5693,
+        "homeLead": 0
+      },
+      {
+        "clock": 465,
+        "model": 0.6391,
+        "nflverse": 0.6122,
+        "vegas": 0.594,
+        "homeLead": 0
+      },
+      {
+        "clock": 419,
+        "model": 0.6283,
+        "nflverse": 0.5627,
+        "vegas": 0.5515,
+        "homeLead": 0
+      },
+      {
+        "clock": 380,
+        "model": 0.6081,
+        "nflverse": 0.5079,
+        "vegas": 0.5397,
+        "homeLead": 0
+      },
+      {
+        "clock": 344,
+        "model": 0.7236,
+        "nflverse": 0.7012,
+        "vegas": 0.6936,
+        "homeLead": 0
+      },
+      {
+        "clock": 319,
+        "model": 0.7275,
+        "nflverse": 0.7508,
+        "vegas": 0.7228,
+        "homeLead": 0
+      },
+      {
+        "clock": 280,
+        "model": 0.6977,
+        "nflverse": 0.7322,
+        "vegas": 0.711,
+        "homeLead": 0
+      },
+      {
+        "clock": 237,
+        "model": 0.7942,
+        "nflverse": 0.7533,
+        "vegas": 0.7328,
+        "homeLead": 0
+      },
+      {
+        "clock": 233,
+        "model": 0.7924,
+        "nflverse": 0.7354,
+        "vegas": 0.712,
+        "homeLead": 0
+      },
+      {
+        "clock": 193,
+        "model": 0.7763,
+        "nflverse": 0.7327,
+        "vegas": 0.7322,
+        "homeLead": 0
+      },
+      {
+        "clock": 188,
+        "model": 0.7224,
+        "nflverse": 0.668,
+        "vegas": 0.6669,
+        "homeLead": 0
+      },
+      {
+        "clock": 178,
+        "model": 0.7033,
+        "nflverse": 0.7049,
+        "vegas": 0.674,
+        "homeLead": 3
+      },
+      {
+        "clock": 174,
+        "model": 0.6675,
+        "nflverse": 0.6729,
+        "vegas": 0.6338,
+        "homeLead": 3
+      },
+      {
+        "clock": 152,
+        "model": 0.6743,
+        "nflverse": 0.645,
+        "vegas": 0.6078,
+        "homeLead": 3
+      },
+      {
+        "clock": 120,
+        "model": 0.7171,
+        "nflverse": 0.6997,
+        "vegas": 0.681,
+        "homeLead": 3
+      },
+      {
+        "clock": 91,
+        "model": 0.7997,
+        "nflverse": 0.8204,
+        "vegas": 0.8093,
+        "homeLead": 3
+      },
+      {
+        "clock": 83,
+        "model": 0.8118,
+        "nflverse": 0.9422,
+        "vegas": 0.9221,
+        "homeLead": 3
+      },
+      {
+        "clock": 79,
+        "model": 0.8141,
+        "nflverse": 0.9437,
+        "vegas": 0.9172,
+        "homeLead": 3
+      },
+      {
+        "clock": 74,
+        "model": 0.8033,
+        "nflverse": 0.9384,
+        "vegas": 0.8878,
+        "homeLead": 3
+      },
+      {
+        "clock": 70,
+        "model": 0.7577,
+        "nflverse": 0.8836,
+        "vegas": 0.8274,
+        "homeLead": 3
+      },
+      {
+        "clock": 61,
+        "model": 0.7771,
+        "nflverse": 0.773,
+        "vegas": 0.7841,
+        "homeLead": 3
+      },
+      {
+        "clock": 54,
+        "model": 0.7858,
+        "nflverse": 0.8263,
+        "vegas": 0.8221,
+        "homeLead": 3
+      },
+      {
+        "clock": 48,
+        "model": 0.821,
+        "nflverse": 0.9057,
+        "vegas": 0.9364,
+        "homeLead": 3
+      },
+      {
+        "clock": 41,
+        "model": 0.8385,
+        "nflverse": 0.9326,
+        "vegas": 0.9559,
+        "homeLead": 3
+      },
+      {
+        "clock": 16,
+        "model": 0.8221,
+        "nflverse": 0.8731,
+        "vegas": 0.9558,
+        "homeLead": 3
+      },
+      {
+        "clock": 15,
+        "model": 0.8249,
+        "nflverse": 0.8777,
+        "vegas": 0.9632,
+        "homeLead": 3
+      },
+      {
+        "clock": 8,
+        "model": 0.928,
+        "nflverse": 0.9671,
+        "vegas": 0.9998,
+        "homeLead": 3
+      }
+    ]
+  },
+  "prospective": {
+    "cutoffUtc": "2026-12-25T00:00:00Z",
+    "unit": "plays",
+    "n": 0,
+    "games": 0,
+    "metrics": {
+      "logLoss": null
+    },
+    "references": {
+      "nflverse": {
+        "logLoss": null,
+        "modelLogLossSameGames": null,
+        "n": 0
+      },
+      "vegas": {
+        "logLoss": null,
+        "modelLogLossSameGames": null,
+        "n": 0
+      },
+      "formulaPrior": {
+        "logLoss": null,
+        "modelLogLossSameGames": null,
+        "n": 0
+      }
+    },
+    "vsNflverse": null,
+    "vsVegas": null,
+    "vsFormulaPrior": null,
+    "weekly": [],
+    "note": "Plays in a game are not independent, so intervals resample whole games. The sample after the freeze is a few weeks of games: it can only expose gross miscalibration, not rank close models."
+  },
+  "limitations": [
+    "Regulation plays of games with a winner, 2013 on. Left out and counted: 14 tied games, 3,890 overtime plays and the 2011 and 2012 seasons, which only fit the pre-game chance. It publishes nothing for overtime, and overtime games are labeled by the final winner.",
+    "It is beaten by nflverse's vegas_wp in every season and every time band: that model uses the betting line, ours uses only a team-strength prior. The model never uses the market as an input.",
+    "It beats nflverse's wp (no betting line) mostly early in the game, where the pre-game prior helps; in the last 10 minutes it is level with it, and in the last 2 minutes it is worse. nflverse fit wp on seasons that overlap this test.",
+    "In the last 2 minutes it underrates the team that is ahead: the 4th-quarter alerts above list where.",
+    "The pre-game chance comes from the pre-game model refit each week on earlier games only; after the freeze it is the frozen pre-game champion. That model's form was picked looking at the same 2018+ years.",
+    "Plays in a game are strongly dependent, so every interval resamples whole games, and gaps of a few thousandths show up only in the paired comparison.",
+    "It does not see injuries, who is playing quarterback or the coach's choices. Kneel-downs, spikes and no-plays count like any play, and the end-game clock enters only through the numbers in the state.",
+    "Rule and pace changes (kickoff rules in 2024 and 2025, fewer plays per game) show up in the by-season calibration.",
+    "Frozen before week 16 of 2026, after the other models: its graded sample is about 60 games, enough only to catch gross miscalibration."
+  ]
+}

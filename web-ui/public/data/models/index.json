@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T05:23:17Z",
+  "generatedAt": "2026-12-07T17:13:48Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
@@ -10,7 +10,7 @@
   "buildSha256": "62a52f12c31d",
   "prospective": {
     "cutoffUtc": "2026-11-25T00:00:00Z",
-    "rule": "Champions were frozen before the first kickoff of week 12, 2026; expected field goal joined later and was frozen before week 13, fourth-down decisions before week 15. Nothing was chosen with games played after a model's cutoff."
+    "rule": "Champions were frozen before the first kickoff of week 12, 2026; expected field goal joined later and was frozen before week 13, fourth-down decisions before week 15 and in-game win probability before week 16. Nothing was chosen with games played after a model's cutoff."
   },
   "models": [
     {
@@ -130,6 +130,30 @@
         },
         "n": 0,
         "unit": "attempts",
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "key": "wp_ingame",
+      "name": "In-game win probability",
+      "question": "Mid-game, how likely is the team with the ball to win?",
+      "champion": {
+        "version": 2,
+        "algorithm": "logit_state",
+        "paramsSha256": "f02afd8a74fe",
+        "codeSha256": "5335946a5487"
+      },
+      "cutoffUtc": "2026-12-25T00:00:00Z",
+      "headline": {
+        "metric": "logLoss",
+        "label": "Log loss since the freeze",
+        "value": null,
+        "reference": {
+          "label": "nflverse wp (no betting line)",
+          "value": null
+        },
+        "n": 0,
+        "unit": "plays",
         "lowerIsBetter": true
       }
     }

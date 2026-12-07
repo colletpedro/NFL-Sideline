@@ -1008,6 +1008,96 @@ tr.selected .mh-role {
   color: var(--text-3);
 }
 
+/* ---------------- in-game win probability ---------------- */
+
+.ig-score {
+  margin-bottom: 16px;
+}
+
+.ig-plot-col {
+  width: 28%;
+  min-width: 140px;
+}
+
+.ig-forest {
+  width: 100%;
+  height: 14px;
+  display: block;
+  overflow: visible;
+}
+
+.ig-forest-zero {
+  stroke: var(--text-3);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.4 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.ig-forest-bar {
+  stroke: var(--text-2);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.ig-forest-dot {
+  stroke: var(--text);
+  stroke-width: 8;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ig-forest.better .ig-forest-bar,
+.ig-forest.better .ig-forest-dot { stroke: var(--accent); }
+.ig-forest.worse .ig-forest-bar,
+.ig-forest.worse .ig-forest-dot { stroke: var(--red); }
+
+.ig-read {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.ig-read.better { color: var(--accent); }
+.ig-read.worse { color: var(--red); }
+
+.ig-hard th,
+.ig-hard td {
+  border-top: 1px solid var(--divider);
+}
+
+.ig-final {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--white);
+}
+
+.ig-alerts {
+  margin-top: 8px;
+}
+
+.ig-alert-title {
+  caption-side: top;
+  text-align: left;
+  padding: 16px 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+@media (max-width: 640px) {
+  .ig-plot-col {
+    min-width: 96px;
+  }
+}
+
 /* ---------------- responsive ---------------- */
 
 @media (max-width: 1080px) {

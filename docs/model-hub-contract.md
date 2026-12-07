@@ -15,6 +15,7 @@ qualquer outro par; uma mudança incompatível exige `schemaVersion: 2` e suport
 | `ep.json` | Expected points: backtest com calibração, curva em 1ª e 10 e prospectiva por semana |
 | `fg.json` | FG esperado: backtest com calibração e referência do nflverse, curva por distância, kickers da temporada e prospectiva |
 | `fourth.json` | Decisão de 4ª descida: backtest da conversão, checagem contra a realidade, tendência por temporada, mapa de decisão, tabela por time, maiores chamadas e prospectiva |
+| `wp_ingame.json` | WP dentro do jogo: backtest com comparações pareadas contra os baselines e as duas colunas do nflverse, tabela por faixa de tempo, calibração do 4º quarto com alertas, curva de um jogo real e prospectiva (< 100 KB) |
 | `fourth_games.json` | Não é um modelo: as 4ªs descidas de cada jogo já disputado da temporada publicada, para o painel da página do jogo. Sai do mesmo cálculo de `fourth.json`, em JSON compacto (< 600 KB) |
 
 Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_publish.py`).
@@ -34,7 +35,7 @@ Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_
   `reference`), `selected`, `n` e `metrics`. Opcionais: `bySeason[]` (métrica primária por temporada) e
   `calibration` (decis com `pred`, `actual`, `n`).
 - `prospective`: `cutoffUtc` (o corte do modelo: `2026-11-25T00:00:00Z` pela decisão H-D15, exceto o FG, que entrou
-  depois e tem `2026-12-04T00:00:00Z` pela H-D16, e a 4ª descida, `2026-12-18T00:00:00Z` pela H-D17; igual ao `cutoffUtc` do modelo no `index.json`), `unit`, `n`, `metrics` (inclui `hits`,
+  depois e tem `2026-12-04T00:00:00Z` pela H-D16, a 4ª descida, `2026-12-18T00:00:00Z` pela H-D17, e o WP dentro do jogo, `2026-12-25T00:00:00Z` pela H-D19; igual ao `cutoffUtc` do modelo no `index.json`), `unit`, `n`, `metrics` (inclui `hits`,
   quantos jogos o lado do modelo acertou), `references`, `weekly[]` (uma linha por semana com `n` e cada série), `note`
   e um ou mais intervalos `vs<Referência>`. WP e ratings trazem também `nWithMarket` (jogos com linha de mercado) e,
   em `references.market`, o modelo medido só nesses jogos (`modelLogLossSameGames` ou `modelRmseSameGames`); a série
@@ -80,6 +81,17 @@ semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `n
   maiores diferenças da temporada (`gameId`, `week`, `team`, `opponent`, `quarter`, `toGo`, `yardsToGoal`, `chosen`,
   `recommended`, valores, `pConvert`, `pointsLeft`). `sensitivity`: fração das recomendações que muda com a variante
   que desconta o drive seguinte (H-D18).
+- WP dentro do jogo (`wp_ingame.json`; a unidade é a jogada, as probabilidades são de quem tem a bola, salvo `example`, que
+  é do mandante). Aditivo ao `schemaVersion: 1`. `backtest.comparisons`: `model` (o champion), `games` e `rows[]` com
+  `reference`, `label`, `role` (`baseline` ou `reference`) e `logLoss`/`brier`, intervalos pareados por jogo (modelo −
+  referência; negativo = modelo melhor) das previsões walk-forward. `nflverse_wp` não usa a linha de aposta e
+  `nflverse_vegas_wp` usa; o modelo nunca usa o mercado. `backtest.bySeason[]` e `calibration` usam as chaves `model`,
+  `formulaPrior`, `nflverse`, `vegas`. `bands.rows[]` (faixas de tempo restante): `band`, `label`, `n`, `logLoss` e `ece` por série
+  e `vs` (modelo − `formulaPrior`, `nflverse`, `vegas`, `marketPrior`, como intervalos). `calibrationByBand`: decis das faixas
+  do 4º quarto e `alerts[]` (decis com |observado − previsto| > 0,03 e n >= 1.000). `example`: um jogo real da última
+  semana publicada, o de maior oscilação, com `points[]` (`clock`, `model`, `nflverse`, `vegas`, `homeLead`), tudo fora da
+  amostra. A prospectiva traz `vsNflverse`, `vsVegas` e `vsFormulaPrior`, e `references.{nflverse,vegas,formulaPrior}` medidos
+  nas mesmas jogadas; corte `2026-12-25T00:00:00Z` (H-D19, antes da semana 16). Com `n = 0` os valores são `null`.
 - `fourth_games.json` (sem `key`, `champion` nem `prospective`; só os campos comuns mais): `season` e `throughWeek`
   (iguais a `fourth.json.teams`) e `games`, mapa de `gameId` do nflverse (o mesmo id das páginas `/game/:id`) para a
   lista das 4ªs descidas na ordem do jogo (`play_id`). Cada jogada: `quarter` (5 = prorrogação), `clock` (segundos

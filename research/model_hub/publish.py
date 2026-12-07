@@ -1,5 +1,5 @@
-"""Exporter público do hub de modelos (ADR-013): grava `index.json`, `wp_pregame.json`, `ratings.json`, `ep.json` e
-`fg.json` e `fourth.json`.
+"""Exporter público do hub de modelos (ADR-013): grava `index.json`, `wp_pregame.json`, `ratings.json`, `ep.json`,
+`fg.json`, `fourth.json` e `wp_ingame.json` (mais `fourth_games.json`, que não é um modelo).
 
 Contrato: `docs/model-hub-contract.md` (`contract: "model-hub"`, `schemaVersion: 1`, independente dos snapshots).
 Lê só o feature store, os champions e o backtest de origem de cada champion no MLflow local; sem rede, banco ou Gemini.
@@ -30,9 +30,9 @@ import prospective as PR
 SCHEMA_VERSION = 1
 CONTRACT = "model-hub"
 FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json", "fourth.json",
-         "fourth_games.json")
+         "fourth_games.json", "wp_ingame.json")
 COMPACT_FILES = ("fourth_games.json",)
-MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg", "fourth")
+MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg", "fourth", "wp_ingame")
 BOOTSTRAP_B = 2000
 BOOTSTRAP_SEED = 20261125
 DIGITS = 6
@@ -719,6 +719,206 @@ def fourth_section(build_id, home) -> tuple[dict, dict, dict]:
     return detail, head, fourth_games_section(dec, season)
 
 
+# ------------------------------------------------------------------ WP dentro do jogo
+
+WPI_LABELS = {"logit_state": "Logistic, full game state", "logit_score_time": "Logistic, score and clock",
+              "gbm_state_mono": "Boosted trees, monotone", "gbm_state_free": "Boosted trees, unconstrained",
+              "prior_only": "Pre-game chance only", "formula": "Score and clock formula",
+              "formula_prior": "Score and clock formula + pre-game chance",
+              "market_prior": "Formula with the closing moneyline",
+              "nflverse_wp": "nflverse wp (no betting line)", "nflverse_vegas_wp": "nflverse vegas_wp (with betting line)"}
+WPI_BAND_TEXT = {">2700": "Over 45 min left", "1800-2700": "30 to 45 min", "900-1800": "15 to 30 min",
+                 "600-900": "10 to 15 min", "300-600": "5 to 10 min", "120-300": "2 to 5 min", "<=120": "Last 2 min"}
+WPI_BAND_MODELS = {"logit_state": "model", "formula_prior": "formulaPrior", "nflverse_wp": "nflverse",
+                   "nflverse_vegas_wp": "vegas", "market_prior": "marketPrior"}
+WPI_REFERENCES = ("prior_only", "formula", "formula_prior", "market_prior", "nflverse_wp", "nflverse_vegas_wp")
+WPI_FOURTH_QUARTER_BANDS = ("600-900", "300-600", "120-300", "<=120")
+WPI_NFLVERSE_NOTE = ("nflverse's wp does not use the betting line, but nflverse fit it on seasons that overlap this test; "
+                      "its vegas_wp is the same model with the point spread as an input.")
+WPI_SAMPLE_NOTE = ("Plays in a game are not independent, so intervals resample whole games. The sample after the freeze "
+                   "is a few weeks of games: it can only expose gross miscalibration, not rank close models.")
+
+
+def _wpi_interval(d: dict) -> dict:
+    """Intervalo do bootstrap de `design_selection.json` (point/lo/hi/games) no formato público."""
+    return {"diff": _r(d["point"], 4), "lo": _r(d["lo"], 4), "hi": _r(d["hi"], 4), "resamples": BOOTSTRAP_B,
+            "clusters": int(d["games"])}
+
+
+def ingame_prospective(post: pd.DataFrame, p, cutoff: str) -> dict:
+    """Champion congelado nas jogadas de jogos com kickoff >= corte (`post`, `p` alinhados). Referências nas MESMAS jogadas:
+    `wp` e `vegas_wp` do nflverse (linhas sem valor ficam de fora da comparação) e a fórmula com o prior. Vazio é válido."""
+    from models import wp_ingame as WI
+    n = int(len(post))
+    post = post.reset_index(drop=True)
+    p = np.asarray(p, dtype="float64")
+    y = post["won"].to_numpy(dtype="float64")
+    post["ll_model"] = binary_log_loss(y, p) if n else np.array([])
+    refs = {"nflverse": post["nflverse_wp"].to_numpy(dtype="float64") if n else np.array([]),
+            "vegas": post["nflverse_vegas_wp"].to_numpy(dtype="float64") if n else np.array([]),
+            "formulaPrior": WI.FormulaPrior().fit(post).predict(post) if n else np.array([])}
+    refs_out, intervals = {}, {}
+    for name, q in refs.items():
+        ok = np.isfinite(q)
+        post[f"ll_{name}"] = np.where(ok, binary_log_loss(y, np.where(ok, q, 0.5)), np.nan) if n else np.array([])
+        post[f"ll_model_{name}"] = post["ll_model"].where(ok) if n else np.array([])
+        sub = post[ok]
+        refs_out[name] = {"logLoss": _r(sub[f"ll_{name}"].mean()) if len(sub) else None,
+                          "modelLogLossSameGames": _r(sub["ll_model"].mean()) if len(sub) else None, "n": int(len(sub))}
+        intervals[name] = cluster_bootstrap(sub["ll_model"], sub[f"ll_{name}"], sub["game_id"]) if len(sub) else None
+    return {
+        "cutoffUtc": cutoff, "unit": "plays", "n": n, "games": int(post["game_id"].nunique()) if n else 0,
+        "metrics": {"logLoss": _r(post["ll_model"].mean()) if n else None},
+        "references": refs_out,
+        "vsNflverse": intervals["nflverse"], "vsVegas": intervals["vegas"], "vsFormulaPrior": intervals["formulaPrior"],
+        "weekly": weekly(post, {"model": "ll_model", "modelSameGames": "ll_model_nflverse", "nflverse": "ll_nflverse",
+                                "vegas": "ll_vegas", "formulaPrior": "ll_formulaPrior"}) if n else [],
+        "note": WPI_SAMPLE_NOTE}
+
+
+def ingame_example(plays: pd.DataFrame, games: pd.DataFrame, season: int, week: int) -> dict | None:
+    """Curva de chance de vitória do mandante em UM jogo real da última semana publicada: o de maior oscilação do modelo
+    (máximo − mínimo de P(mandante vence)), entre os que terminaram a favor do lado que o modelo dava como favorito no
+    último lance de regulação (descarta quase todo jogo que foi à prorrogação). Previsões sempre fora da amostra."""
+    cur = plays[(plays["season"] == season) & (plays["week"] == week)]
+    cur = cur[cur["p_source"] != "champion_in_sample"]
+    gm = games.set_index("game_id")
+    best = None
+    for gid, g in cur.groupby("game_id", sort=True):
+        if gid not in gm.index or not bool(gm.loc[gid, "completed"]) or bool(gm.loc[gid, "tie"]):
+            continue
+        g = g.sort_values("play_id")
+        home_won = bool(gm.loc[gid, "home_score"] > gm.loc[gid, "away_score"])
+        if (g["p_home"].iloc[-1] > 0.5) != home_won:
+            continue
+        swing = float(g["p_home"].max() - g["p_home"].min())
+        if best is None or swing > best[0]:
+            best = (swing, gid, g)
+    if best is None:
+        return None
+    _, gid, g = best
+    row = gm.loc[gid]
+    g = g.assign(vegas_home=np.where(g["pos_is_home"] == 1.0, g["nflverse_vegas_wp"], 1 - g["nflverse_vegas_wp"]),
+                 wp_home=np.where(g["pos_is_home"] == 1.0, g["nflverse_wp"], 1 - g["nflverse_wp"]),
+                 lead_home=np.where(g["pos_is_home"] == 1.0, g["score_differential"], -g["score_differential"]))
+    return {"gameId": gid, "season": int(season), "week": int(week), "kickoffUtc": _iso(row["kickoff_utc"]),
+            "home": row["home_team"], "away": row["away_team"], "homeScore": int(row["home_score"]),
+            "awayScore": int(row["away_score"]),
+            "selection": ("The game of the latest published week where the model's home win chance swung the most. "
+                          "Every probability is out of sample: the model had not seen this game when it was fitted."),
+            "points": [{"clock": int(round(r.game_seconds_remaining)), "model": _r(r.p_home, 4), "nflverse": _r(r.wp_home, 4),
+                        "vegas": _r(r.vegas_home, 4), "homeLead": int(r.lead_home)} for r in g.itertuples()]}
+
+
+def ingame_section(build_id, home) -> tuple[dict, dict]:
+    from models import wp_ingame as WI
+    mv, champ = champion_info(WI.EXP_KEY)
+    selected = params_selected(mv)
+    src = mv.tags["source_run_id"]
+    client = MlflowClient()
+    ds = _artifact_json(client, src, "design_selection.json")
+    cmp_ = ds["comparisons"]
+    if cmp_["model"] != selected:
+        raise PublishError(f"WP no jogo: comparações do backtest são de {cmp_['model']}, o champion é {selected}")
+    df, info = WI.load_rows(build_id, home)
+    from models import wp_pregame as WP
+    allg, _ginfo = WP.load_games(build_id, home)
+    cutoff = PR.cutoff_for(WI.MODEL_KEY)
+    params, _mv = WI.champion_params()
+    mdf = WI.modeled(df)
+    oos = WI.oos_predictions(src, selected, mdf)
+    plays = WI.plays_with_p(df, params, oos, cutoff)
+
+    post_mask = PR.after_cutoff(df["kickoff_utc"], cutoff).to_numpy()
+    post = df[post_mask].reset_index(drop=True)
+    p_post = plays.loc[post_mask, "p_pos"].to_numpy()
+    prospective = ingame_prospective(post, p_post, cutoff)
+
+    pooled = [{"reference": name, "label": WPI_LABELS[name], "role": "baseline" if name in WI.BASELINES else "reference",
+               "logLoss": _wpi_interval(cmp_["pooled"][name]["log_loss"]), "brier": _wpi_interval(cmp_["pooled"][name]["brier"])}
+              for name in WPI_REFERENCES]
+    games_n = int(ds["test_games"])
+    band_art = {name: {r["band"]: r for r in _artifact_json(client, src, f"extras/{name}/by_time_band.json")["rows"]}
+                for name in WPI_BAND_MODELS}
+    bands = []
+    for label, lo, hi in WI.BANDS:
+        row = band_art["logit_state"][label]
+        bands.append({
+            "band": label, "label": WPI_BAND_TEXT[label], "fromExclusive": lo, "toInclusive": hi, "n": int(row["n"]),
+            "logLoss": {key: _r(band_art[name][label]["log_loss"], 4) for name, key in WPI_BAND_MODELS.items()},
+            "ece": {key: _r(band_art[name][label]["ece"], 4) for name, key in WPI_BAND_MODELS.items()
+                    if name in ("logit_state", "nflverse_wp", "nflverse_vegas_wp")},
+            "vs": {key: _wpi_interval(cmp_["by_band"][name][label]["log_loss"])
+                   for name, key in (("formula_prior", "formulaPrior"), ("nflverse_wp", "nflverse"),
+                                     ("nflverse_vegas_wp", "vegas"), ("market_prior", "marketPrior"))}})
+    cal_band = _artifact_json(client, src, "extras/logit_state/calibration_by_band.json")
+    cal_bands = [{"band": b["band"], "label": WPI_BAND_TEXT[b["band"]],
+                  "points": [{"pred": _r(r["pred_mean"], 4), "actual": _r(r["actual_mean"], 4), "n": int(r["n"])}
+                             for r in b["rows"]]}
+                 for b in cal_band["bands"] if b["band"] in WPI_FOURTH_QUARTER_BANDS]
+    alerts = [{"band": a["band"], "label": WPI_BAND_TEXT[a["band"]], "decile": int(a["decile"]), "n": int(a["n"]),
+               "pred": _r(a["pred_mean"], 4), "actual": _r(a["actual_mean"], 4), "diff": _r(a["diff"], 4)}
+              for a in cal_band["alerts"]]
+
+    last = int(df.loc[df["season"] == df["season"].max(), "week"].max())
+    example = ingame_example(plays.assign(pos_is_home=df["pos_is_home"].to_numpy(), nflverse_wp=df["nflverse_wp"].to_numpy(),
+                                          nflverse_vegas_wp=df["nflverse_vegas_wp"].to_numpy()),
+                             allg, int(df["season"].max()), last)
+
+    detail = {"key": "wp_ingame", "name": "In-game win probability",
+              "question": "Mid-game, how likely is the team with the ball to win?",
+              "summary": ("A logistic regression on the state of the game before each snap: the score margin and the time "
+                          "left (scaled by how likely a lead is to hold), field position, down and distance, timeouts and "
+                          "home field, plus the team's pre-game win chance from the pre-game model. It never sees the "
+                          "betting line: that is the point of the comparison with nflverse's two models. It grades finished "
+                          "games and draws their win-probability curves; it does not forecast games."),
+              "target": "Team with the ball wins the game (regulation plays; ties excluded)", "champion": champ,
+              "backtest": {**backtest_section(mv, ["log_loss", "brier", "ece", "auc"],
+                                              "Lowest pooled log loss among candidates that pass a monotonicity check (more "
+                                              "lead or a stronger pre-game chance never lowers the win chance), required to beat "
+                                              "the best baseline. If boosted trees win by under 0.001 and the paired interval "
+                                              "includes zero, the logistic wins. Fixed before the backtest; nflverse's two "
+                                              "models and the closing-moneyline formula are references outside the rule.",
+                                              WPI_LABELS),
+                           "bySeason": by_season(mv, {selected: "model", "formula_prior": "formulaPrior",
+                                                      "nflverse_wp": "nflverse", "nflverse_vegas_wp": "vegas"}, "log_loss"),
+                           "calibration": calibration(mv, {selected: "model", "nflverse_wp": "nflverse",
+                                                           "nflverse_vegas_wp": "vegas"}, "calibration.json"),
+                           "comparisons": {"model": selected, "unit": "log loss and Brier per play, model minus reference; "
+                                                                      "negative means the model is better",
+                                           "games": games_n, "rows": pooled, "note": WPI_NFLVERSE_NOTE}},
+              "bands": {"unit": "log loss per play by time left in the game, 2018 on", "rows": bands},
+              "calibrationByBand": {"alertRule": ("Last 15 minutes: observed minus predicted beyond 3 percentage points in a "
+                                                  "decile of at least 1,000 plays"),
+                                    "decilesChecked": 10 * len(cal_bands), "bands": cal_bands, "alerts": alerts},
+              "example": example, "prospective": prospective,
+              "limitations": [
+                  f"Regulation plays of games with a winner, 2013 on. Left out and counted: {info['tie_games']} tied games, "
+                  f"{info['overtime_plays']:,} overtime plays and the 2011 and 2012 seasons, which only fit the pre-game "
+                  "chance. It publishes nothing for overtime, and overtime games are labeled by the final winner.",
+                  "It is beaten by nflverse's vegas_wp in every season and every time band: that model uses the betting "
+                  "line, ours uses only a team-strength prior. The model never uses the market as an input.",
+                  "It beats nflverse's wp (no betting line) mostly early in the game, where the pre-game prior helps; "
+                  "in the last 10 minutes it is level with it, and in the last 2 minutes it is worse. nflverse fit wp "
+                  "on seasons that overlap this test.",
+                  "In the last 2 minutes it underrates the team that is ahead: the 4th-quarter alerts above list where.",
+                  "The pre-game chance comes from the pre-game model refit each week on earlier games only; after the "
+                  "freeze it is the frozen pre-game champion. That model's form was picked looking at the same 2018+ years.",
+                  "Plays in a game are strongly dependent, so every interval resamples whole games, and gaps of a few "
+                  "thousandths show up only in the paired comparison.",
+                  "It does not see injuries, who is playing quarterback or the coach's choices. Kneel-downs, spikes and "
+                  "no-plays count like any play, and the end-game clock enters only through the numbers in the state.",
+                  "Rule and pace changes (kickoff rules in 2024 and 2025, fewer plays per game) show up in the by-season "
+                  "calibration.",
+                  "Frozen before week 16 of 2026, after the other models: its graded sample is about 60 games, enough "
+                  "only to catch gross miscalibration."]}
+    ref = prospective["references"]["nflverse"]
+    head = {"metric": "logLoss", "label": "Log loss since the freeze", "value": ref["modelLogLossSameGames"],
+            "reference": {"label": "nflverse wp (no betting line)", "value": ref["logLoss"]},
+            "n": prospective["n"], "unit": "plays", "lowerIsBetter": True}
+    return detail, head
+
+
 # ------------------------------------------------------------------ montagem e escrita
 
 def build_payloads(build_id=None, home=None) -> dict:
@@ -741,7 +941,8 @@ def build_payloads(build_id=None, home=None) -> dict:
     ep, ep_head = ep_section(build_id, home)
     fg, fg_head = fg_section(build_id, home)
     fo, fo_head, fo_games = fourth_section(build_id, home)
-    sections = ((wp, wp_head), (rt, rt_head), (ep, ep_head), (fg, fg_head), (fo, fo_head))
+    wi, wi_head = ingame_section(build_id, home)
+    sections = ((wp, wp_head), (rt, rt_head), (ep, ep_head), (fg, fg_head), (fo, fo_head), (wi, wi_head))
     common = {"contract": CONTRACT, "schemaVersion": SCHEMA_VERSION, "dataThrough": through,
               "buildSha256": _short(build_id)}
     out = {f"{d['key']}.json": {**common, **d} for d, _h in sections}
@@ -750,8 +951,8 @@ def build_payloads(build_id=None, home=None) -> dict:
         **common,
         "prospective": {"cutoffUtc": PR.CUTOFF_UTC,
                         "rule": ("Champions were frozen before the first kickoff of week 12, 2026; expected field goal "
-                                 "joined later and was frozen before week 13, fourth-down decisions before week 15. "
-                                 "Nothing was chosen with games played after a model's cutoff.")},
+                                 "joined later and was frozen before week 13, fourth-down decisions before week 15 and in-game "
+                                 "win probability before week 16. Nothing was chosen with games played after a model's cutoff.")},
         "models": [{"key": d["key"], "name": d["name"], "question": d["question"], "champion": d["champion"],
                     "cutoffUtc": d["prospective"]["cutoffUtc"], "headline": h} for d, h in sections]}
     return out

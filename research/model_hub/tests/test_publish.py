@@ -103,7 +103,7 @@ def test_published_files_follow_contract():
         assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", d["generatedAt"])
         assert set(d["dataThrough"]) == {"season", "week", "lastGameUtc"}
     keys = [m["key"] for m in files["index.json"]["models"]]
-    assert keys == list(P.MODEL_ORDER) == ["wp_pregame", "ratings", "ep", "fg", "fourth"]
+    assert keys == list(P.MODEL_ORDER) == ["wp_pregame", "ratings", "ep", "fg", "fourth", "wp_ingame"]
     assert files["index.json"]["prospective"]["cutoffUtc"] == "2026-11-25T00:00:00Z"
     for m in files["index.json"]["models"]:
         detail = files[f"{m['key']}.json"]
@@ -111,6 +111,7 @@ def test_published_files_follow_contract():
         assert detail["prospective"]["n"] == m["headline"]["n"]
         assert detail["prospective"]["cutoffUtc"] == m["cutoffUtc"] == P.PR.cutoff_for(m["key"])
     assert files["fg.json"]["prospective"]["cutoffUtc"] == "2026-12-04T00:00:00Z"  # H-D16
+    assert files["wp_ingame.json"]["prospective"]["cutoffUtc"] == "2026-12-25T00:00:00Z"  # H-D19
 
 
 def test_published_intervals_bracket_point_estimates():
@@ -269,3 +270,86 @@ def test_published_fourth_games_are_consistent():
             assert (p["converted"] is None) == (p["chosen"] != "go")
             assert isinstance(p["close"], bool) and isinstance(p["late"], bool)
     assert sum(len(v) for v in fg["games"].values()) > 1000
+
+
+# ------------------------------------------------------------------ WP dentro do jogo
+
+def _ingame_frame(n_games=3, per=4):
+    import pandas as pd
+    rng = np.random.default_rng(3)
+    rows = []
+    for g in range(n_games):
+        for i in range(per):
+            rows.append({"game_id": f"g{g}", "play_id": i, "season": 2026, "week": 16 + g % 2, "won": float(g % 2),
+                         "nflverse_wp": float(rng.uniform(0.2, 0.8)), "nflverse_vegas_wp": float(rng.uniform(0.2, 0.8)),
+                         "prior_logit": 0.1, "game_seconds_remaining": 1800.0 - 100 * i, "score_differential": 3.0,
+                         "half_seconds_remaining": 900.0 - 100 * i, "yardline_100": 50.0, "down": 1.0, "ydstogo": 10.0,
+                         "goal_to_go": 0.0, "posteam_timeouts_remaining": 3.0, "defteam_timeouts_remaining": 3.0,
+                         "posteam_home_field": 1.0})
+    return pd.DataFrame(rows)
+
+
+def test_ingame_prospective_is_empty_without_games():
+    import pandas as pd
+    out = P.ingame_prospective(_ingame_frame().iloc[0:0], np.array([]), "2026-12-25T00:00:00Z")
+    assert out["n"] == 0 and out["games"] == 0 and out["weekly"] == []
+    assert out["metrics"]["logLoss"] is None and out["vsNflverse"] is None and out["vsVegas"] is None
+    assert out["references"]["nflverse"] == {"logLoss": None, "modelLogLossSameGames": None, "n": 0}
+
+
+def test_ingame_prospective_compares_the_same_plays_and_skips_missing_references():
+    f = _ingame_frame()
+    f.loc[0, "nflverse_vegas_wp"] = np.nan
+    p = np.full(len(f), 0.6)
+    out = P.ingame_prospective(f, p, "2026-12-25T00:00:00Z")
+    assert out["n"] == 12 and out["games"] == 3
+    assert out["references"]["nflverse"]["n"] == 12 and out["references"]["vegas"]["n"] == 11
+    y = f["won"].to_numpy()
+    want = float(P.binary_log_loss(y, p).mean())
+    assert out["metrics"]["logLoss"] == pytest.approx(want, abs=1e-6)
+    assert out["references"]["nflverse"]["modelLogLossSameGames"] == pytest.approx(want, abs=1e-6)
+    ref = float(P.binary_log_loss(y, f["nflverse_wp"]).mean())
+    assert out["vsNflverse"]["diff"] == pytest.approx(want - ref, abs=1e-6)
+    assert out["vsNflverse"]["lo"] <= out["vsNflverse"]["diff"] <= out["vsNflverse"]["hi"] and out["vsNflverse"]["clusters"] == 3
+    assert out["weekly"][0]["week"] == 16 and sum(w["n"] for w in out["weekly"]) == 12
+
+
+def test_published_ingame_is_consistent_and_honest():
+    d = _published()["wp_ingame.json"]
+    assert d["key"] == "wp_ingame" and d["backtest"]["selected"] == d["champion"]["algorithm"] == d["backtest"]["comparisons"]["model"]
+    assert PUBLISHED.joinpath("wp_ingame.json").stat().st_size < 100_000
+    rows = {r["reference"]: r for r in d["backtest"]["comparisons"]["rows"]}
+    assert set(rows) == set(P.WPI_REFERENCES)
+    for r in rows.values():
+        for ci in (r["logLoss"], r["brier"]):
+            assert ci["lo"] <= ci["diff"] <= ci["hi"]
+    # as frases da página dependem destes fatos: bate baselines e o wp do nflverse, perde para o vegas_wp
+    for name in ("prior_only", "formula", "formula_prior", "nflverse_wp"):
+        assert rows[name]["logLoss"]["hi"] < 0, name
+    assert rows["nflverse_vegas_wp"]["logLoss"]["lo"] > 0
+    assert all(b["vs"]["vegas"]["lo"] > 0 for b in d["bands"]["rows"])
+    assert all(s["model"] > s["vegas"] for s in d["backtest"]["bySeason"])
+    assert all(s["model"] < s["nflverse"] for s in d["backtest"]["bySeason"][:5])
+    early = [b for b in d["bands"]["rows"] if b["band"] in (">2700", "1800-2700", "900-1800")]
+    assert all(b["vs"]["nflverse"]["hi"] < 0 for b in early)
+    assert sum(b["n"] for b in d["bands"]["rows"]) == next(r["n"] for r in d["backtest"]["rows"] if r["selected"])
+    for b in d["bands"]["rows"]:
+        for ci in b["vs"].values():
+            assert ci["lo"] <= ci["diff"] <= ci["hi"]
+    cal = d["calibrationByBand"]
+    assert cal["decilesChecked"] == 10 * len(cal["bands"]) == 40
+    for a in cal["alerts"]:
+        assert abs(a["actual"] - a["pred"]) > 0.03 - 1e-3 and a["n"] >= 1000 and a["diff"] == pytest.approx(a["actual"] - a["pred"], abs=2e-3)
+    assert d["prospective"]["cutoffUtc"] == "2026-12-25T00:00:00Z" == P.PR.cutoff_for("wp_ingame")
+
+
+def test_published_ingame_example_is_a_real_ordered_game():
+    d = _published()["wp_ingame.json"]
+    e = d["example"]
+    assert re.fullmatch(r"\d{4}_\d\d_[A-Z]+_[A-Z]+", e["gameId"]) and e["season"] == d["dataThrough"]["season"]
+    assert e["week"] == d["dataThrough"]["week"] and e["gameId"].split("_")[2:] == [e["away"], e["home"]]
+    clocks = [p["clock"] for p in e["points"]]
+    assert clocks == sorted(clocks, reverse=True) and clocks[0] >= 3500 and len(clocks) > 50
+    for p in e["points"]:
+        assert all(p[k] is None or 0 <= p[k] <= 1 for k in ("model", "nflverse", "vegas"))
+    assert (e["points"][-1]["model"] > 0.5) == (e["homeScore"] > e["awayScore"])

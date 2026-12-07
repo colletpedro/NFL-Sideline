@@ -32,6 +32,12 @@ const SERIES_COLORS: Record<string, string> = {
   distance: "#9aa0a8",
   league: "#6b7280",
   table: "#9aa0a8",
+  formulaPrior: "#9aa0a8",
+  vegas: "#ff9f43",
+  band1: "#7aa2ff",
+  band2: "#d7ff3f",
+  band3: "#ff9f43",
+  band4: "#ff4d4d",
 };
 
 export function Section({ id, kicker, title, children, aside }: {
@@ -115,12 +121,12 @@ export function IntervalPlot({ ci, label, unit, digits = 3 }: {
 
 const ROLE_LABEL = { candidate: "Candidate", reference: "Reference", baseline: "Baseline" } as const;
 const METRIC_LABEL: Record<string, string> = {
-  log_loss: "Log loss", brier: "Brier", accuracy: "Accuracy", auc: "AUC", rmse: "RMSE", mae: "MAE",
+  log_loss: "Log loss", brier: "Brier", ece: "ECE", accuracy: "Accuracy", auc: "AUC", rmse: "RMSE", mae: "MAE",
   winner_acc: "Winner acc.", ep_mae: "EP MAE", ep_bias: "EP bias",
 };
 
 export function BacktestTable({ backtest }: { backtest: Backtest }) {
-  const lower = new Set(["log_loss", "brier", "rmse", "mae", "ep_mae"]);
+  const lower = new Set(["log_loss", "brier", "ece", "rmse", "mae", "ep_mae"]);
   return (
     <div className="mh-table-wrap">
       <table className="mh-table">
