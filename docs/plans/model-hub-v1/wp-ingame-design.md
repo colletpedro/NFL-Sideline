@@ -1,6 +1,6 @@
 # Desenho: chance de vitória dentro do jogo (`hub-wp-ingame`)
 
-Status: **rascunho para aprovação do dono, nada treinado.** Os números abaixo vêm do build atual do hub (`62a52f12…`,
+Status: **aprovado pelo dono em 07/12/2026** (H-D19, corte antes da semana 16, `2026-12-25T00:00:00Z`). Nada treinado na aprovação. Os números abaixo vêm do build atual do hub (`62a52f12…`,
 dados de 2011 até a semana 12 de 2026, consulta em 07/12/2026) e foram medidos só para dimensionar o desenho; nenhum
 modelo foi ajustado. As medições estão em scripts descartáveis (`m1.py` a `m5.py` em
 `/private/tmp/claude-501/-Users-pedrocollet-Downloads-NFL-Sideline/043d3d47-cd77-4b42-8e90-6a852ca742c8/scratchpad/wp-ingame/`),
