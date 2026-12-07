@@ -29,7 +29,7 @@ Estimar, para cada jogada de scrimmage de um jogo JÁ ENCERRADO, a chance de o t
 | s2025 | (2024, 99), desde 2013 | [2025] (temporadas) |
 | s2026 | (2025, 99), desde 2013 | [2026] (temporadas) |
 
-Execuções filhas registradas: 81. Métricas agregadas são *pooled*: previsões de todos os splits concatenadas e a métrica calculada uma vez.
+Execuções filhas registradas: 90. Métricas agregadas são *pooled*: previsões de todos os splits concatenadas e a métrica calculada uma vez.
 
 ## Resultados (pooled)
 
@@ -39,6 +39,7 @@ Execuções filhas registradas: 81. Métricas agregadas são *pooled*: previsõe
 | `formula_prior` | baseline | 349407 | 0.50271 | 0.16064 | 0.04982 | 0.85182 | 0.49898 |
 | `prior_only` | baseline | 349407 | 0.63467 | 0.22216 | 0.02032 | 0.69230 | 0.63323 |
 | `market_prior` | reference (fora da regra) | 349407 | 0.49170 | 0.15587 | 0.04950 | 0.85990 | 0.48763 |
+| `nflverse_vegas_wp` | reference (fora da regra) | 349407 | 0.44457 | 0.14740 | 0.00572 | 0.86959 | 0.44172 |
 | `nflverse_wp` | reference (fora da regra) | 349407 | 0.48368 | 0.16339 | 0.00833 | 0.83867 | 0.48120 |
 | `gbm_state_free` | candidate | 349407 | 0.46635 | 0.15583 | 0.00889 | 0.85441 | 0.46399 |
 | `gbm_state_mono` | candidate | 349407 | 0.46367 | 0.15464 | 0.01088 | 0.85674 | 0.46118 |
@@ -53,12 +54,12 @@ Execuções filhas registradas: 81. Métricas agregadas são *pooled*: previsõe
 
 ## Versões
 
-- git_commit: `cec676e9b983b1bc826cde266ab70473b1f80fe9` (git_dirty: true)
+- git_commit: `a96d180e05d6cd09b91952cd59179b73e6eabf73` (git_dirty: false)
 - harness_version: `0.2.0`
-- model_code_sha256: `1fa4b63344119c0e40f836af943486595d704a82227e95917c81abd998965125`
-- config_sha256: `4ebe800eeecefb242c763e5569156770229a228590f24887a3e273a5b9edda3a`
+- model_code_sha256: `f17c8c350594581d1c2c9c211ad9e918cb1b92cd88365bbadbc2761091f759e3`
+- config_sha256: `4eaf867ff29ba4d4c649826a53ac96fe1d97e6154a1330080d10912808346505`
 - seed: 0
-- Execução pai MLflow: `f32dd123b2d048ad85c8e556e47cc81c`
+- Execução pai MLflow: `aa3113239e0b4ce8a2e033ad6292836d`
 
 ## Contagens dos dados
 
@@ -78,7 +79,8 @@ Execuções filhas registradas: 81. Métricas agregadas são *pooled*: previsõe
 | `logit_score_time` | candidate | `{"C": 1.0, "down": "indicadores de 2ª, 3ª e 4ª (1ª é a base)", "fit_intercept": true, "kind": "logit", "late_suffix": "termo × (1 − τ)", "max_iter": 2000, "rows": "1 jogada, peso 1", "scaling": "média e desvio-padrão do treino", "terms": ["z", "score_differential", "prior_sqrt_tau", "posteam_home_field"]}` |
 | `logit_state` | candidate | `{"C": 1.0, "down": "indicadores de 2ª, 3ª e 4ª (1ª é a base)", "fit_intercept": true, "kind": "logit", "late_suffix": "termo × (1 − τ)", "max_iter": 2000, "rows": "1 jogada, peso 1", "scaling": "média e desvio-padrão do treino", "terms": ["z", "score_differential", "prior_sqrt_tau", "posteam_home_field", "yardline_100", "log_ydstogo", "goal_to_go", "down_2", "down_3", "down_4", "posteam_timeouts_remaining", "defteam_timeouts_remaining", "yardline_100*late", "log_ydstogo*late", "goal_to_go*late", "down_2*late", "down_3*late", "down_4*late", "posteam_timeouts_remaining*late", "defteam_timeouts_remaining*late"]}` |
 | `market_prior` | reference | `{"fits": "nada", "kind": "formula_prior", "prior": "probabilidade justa do moneyline de fechamento", "sigma": 13.5}` |
-| `nflverse_wp` | reference | `{"fits": "nada", "note": "dentro da amostra do nflverse", "source": "coluna `wp` de `plays` (nflverse)"}` |
+| `nflverse_vegas_wp` | reference | `{"fits": "nada", "note": "usa a linha de aposta", "source": "coluna `vegas_wp` de `pbp` (nflverse)"}` |
+| `nflverse_wp` | reference | `{"fits": "nada", "note": "não usa a linha de aposta; modelo ajustado pelo nflverse", "source": "coluna `wp` de `plays` (nflverse)"}` |
 
 ## Regra de seleção do desenho (H-D19) e decisão
 
@@ -112,51 +114,52 @@ Diferença (modelo − outro) do log loss e do Brier pooled por jogada; negativa
 | `formula` | -0.0669 [-0.0767; -0.0566] | -0.0175 [-0.0208; -0.0141] |
 | `formula_prior` | -0.0411 [-0.0483; -0.0342] | -0.0066 [-0.0075; -0.0057] |
 | `nflverse_wp` (referência, fora da regra) | -0.0221 [-0.0299; -0.0142] | -0.0093 [-0.0125; -0.0061] |
+| `nflverse_vegas_wp` (referência, fora da regra) | +0.0170 [+0.0124; +0.0215] | +0.0066 [+0.0048; +0.0085] |
 | `market_prior` (referência, fora da regra) | -0.0301 [-0.0387; -0.0220] | -0.0018 [-0.0036; +0.0000] |
 
 Custo da restrição monotônica (`gbm_state_free` − `gbm_state_mono`): +0.0027 [-0.0000; +0.0057]. Estado e jogada (`logit_state` − `logit_score_time`): -0.0059 [-0.0066; -0.0053].
 
 ## Por temporada de teste
 
-| temporada | jogos | taxa de vitória da posse | `logit_state` previsto | `logit_state` log loss | `logit_state` brier | `formula_prior` previsto | `formula_prior` log loss | `formula_prior` brier | `nflverse_wp` previsto | `nflverse_wp` log loss | `nflverse_wp` brier | `market_prior` previsto | `market_prior` log loss | `market_prior` brier |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2018 | 265 | 0.507 | 0.508 | 0.4316 | 0.1428 | 0.464 | 0.4727 | 0.1499 | 0.505 | 0.4610 | 0.1545 | 0.464 | 0.4707 | 0.1491 |
-| 2019 | 266 | 0.502 | 0.506 | 0.4362 | 0.1458 | 0.461 | 0.4549 | 0.1501 | 0.502 | 0.4569 | 0.1538 | 0.462 | 0.4460 | 0.1459 |
-| 2020 | 268 | 0.505 | 0.504 | 0.4461 | 0.1473 | 0.458 | 0.4950 | 0.1540 | 0.502 | 0.4763 | 0.1604 | 0.459 | 0.4782 | 0.1472 |
-| 2021 | 284 | 0.511 | 0.509 | 0.4487 | 0.1510 | 0.465 | 0.4801 | 0.1577 | 0.506 | 0.4603 | 0.1562 | 0.465 | 0.4624 | 0.1508 |
-| 2022 | 282 | 0.508 | 0.507 | 0.5328 | 0.1789 | 0.459 | 0.6082 | 0.1872 | 0.504 | 0.5562 | 0.1888 | 0.460 | 0.5956 | 0.1816 |
-| 2023 | 285 | 0.507 | 0.508 | 0.4638 | 0.1548 | 0.461 | 0.4974 | 0.1606 | 0.506 | 0.4732 | 0.1585 | 0.462 | 0.4877 | 0.1562 |
-| 2024 | 285 | 0.503 | 0.510 | 0.4368 | 0.1456 | 0.462 | 0.4633 | 0.1501 | 0.508 | 0.4631 | 0.1569 | 0.462 | 0.4490 | 0.1434 |
-| 2025 | 284 | 0.509 | 0.507 | 0.4857 | 0.1629 | 0.458 | 0.5377 | 0.1707 | 0.506 | 0.5055 | 0.1715 | 0.460 | 0.5279 | 0.1662 |
-| 2026 | 178 | 0.502 | 0.508 | 0.4752 | 0.1577 | 0.461 | 0.5186 | 0.1668 | 0.506 | 0.5084 | 0.1729 | 0.460 | 0.5143 | 0.1652 |
+| temporada | jogos | taxa de vitória da posse | `logit_state` previsto | `logit_state` log loss | `logit_state` brier | `formula_prior` previsto | `formula_prior` log loss | `formula_prior` brier | `nflverse_wp` previsto | `nflverse_wp` log loss | `nflverse_wp` brier | `nflverse_vegas_wp` previsto | `nflverse_vegas_wp` log loss | `nflverse_vegas_wp` brier | `market_prior` previsto | `market_prior` log loss | `market_prior` brier |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2018 | 265 | 0.507 | 0.508 | 0.4316 | 0.1428 | 0.464 | 0.4727 | 0.1499 | 0.505 | 0.4610 | 0.1545 | 0.506 | 0.4244 | 0.1405 | 0.464 | 0.4707 | 0.1491 |
+| 2019 | 266 | 0.502 | 0.506 | 0.4362 | 0.1458 | 0.461 | 0.4549 | 0.1501 | 0.502 | 0.4569 | 0.1538 | 0.504 | 0.4227 | 0.1401 | 0.462 | 0.4460 | 0.1459 |
+| 2020 | 268 | 0.505 | 0.504 | 0.4461 | 0.1473 | 0.458 | 0.4950 | 0.1540 | 0.502 | 0.4763 | 0.1604 | 0.503 | 0.4219 | 0.1382 | 0.459 | 0.4782 | 0.1472 |
+| 2021 | 284 | 0.511 | 0.509 | 0.4487 | 0.1510 | 0.465 | 0.4801 | 0.1577 | 0.506 | 0.4603 | 0.1562 | 0.507 | 0.4265 | 0.1428 | 0.465 | 0.4624 | 0.1508 |
+| 2022 | 282 | 0.508 | 0.507 | 0.5328 | 0.1789 | 0.459 | 0.6082 | 0.1872 | 0.504 | 0.5562 | 0.1888 | 0.506 | 0.5083 | 0.1691 | 0.460 | 0.5956 | 0.1816 |
+| 2023 | 285 | 0.507 | 0.508 | 0.4638 | 0.1548 | 0.461 | 0.4974 | 0.1606 | 0.506 | 0.4732 | 0.1585 | 0.506 | 0.4496 | 0.1491 | 0.462 | 0.4877 | 0.1562 |
+| 2024 | 285 | 0.503 | 0.510 | 0.4368 | 0.1456 | 0.462 | 0.4633 | 0.1501 | 0.508 | 0.4631 | 0.1569 | 0.508 | 0.4149 | 0.1362 | 0.462 | 0.4490 | 0.1434 |
+| 2025 | 284 | 0.509 | 0.507 | 0.4857 | 0.1629 | 0.458 | 0.5377 | 0.1707 | 0.506 | 0.5055 | 0.1715 | 0.507 | 0.4715 | 0.1576 | 0.460 | 0.5279 | 0.1662 |
+| 2026 | 178 | 0.502 | 0.508 | 0.4752 | 0.1577 | 0.461 | 0.5186 | 0.1668 | 0.506 | 0.5084 | 0.1729 | 0.506 | 0.4683 | 0.1549 | 0.460 | 0.5143 | 0.1652 |
 
 ## Por faixa de tempo restante (segundos de jogo)
 
-| faixa | n | `logit_state` log loss | `logit_state` brier | `logit_state` ECE | `formula_prior` log loss | `formula_prior` brier | `formula_prior` ECE | `nflverse_wp` log loss | `nflverse_wp` brier | `nflverse_wp` ECE | `market_prior` log loss | `market_prior` brier | `market_prior` ECE |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| >2700 | 78341 | 0.6086 | 0.2108 | 0.0173 | 0.6148 | 0.2136 | 0.0406 | 0.6555 | 0.2320 | 0.0142 | 0.5939 | 0.2040 | 0.0363 |
-| 1800-2700 | 96460 | 0.5261 | 0.1768 | 0.0100 | 0.5410 | 0.1820 | 0.0480 | 0.5566 | 0.1890 | 0.0147 | 0.5268 | 0.1760 | 0.0483 |
-| 900-1800 | 79081 | 0.4311 | 0.1403 | 0.0067 | 0.4520 | 0.1452 | 0.0497 | 0.4468 | 0.1460 | 0.0075 | 0.4439 | 0.1421 | 0.0469 |
-| 600-900 | 28200 | 0.3548 | 0.1134 | 0.0165 | 0.3854 | 0.1193 | 0.0500 | 0.3600 | 0.1152 | 0.0057 | 0.3811 | 0.1175 | 0.0485 |
-| 300-600 | 27391 | 0.3040 | 0.0963 | 0.0080 | 0.3533 | 0.1043 | 0.0560 | 0.3072 | 0.0978 | 0.0058 | 0.3515 | 0.1033 | 0.0540 |
-| 120-300 | 21470 | 0.2603 | 0.0830 | 0.0145 | 0.3440 | 0.0947 | 0.0664 | 0.2588 | 0.0829 | 0.0109 | 0.3431 | 0.0942 | 0.0661 |
-| <=120 | 18464 | 0.2620 | 0.0838 | 0.0401 | 0.6298 | 0.1139 | 0.1058 | 0.2436 | 0.0776 | 0.0236 | 0.6294 | 0.1137 | 0.1057 |
+| faixa | n | `logit_state` log loss | `logit_state` brier | `logit_state` ECE | `formula_prior` log loss | `formula_prior` brier | `formula_prior` ECE | `nflverse_wp` log loss | `nflverse_wp` brier | `nflverse_wp` ECE | `nflverse_vegas_wp` log loss | `nflverse_vegas_wp` brier | `nflverse_vegas_wp` ECE | `market_prior` log loss | `market_prior` brier | `market_prior` ECE |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| >2700 | 78341 | 0.6086 | 0.2108 | 0.0173 | 0.6148 | 0.2136 | 0.0406 | 0.6555 | 0.2320 | 0.0142 | 0.5831 | 0.1997 | 0.0073 | 0.5939 | 0.2040 | 0.0363 |
+| 1800-2700 | 96460 | 0.5261 | 0.1768 | 0.0100 | 0.5410 | 0.1820 | 0.0480 | 0.5566 | 0.1890 | 0.0147 | 0.5063 | 0.1688 | 0.0092 | 0.5268 | 0.1760 | 0.0483 |
+| 900-1800 | 79081 | 0.4311 | 0.1403 | 0.0067 | 0.4520 | 0.1452 | 0.0497 | 0.4468 | 0.1460 | 0.0075 | 0.4198 | 0.1360 | 0.0093 | 0.4439 | 0.1421 | 0.0469 |
+| 600-900 | 28200 | 0.3548 | 0.1134 | 0.0165 | 0.3854 | 0.1193 | 0.0500 | 0.3600 | 0.1152 | 0.0057 | 0.3458 | 0.1105 | 0.0084 | 0.3811 | 0.1175 | 0.0485 |
+| 300-600 | 27391 | 0.3040 | 0.0963 | 0.0080 | 0.3533 | 0.1043 | 0.0560 | 0.3072 | 0.0978 | 0.0058 | 0.2987 | 0.0948 | 0.0072 | 0.3515 | 0.1033 | 0.0540 |
+| 120-300 | 21470 | 0.2603 | 0.0830 | 0.0145 | 0.3440 | 0.0947 | 0.0664 | 0.2588 | 0.0829 | 0.0109 | 0.2532 | 0.0807 | 0.0067 | 0.3431 | 0.0942 | 0.0661 |
+| <=120 | 18464 | 0.2620 | 0.0838 | 0.0401 | 0.6298 | 0.1139 | 0.1058 | 0.2436 | 0.0776 | 0.0236 | 0.2303 | 0.0742 | 0.0086 | 0.6294 | 0.1137 | 0.1057 |
 
-Diferença pareada do log loss de `logit_state` contra a referência, por faixa (IC95% por jogo; negativa = o modelo é melhor; `nflverse_wp` é dentro da amostra deles):
+Diferença pareada do log loss de `logit_state` contra a referência, por faixa (IC95% por jogo; negativa = o modelo é melhor; `nflverse_wp` não usa a linha de aposta; `nflverse_vegas_wp` usa):
 
-| faixa | vs `formula_prior` | vs `nflverse_wp` | vs `market_prior` |
-|---|---|---|---|
-| >2700 | -0.0062 [-0.0083; -0.0039] | -0.0469 [-0.0596; -0.0333] | +0.0147 [+0.0075; +0.0219] |
-| 1800-2700 | -0.0149 [-0.0189; -0.0110] | -0.0305 [-0.0406; -0.0202] | -0.0007 [-0.0069; +0.0057] |
-| 900-1800 | -0.0208 [-0.0287; -0.0136] | -0.0157 [-0.0226; -0.0080] | -0.0128 [-0.0214; -0.0047] |
-| 600-900 | -0.0306 [-0.0429; -0.0196] | -0.0052 [-0.0107; +0.0002] | -0.0263 [-0.0390; -0.0150] |
-| 300-600 | -0.0494 [-0.0663; -0.0341] | -0.0032 [-0.0072; +0.0005] | -0.0475 [-0.0646; -0.0318] |
-| 120-300 | -0.0837 [-0.1065; -0.0626] | +0.0015 [-0.0017; +0.0048] | -0.0828 [-0.1057; -0.0616] |
-| <=120 | -0.3678 [-0.4368; -0.3005] | +0.0184 [+0.0115; +0.0252] | -0.3674 [-0.4361; -0.3000] |
+| faixa | vs `formula_prior` | vs `nflverse_wp` | vs `nflverse_vegas_wp` | vs `market_prior` |
+|---|---|---|---|---|
+| >2700 | -0.0062 [-0.0083; -0.0039] | -0.0469 [-0.0596; -0.0333] | +0.0255 [+0.0178; +0.0332] | +0.0147 [+0.0075; +0.0219] |
+| 1800-2700 | -0.0149 [-0.0189; -0.0110] | -0.0305 [-0.0406; -0.0202] | +0.0198 [+0.0138; +0.0257] | -0.0007 [-0.0069; +0.0057] |
+| 900-1800 | -0.0208 [-0.0287; -0.0136] | -0.0157 [-0.0226; -0.0080] | +0.0114 [+0.0073; +0.0154] | -0.0128 [-0.0214; -0.0047] |
+| 600-900 | -0.0306 [-0.0429; -0.0196] | -0.0052 [-0.0107; +0.0002] | +0.0091 [+0.0057; +0.0122] | -0.0263 [-0.0390; -0.0150] |
+| 300-600 | -0.0494 [-0.0663; -0.0341] | -0.0032 [-0.0072; +0.0005] | +0.0053 [+0.0025; +0.0079] | -0.0475 [-0.0646; -0.0318] |
+| 120-300 | -0.0837 [-0.1065; -0.0626] | +0.0015 [-0.0017; +0.0048] | +0.0071 [+0.0035; +0.0105] | -0.0828 [-0.1057; -0.0616] |
+| <=120 | -0.3678 [-0.4368; -0.3005] | +0.0184 [+0.0115; +0.0252] | +0.0317 [+0.0242; +0.0391] | -0.3674 [-0.4361; -0.3000] |
 
 ## 4º quarto: calibração em decis de `logit_state` (pooled, 2018+)
 
-> **ALERTA**: 2 decil(is) com |observado − previsto| > 0.03 e n >= 2000 em faixas do 4º quarto: 600-900 decil 5 (n=2820, previsto 0.426, observado 0.380); 120-300 decil 5 (n=2147, previsto 0.289, observado 0.340)
+> **ALERTA**: 7 decil(is) com |observado − previsto| > 0.03 e n >= 1000 em faixas do 4º quarto: 600-900 decil 5 (n=2820, previsto 0.426, observado 0.380); 120-300 decil 5 (n=2147, previsto 0.289, observado 0.340); <=120 decil 4 (n=1847, previsto 0.101, observado 0.148); <=120 decil 5 (n=1846, previsto 0.229, observado 0.277); <=120 decil 6 (n=1846, previsto 0.416, observado 0.498); <=120 decil 7 (n=1847, previsto 0.645, observado 0.792); <=120 decil 8 (n=1846, previsto 0.902, observado 0.959)
 
 Faixa 600-900 s:
 
@@ -233,7 +236,7 @@ Faixa <=120 s:
 | 9 | 34941 | 0.891 | 0.885 | -0.005 |
 | 10 | 34941 | 0.978 | 0.982 | +0.004 |
 
-## Champion (`hub-wp-ingame@1`, `logit_state`)
+## Champion (`hub-wp-ingame@2`, `logit_state`)
 
 Log-odds de a posse vencer por desvio-padrão do treino de cada coluna.
 
@@ -271,7 +274,7 @@ Prior depois do corte: `hub-wp-pregame` versão 6 (params_sha256 `730aa9d216bf72
 - Prior pré-jogo fora da amostra: a especificação `logit_combo` do `hub-wp-pregame` é reajustada a cada semana só com jogos de kickoff anterior (a 1ª semana de 2013 usa 533 jogos de 2011-2012), tanto no treino quanto no teste. Depois do corte o prior é o champion congelado, ajustado até a semana 12 de 2026. Nos 178 jogos completos de 2026, o prior do refit semanal difere do champion congelado em 0.21 pp em média (máximo 1.29 pp).
 - A especificação `logit_combo` foi escolhida no backtest pré-jogo de 2018+, que coincide com os anos de teste deste modelo. Isso não vaza resultado de jogo para a feature de jogo, mas é uma escolha feita olhando esses anos (ganhos de ordem de milésimo entre 5 candidatos).
 - As jogadas de um mesmo jogo não são independentes (efeito de desenho de ~78 medido com o `wp` do nflverse). Todo intervalo e toda comparação usa bootstrap por jogo (2.000 réplicas, semente 0, pareado); diferenças de poucos milésimos só aparecem com a comparação pareada. Uma jogada, peso 1.
-- `nflverse_wp` é REFERÊNCIA fora da regra: o modelo deles foi ajustado dentro da amostra deles (até onde se sabe, inclui as nossas temporadas de teste), logo é otimista para eles. `market_prior` é a fórmula com o prior trocado pelo moneyline de fechamento: o mercado nunca é feature (H-D12) e a diferença modelo − referência não é vantagem, edge nem valor.
+- `nflverse_wp` e `nflverse_vegas_wp` são REFERÊNCIAS fora da regra. A `wp` do nflverse não usa a linha de aposta: o ganho do modelo sobre ela vem do prior pré-jogo e se concentra no início do jogo. Contra a `vegas_wp` (a do nflverse com a linha de aposta) o modelo perde em todas as temporadas e faixas de tempo. Nos últimos 2 minutos o modelo subestima quem lidera. Empates (14 jogos) são excluídos e jogos com prorrogação são rotulados pelo vencedor final. `market_prior` é a fórmula com o prior trocado pelo moneyline de fechamento: o mercado nunca é feature (H-D12) e a diferença modelo − referência não é vantagem, edge nem valor.
 - Não vê lesões, quarterback em campo nem as decisões táticas; o fim de jogo (ajoelhar, spike, timeouts) entra só pelos números do estado. Mudanças de regra e de ritmo (kickoff 2024/2025, de 149 para 142 jogadas por jogo, prorrogação com duas posses) aparecem na calibração por temporada.
 - `no_play`, ajoelhar e spike ficam nas linhas com o mesmo peso (o estado antes do snap é real e conhecido).
 - A porta de monotonicidade é avaliada no ajuste final (o que seria registrado); a regra de seleção do desenho é aplicada depois do harness, sobre as previsões walk-forward guardadas (`design_selection.json` no pai).
