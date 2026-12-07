@@ -6,6 +6,7 @@ o parser e define ``func``. Outros módulos (backtest/register) acrescentam o se
     cli.py build [--acquisition ID] [--allow-partial] [--home DIR]
     cli.py status [--home DIR]
     cli.py backtest|register|predict|card ep [--build ID] [--home DIR]   (modelos em models/)
+    cli.py refresh --out DIR [--skip-acquire] [--check] [--season N] [--home DIR]   (rotina semanal)
     cli.py prospective ep|ratings|wp_pregame [--freeze] [--build ID] [--home DIR]   (H-D15: champion congelado, kickoff >= corte)
 
 Erros vão para stderr com exit 2.
@@ -200,6 +201,24 @@ def add_publish(sub):
     def run(args):
         import publish
         publish.cmd_publish(args)
+    p.set_defaults(func=run)
+
+
+@register_command("refresh")
+def add_refresh(sub):
+    p = sub.add_parser("refresh", help="rotina semanal: acquire, build, integridade, prospectiva e publish "
+                                       "(docs/runbooks/model-hub-weekly.md)")
+    p.add_argument("--out", required=True, help="diretório de saída, p. ex. web-ui/public/data/models")
+    p.add_argument("--season", type=int, help="temporada a baixar (padrão: a corrente)")
+    p.add_argument("--skip-acquire", action="store_true", help="não baixa dados (usa a aquisição atual)")
+    p.add_argument("--check", action="store_true",
+                   help="sem acquire, build, avaliação nem escrita em --out: mostra o que mudaria")
+    p.add_argument("--build", help="id (ou prefixo) do build; padrão: o atual (ignorado quando há build novo)")
+    _add_home(p)
+
+    def run(args):
+        import refresh
+        refresh.cmd_refresh(args)
     p.set_defaults(func=run)
 
 
