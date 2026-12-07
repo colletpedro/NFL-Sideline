@@ -76,14 +76,15 @@ LOGITS = ("logit_score_time", "logit_state")
 GBMS = ("gbm_state_mono", "gbm_state_free")
 CANDIDATES = (*LOGITS, *GBMS)
 BASELINES = ("prior_only", "formula", "formula_prior")
-REFERENCES = ("nflverse_wp", "market_prior")
+REFERENCES = ("nflverse_wp", "nflverse_vegas_wp", "market_prior")
 TIE_MARGIN = 0.001  # desempate GBM x logística (log loss pooled)
 BOOT_REPS = 2000
 BOOT_SEED = 0
 MONO_TOL = 0.005  # porta de monotonicidade: queda máxima tolerada entre vizinhos da grade
 MONO_SECONDS = (3000, 2400, 1800, 1200, 900, 600, 300, 120)
 ALERT_GAP = 0.03
-ALERT_MIN_N = 2000
+#: emenda 2026-12-07 (H-D19a): era 2.000; os decis da faixa `<=120` têm ~1.846 jogadas e nunca disparavam. Diagnóstico, não regra de seleção.
+ALERT_MIN_N = 1000
 #: faixas de tempo restante, em segundos de jogo: (rótulo, exclusivo inferior, inclusivo superior)
 BANDS = ((">2700", 2700, 3600), ("1800-2700", 1800, 2700), ("900-1800", 900, 1800), ("600-900", 600, 900),
          ("300-600", 300, 600), ("120-300", 120, 300), ("<=120", -1, 120))
@@ -91,10 +92,10 @@ FOURTH_QUARTER_BANDS = ("600-900", "300-600", "120-300", "<=120")
 
 PLAY_COLUMNS = ("game_id", "play_id", "season", "week", "posteam", "qtr", "down", "ydstogo", "yardline_100",
                 "goal_to_go", "half_seconds_remaining", "game_seconds_remaining", "score_differential",
-                "posteam_timeouts_remaining", "defteam_timeouts_remaining", "posteam_home_field", "wp")
+                "posteam_timeouts_remaining", "defteam_timeouts_remaining", "posteam_home_field", "wp", "vegas_wp")
 GAME_COLUMNS = ["game_id", "kickoff_utc", "home_team", "result", "completed", "tie", "home_moneyline", "away_moneyline"]
 ID_COLUMNS = ["game_id", "play_id", "season", "week", "kickoff_utc", "posteam", "qtr", "pos_is_home", "prior_source"]
-DATA_COLUMNS = [*ID_COLUMNS, "won", *pf.RAW_COLUMNS, "market_logit", "nflverse_wp"]
+DATA_COLUMNS = [*ID_COLUMNS, "won", *pf.RAW_COLUMNS, "market_logit", "nflverse_wp", "nflverse_vegas_wp"]
 EXTRA_COLUMNS = ["won", "game_id", "play_id", "game_seconds_remaining", "qtr"]
 
 
@@ -180,6 +181,7 @@ def build_rows(plays: pl.DataFrame, allg: pd.DataFrame, prior: pd.DataFrame, fir
     mk = WP.pf.market_prob(d["home_moneyline"], d["away_moneyline"])
     d["market_logit"] = np.where(np.isfinite(mk), pf.prior_logit_for_pos(np.nan_to_num(mk, nan=0.5), d["pos_is_home"].to_numpy()), np.nan)
     d["nflverse_wp"] = d["wp"].astype("float64")
+    d["nflverse_vegas_wp"] = d["vegas_wp"].astype("float64")
     d["won"] = np.where(d["pos_is_home"] == 1.0, d["result"] > 0, d["result"] < 0).astype("int64")
     need = [x for x in pf.RAW_COLUMNS]
     null_any = d[need].isna().any(axis=1)
@@ -191,8 +193,29 @@ def build_rows(plays: pl.DataFrame, allg: pd.DataFrame, prior: pd.DataFrame, fir
     for x in ("yardline_100", "ydstogo", "goal_to_go", "half_seconds_remaining", "game_seconds_remaining",
               "score_differential", "posteam_timeouts_remaining", "defteam_timeouts_remaining"):
         d[x] = d[x].astype("float64")
-    df = d[[*dict.fromkeys([*ID_COLUMNS, "won", *pf.RAW_COLUMNS, "market_logit", "nflverse_wp"])]]
+    df = d[[*dict.fromkeys([*ID_COLUMNS, "won", *pf.RAW_COLUMNS, "market_logit", "nflverse_wp", "nflverse_vegas_wp"])]]
     return df.sort_values(["kickoff_utc", "game_id", "play_id"], kind="mergesort").reset_index(drop=True), c
+
+
+def load_vegas_wp(build_id: str, home: Path) -> pl.DataFrame:
+    """`vegas_wp` do nflverse (mesma perspectiva do `posteam` que `wp`), lido do PBP bruto da aquisição do build.
+    Fica fora do feature store para não mudar o `build_id` dos outros modelos; o sha256 de cada arquivo é conferido."""
+    import acquire as acq
+    import features
+    bdir = features.resolve_build(build_id, home)
+    bm = json.loads((bdir / "manifest.json").read_text())
+    manifest = acq.resolve_acquisition(bm["acquisition_id"], home)
+    parts = []
+    for _season, entries in sorted(manifest["seasons"].items()):
+        e = entries.get("pbp")
+        if not e:
+            continue
+        path = Path(home) / e["path"]
+        if acq.sha256_file(path) != e["sha256"]:
+            raise WpIngameError(f"sha256 divergente do manifesto: {e['path']}")
+        parts.append(pl.read_parquet(path, columns=["game_id", "play_id", "vegas_wp"]).select(
+            pl.col("game_id").cast(pl.String), pl.col("play_id").cast(pl.Int64), pl.col("vegas_wp").cast(pl.Float64)))
+    return pl.concat(parts)
 
 
 def load_rows(build_id: str | None = None, home=None, with_gap: bool = False) -> tuple[pd.DataFrame, dict]:
@@ -204,6 +227,7 @@ def load_rows(build_id: str | None = None, home=None, with_gap: bool = False) ->
     allg, ginfo = WP.load_games(build_id, home)
     bid = ginfo["build_id"]
     plays = features.load_tables(bid, home)["plays"]
+    plays = plays.join(load_vegas_wp(bid, home), on=["game_id", "play_id"], how="left", validate="1:1")
     cut = PR.cutoff_for(MODEL_KEY)
     prior = weekly_prior(allg)
     prior["prior_source"] = "weekly_refit"
@@ -352,12 +376,13 @@ class FormulaPrior(_Fixed):
 
 
 class NflverseWp:
-    """Referência `nflverse_wp` (FORA da regra): coluna `wp` do nflverse. Modelo deles, ajustado dentro da amostra
-    deles: otimista. Nulo na jogada a prever é erro (não se inventa)."""
+    """Referência `nflverse_wp` (FORA da regra): coluna `wp` do nflverse. Esse modelo NÃO usa a linha de aposta (o ganho
+    sobre ele vem do prior pré-jogo) e foi ajustado pelo nflverse, possivelmente com as nossas temporadas de teste.
+    Nulo na jogada a prever é erro (não se inventa)."""
     name = "nflverse_wp"
 
     def params(self):
-        return {"source": "coluna `wp` de `plays` (nflverse)", "fits": "nada", "note": "dentro da amostra do nflverse"}
+        return {"source": "coluna `wp` de `plays` (nflverse)", "fits": "nada", "note": "não usa a linha de aposta; modelo ajustado pelo nflverse"}
 
     def columns(self):
         return ["nflverse_wp"]
@@ -367,6 +392,26 @@ class NflverseWp:
             p = df["nflverse_wp"].to_numpy(dtype="float64")
             if not np.isfinite(p).all():
                 raise WpIngameError(f"{int((~np.isfinite(p)).sum())} jogada(s) sem `wp` do nflverse na referência")
+            return p
+        return _Fn(predict, {"note": "sem ajuste"})
+
+
+class NflverseVegasWp:
+    """Referência `nflverse_vegas_wp` (FORA da regra): coluna `vegas_wp` do nflverse, a `wp` deles com a linha de aposta
+    (spread) como entrada; mesma perspectiva do `posteam`. É a comparação honesta para o prior pré-jogo. Nulo é erro."""
+    name = "nflverse_vegas_wp"
+
+    def params(self):
+        return {"source": "coluna `vegas_wp` de `pbp` (nflverse)", "fits": "nada", "note": "usa a linha de aposta"}
+
+    def columns(self):
+        return ["nflverse_vegas_wp"]
+
+    def fit(self, train):
+        def predict(df):
+            p = df["nflverse_vegas_wp"].to_numpy(dtype="float64")
+            if not np.isfinite(p).all():
+                raise WpIngameError(f"{int((~np.isfinite(p)).sum())} jogada(s) sem `vegas_wp` do nflverse na referência")
             return p
         return _Fn(predict, {"note": "sem ajuste"})
 
@@ -497,7 +542,7 @@ class GbmModel:
 
 def make_models():
     candidates = [LogitModel("logit_score_time"), LogitModel("logit_state"), GbmModel("gbm_state_mono"), GbmModel("gbm_state_free")]
-    return candidates, [PriorOnly(), Formula(), FormulaPrior()], [NflverseWp(), MarketPrior()]
+    return candidates, [PriorOnly(), Formula(), FormulaPrior()], [NflverseWp(), NflverseVegasWp(), MarketPrior()]
 
 
 def selected_model(selected: str):
@@ -749,7 +794,7 @@ def finalize(res: B.BacktestResult, mdf: pd.DataFrame, final_params: dict | None
         comparisons["pooled"][other] = {"log_loss": diff_ci(ref_model, other), "brier": diff_ci(ref_model, other, "brier")}
     comparisons["pooled"]["best_baseline"] = {"name": decision["best_baseline"],
                                               "log_loss": diff_ci(ref_model, decision["best_baseline"])}
-    for other in ("formula_prior", "nflverse_wp", "market_prior"):
+    for other in ("formula_prior", "nflverse_wp", "nflverse_vegas_wp", "market_prior"):
         comparisons["by_band"][other] = {}
         for label, lo, hi in BANDS:
             m = band_mask(sec, lo, hi)
@@ -929,8 +974,11 @@ def limitations(info: dict) -> list:
         "As jogadas de um mesmo jogo não são independentes (efeito de desenho de ~78 medido com o `wp` do nflverse). "
         "Todo intervalo e toda comparação usa bootstrap por jogo (2.000 réplicas, semente 0, pareado); diferenças de "
         "poucos milésimos só aparecem com a comparação pareada. Uma jogada, peso 1.",
-        "`nflverse_wp` é REFERÊNCIA fora da regra: o modelo deles foi ajustado dentro da amostra deles (até onde se sabe, "
-        "inclui as nossas temporadas de teste), logo é otimista para eles. `market_prior` é a fórmula com o prior trocado "
+        "`nflverse_wp` e `nflverse_vegas_wp` são REFERÊNCIAS fora da regra. A `wp` do nflverse não usa a linha de aposta: o "
+        "ganho do modelo sobre ela vem do prior pré-jogo e se concentra no início do jogo. Contra a `vegas_wp` (a do nflverse "
+        "com a linha de aposta) o modelo perde em todas as temporadas e faixas de tempo. Nos últimos 2 minutos o modelo "
+        f"subestima quem lidera. Empates ({info.get('tie_games', '?')} jogos) são excluídos e jogos com prorrogação são rotulados pelo vencedor final. "
+        "`market_prior` é a fórmula com o prior trocado "
         "pelo moneyline de fechamento: o mercado nunca é feature (H-D12) e a diferença modelo − referência não é "
         "vantagem, edge nem valor.",
         "Não vê lesões, quarterback em campo nem as decisões táticas; o fim de jogo (ajoelhar, spike, timeouts) entra só "
@@ -1007,7 +1055,7 @@ def card_text(parent_run_id: str, info: dict) -> str:
             extra.append(f"| `{o}`{' (referência, fora da regra)' if o in REFERENCES else ''} | {_ci(r['log_loss'])} | {_ci(r['brier'])} |")
         extra += ["", f"Custo da restrição monotônica (`gbm_state_free` − `gbm_state_mono`): {_ci(cmp_['gbm_free_minus_mono'])}. "
                   f"Estado e jogada (`logit_state` − `logit_score_time`): {_ci(cmp_['logit_state_minus_logit_score_time'])}.", ""]
-    cols = [m for m in (sel if sel != "none" else None, "formula_prior", "nflverse_wp", "market_prior") if m and m in models]
+    cols = [m for m in (sel if sel != "none" else None, "formula_prior", "nflverse_wp", "nflverse_vegas_wp", "market_prior") if m and m in models]
     series = {c: {r["season"]: r for r in (_artifact(client, parent_run_id, c, "by_season.json") or {"rows": []})["rows"]} for c in cols}
     if cols and all(series.values()):
         extra += ["## Por temporada de teste", "", "| temporada | jogos | taxa de vitória da posse | " +
@@ -1030,12 +1078,12 @@ def card_text(parent_run_id: str, info: dict) -> str:
         extra.append("")
         if ds:
             extra += [f"Diferença pareada do log loss de `{ds['comparisons']['model']}` contra a referência, por faixa (IC95% por jogo; "
-                      "negativa = o modelo é melhor; `nflverse_wp` é dentro da amostra deles):", "",
-                      "| faixa | vs `formula_prior` | vs `nflverse_wp` | vs `market_prior` |", "|---|---|---|---|"]
+                      "negativa = o modelo é melhor; `nflverse_wp` não usa a linha de aposta; `nflverse_vegas_wp` usa):", "",
+                      "| faixa | vs `formula_prior` | vs `nflverse_wp` | vs `nflverse_vegas_wp` | vs `market_prior` |", "|---|---|---|---|---|"]
             for label, _lo, _hi in BANDS:
                 bb = ds["comparisons"]["by_band"]
                 if label in bb["formula_prior"]:
-                    extra.append(f"| {label} | " + " | ".join(_ci(bb[o][label]["log_loss"]) for o in ("formula_prior", "nflverse_wp", "market_prior")) + " |")
+                    extra.append(f"| {label} | " + " | ".join(_ci(bb[o][label]["log_loss"]) for o in ("formula_prior", "nflverse_wp", "nflverse_vegas_wp", "market_prior")) + " |")
             extra.append("")
     if sel != "none":
         cb = _artifact(client, parent_run_id, sel, "calibration_by_band.json")

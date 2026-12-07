@@ -127,7 +127,7 @@ as diferenças |previsto − realizado| ficam entre 0,001 e 0,016.
 
 **Isto é referência, não competidor**: o nflverse ajustou o próprio modelo sobre dados históricos que, até onde se sabe,
 incluem as temporadas do nosso teste (não verificado nesta sessão: o intervalo de treino não está nos dados); é
-**dentro da amostra do nflverse**, logo otimista. Entra como coluna de comparação, fora da regra de seleção, como o
+**dentro da amostra do nflverse**, logo otimista; além disso a `wp` do nflverse **não usa a linha de aposta**, de modo que o ganho sobre ela vem do prior pré-jogo. Emenda H-D19a: a referência honesta para o prior é a coluna `vegas_wp` do nflverse (`nflverse_vegas_wp`, mesma jogada, mesmo ponto de vista do `posteam`). Entra como coluna de comparação, fora da regra de seleção, como o
 mercado em H-D12.
 
 ## 3. Modelo treinado: chance de vitória dentro do jogo (`hub-wp-ingame`)
@@ -263,7 +263,11 @@ nos últimos 5 minutos produz recomendações erradas. A v2 só entra com desenh
    jogo restantes): >2700 (1º quarto), 1800–2700, 900–1800, 600–900, 300–600, 120–300, ≤120. Para cada faixa, a nota
    (log loss, Brier, ECE de 10 faixas) e a **calibração em decis** de probabilidade prevista. O **4º quarto** (≤ 900 s)
    tem tabela própria. Como alerta (não decide): se, em qualquer faixa do 4º quarto, a diferença entre média prevista e
-   taxa realizada passar de 0,03 em decis com ≥ 2.000 jogadas, o cartão registra o alerta em destaque.
+   taxa realizada passar de 0,03 em decis com ≥ 1.000 jogadas, o cartão registra o alerta em destaque.
+   *Emenda de 2026-12-07 (revisão adversarial, H-D19a)*: o piso era de 2.000 jogadas por decil. Como cada decil da faixa ≤ 120 s
+   tem ~1.846 jogadas, o alerta nunca poderia disparar ali, justamente onde a calibração é mais frágil (decil 7: previsto 0,645,
+   observado 0,792). O piso passa a 1.000, mantido o limiar de 0,03. É diagnóstico: não entra na regra de seleção, e o selecionado
+   (`logit_state`) e os candidatos não mudam.
 2. **Monotonicidade (porta do champion)**: em uma grade fixa (1ª e 10 na linha de 25 própria, timeouts 3×3, mandante
    com prior 0,5, `s` de −24 a +24 em passos de 1, τ em {3000, 2400, 1800, 1200, 900, 600, 300, 120} segundos), a chance
    de vitória de quem tem a bola **não pode cair** quando `s` sobe: passa se não houver nenhum par vizinho com queda
@@ -273,7 +277,7 @@ nos últimos 5 minutos produz recomendações erradas. A v2 só entra com desenh
    exceto em torno do fim de quarto). O teste do código usa a mesma grade em estados escritos à mão.
 3. **Componentes à mão**: testes com estados escritos à mão (por exemplo, `s` = +14 com 2 min: chance > 0,97; `s` = −21
    no início do 4º quarto: < 0,05; `s` = 0 e prior 0,5 no 1º snap: ≈ 0,5) e conferência do pyfunc contra sklearn.
-4. **Comparação com as referências**: nflverse `wp` (dentro da amostra deles) e `market_prior` (fora da regra),
+4. **Comparação com as referências**: nflverse `wp` (sem linha de aposta), nflverse `vegas_wp` (com linha de aposta; emenda H-D19a) e `market_prior` (fora da regra),
    pareadas por jogo, por faixa de tempo. Descritivo.
 5. **Prospectiva**: depois do corte, log loss pooled, Brier e calibração do champion congelado **e** dos três baselines
    nas jogadas de jogos com kickoff ≥ corte, com bootstrap por jogo.
@@ -373,8 +377,9 @@ Na página do jogo, a curva só aparece depois de o jogo acabar. Todo o JSON pub
 - **Mudanças de regra e de estilo** (kickoff em 2024/2025, pace de 149 para 142 jogadas por jogo, prorrogação com duas
   posses em 2024): o modelo é treinado com os anos antigos e testado em anos novos; a calibração por temporada mostra
   deriva.
-- **Comparação com o nflverse é otimista para eles** (dentro da amostra); o site precisa dizer isso, para não vender
-  como "o modelo bate o nflverse" nem como "fica atrás".
+- **Comparação com o nflverse**: a `wp` dele não usa a linha de aposta e o ganho sobre ela vem do prior pré-jogo, concentrado no
+  início do jogo; contra a `vegas_wp` o modelo perde em todas as temporadas e faixas de tempo. O site precisa dizer isso, para
+  não vender como "o modelo bate o nflverse" nem como "fica atrás".
 - **GBM em JSON é código de serialização**: o teste de equivalência (com e sem restrição monotônica) é obrigatório antes
   de qualquer backtest.
 - **Mercado só como referência**: se alguém propuser spread como feature, o modelo não roda em jogo cujo spread ainda não

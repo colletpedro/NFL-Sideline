@@ -60,12 +60,13 @@ def synth_rows(seasons=range(2013, 2021), games=30, plays=25, seed=3, sigma_true
                     "yardline_100": yard, "down": int(rng.integers(1, 5)), "ydstogo": float(rng.integers(1, 16)),
                     "goal_to_go": float(yard <= 10), "posteam_timeouts_remaining": float(rng.integers(0, 4)),
                     "defteam_timeouts_remaining": float(rng.integers(0, 4)), "posteam_home_field": float(pos_home),
-                    "prior_logit": prior, "market_logit": sgn * math.log(mk / (1 - mk)), "nflverse_wp": 0.5})
+                    "prior_logit": prior, "market_logit": sgn * math.log(mk / (1 - mk)), "nflverse_wp": 0.5, "nflverse_vegas_wp": 0.5})
     df = pd.DataFrame(rows)
     df["kickoff_utc"] = df["kickoff_utc"].astype("datetime64[us, UTC]")
     for c in ("season", "week", "qtr", "down", "play_id", "won"):
         df[c] = df[c].astype("int64")
     df["nflverse_wp"] = pf.predict_params({"format": pf.FORMAT, "kind": "formula_prior", "sigma": SIGMA}, df)
+    df["nflverse_vegas_wp"] = np.clip(df["nflverse_wp"] + 0.01, 0.01, 0.99)
     return df.sort_values(["kickoff_utc", "game_id", "play_id"], kind="mergesort").reset_index(drop=True)
 
 
@@ -94,7 +95,7 @@ def test_design_constants_are_the_approved_ones():
     assert W.SIGMA == 13.5 == WP.SIGMA and W.LOGIT_C == 1.0 and W.TIE_MARGIN == 0.001 and W.MONO_TOL == 0.005
     assert (W.BOOT_REPS, W.BOOT_SEED) == (2000, 0)
     assert W.CANDIDATES == ("logit_score_time", "logit_state", "gbm_state_mono", "gbm_state_free")
-    assert W.BASELINES == ("prior_only", "formula", "formula_prior") and W.REFERENCES == ("nflverse_wp", "market_prior")
+    assert W.BASELINES == ("prior_only", "formula", "formula_prior") and W.REFERENCES == ("nflverse_wp", "nflverse_vegas_wp", "market_prior")
     cands, bases, refs = W.make_models()
     assert [m.name for m in cands] == list(W.CANDIDATES) and [m.name for m in bases] == list(W.BASELINES)
     assert [m.name for m in refs] == list(W.REFERENCES)
@@ -123,7 +124,7 @@ def _plays(rows):
                          "half_seconds_remaining": [900.0] * n, "game_seconds_remaining": [900.0] * n,
                          "score_differential": [3.0] * n, "posteam_timeouts_remaining": [3.0] * n,
                          "defteam_timeouts_remaining": [2.0] * n, "posteam_home_field": [r["home"] for r in rows],
-                         "wp": [0.6] * n, "ep_eligible": [True] * n})
+                         "wp": [0.6] * n, "vegas_wp": [0.7] * n, "ep_eligible": [True] * n})
 
 
 def _games(rows):
@@ -164,7 +165,9 @@ def test_build_rows_unit_target_and_exclusions():
     # mercado: prob. justa do mandante, na perspectiva de quem tem a bola
     mk = (200 / 300) / ((200 / 300) + (100 / 270))
     np.testing.assert_allclose(df["market_logit"].iloc[0], math.log(mk / (1 - mk)))
-    assert df["nflverse_wp"].tolist() == [0.6] * 4
+    assert df["nflverse_wp"].tolist() == [0.6] * 4 and df["nflverse_vegas_wp"].tolist() == [0.7] * 4  # mesma perspectiva do posteam
+    with pytest.raises(pl.exceptions.ColumnNotFoundError):
+        W.build_rows(plays.drop("vegas_wp"), games, prior)
     # linha com feature nula sai e é contada (nada é imputado)
     bad = plays.with_columns(pl.when(pl.col("play_id") == 2).then(None).otherwise(pl.col("defteam_timeouts_remaining")).alias("defteam_timeouts_remaining"))
     df2, c2 = W.build_rows(bad, games, prior)
@@ -181,6 +184,7 @@ def test_load_rows_uses_the_frozen_champion_prior_only_for_played_games_after_th
     monkeypatch.setitem(PR.MODEL_CUTOFFS, "wp_ingame", "2020-12-01T00:00:00Z")
     monkeypatch.setattr(W.WP, "load_games", lambda b, h: (games, {"build_id": "x"}))
     monkeypatch.setattr(features, "load_tables", lambda b, h: {"plays": plays})
+    monkeypatch.setattr(W, "load_vegas_wp", lambda b, h: plays.select("game_id", "play_id", "vegas_wp"))
     monkeypatch.setattr(W, "weekly_prior", lambda allg: pd.DataFrame({"game_id": ["a", "b", "c"], "p_home_prior": [0.6, 0.6, 0.6]}))
     called = []
     monkeypatch.setattr(W.WP, "champion_params", lambda: ({"k": 1}, None))
@@ -339,6 +343,10 @@ def test_references_refuse_missing_inputs(data):
     n = W.NflverseWp().fit(df)
     with pytest.raises(W.WpIngameError, match="wp"):
         n.predict(df.head(3).assign(nflverse_wp=[0.5, np.nan, 0.5]))
+    v = W.NflverseVegasWp().fit(df)
+    with pytest.raises(W.WpIngameError, match="vegas_wp"):
+        v.predict(df.head(3).assign(nflverse_vegas_wp=[0.5, np.nan, 0.5]))
+    np.testing.assert_allclose(v.predict(df.head(3)), df.head(3)["nflverse_vegas_wp"])
     m = W.MarketPrior().fit(df)
     with pytest.raises(W.WpIngameError, match="moneyline"):
         m.predict(df.head(3).assign(market_logit=[0.1, np.nan, 0.2]))
@@ -519,6 +527,12 @@ def test_wp_artifacts_bands_calibration_alerts_and_ids(data):
     wrong = np.where(late, np.where(big["won"].to_numpy() == 1, 0.2, 0.8), 0.5)
     alerts = W.wp_artifacts(big, wrong)["calibration_by_band.json"]["alerts"]
     assert alerts and all(a["band"] in W.FOURTH_QUARTER_BANDS and a["n"] >= W.ALERT_MIN_N for a in alerts)
+    # piso por decil: 1.000 jogadas (a faixa <=120 tem ~1.846 por decil e antes nunca disparava)
+    assert W.ALERT_MIN_N == 1000 and W.ALERT_GAP == 0.03
+    mid = pd.concat([test] * 8, ignore_index=True).assign(game_seconds_remaining=60.0)  # tudo na faixa <=120: decis de ~1.800
+    ws = np.where(mid["won"].to_numpy() == 1, 0.2, 0.8) + 1e-5 * (np.arange(len(mid)) % 97)
+    got = W.wp_artifacts(mid, ws)["calibration_by_band.json"]["alerts"]
+    assert any(a["band"] == "<=120" and 1000 <= a["n"] < 2000 for a in got)
     assert W.EXTRA_METRICS["game_mean_log_loss"](test, pred) == pytest.approx(math.log(2))
 
 
@@ -538,7 +552,7 @@ def test_backtest_pools_all_test_rows_and_models_beat_the_formulas(bt):
     n = int((df.season >= 2018).sum())
     assert all(d["n"] == n for d in res.pooled.values())
     assert res.roles["formula"] == res.roles["prior_only"] == res.roles["formula_prior"] == "baseline"
-    assert res.roles["nflverse_wp"] == res.roles["market_prior"] == "reference"
+    assert res.roles["nflverse_wp"] == res.roles["nflverse_vegas_wp"] == res.roles["market_prior"] == "reference"
     assert set(res.pooled) == {*W.CANDIDATES, *W.BASELINES, *W.REFERENCES}
     assert all("game_mean_log_loss" in d for d in res.pooled.values())
     best = min(res.pooled[c]["log_loss"] for c in W.CANDIDATES)
@@ -555,6 +569,8 @@ def test_finalize_applies_the_design_rule_and_overwrites_the_tags(bt):
     assert ds["monotonicity"]["gbm_state_mono"]["passes"] and set(ds["monotonicity"]) == set(W.CANDIDATES)
     assert ds["comparisons"]["bootstrap"] == {"unit": "jogo", "reps": 2000, "seed": 0, "level": 0.95, "paired": True}
     assert set(ds["comparisons"]["by_band"]["nflverse_wp"]) == {b for b, _l, _h in W.BANDS}
+    assert set(ds["comparisons"]["by_band"]["nflverse_vegas_wp"]) == {b for b, _l, _h in W.BANDS}
+    assert "nflverse_vegas_wp" in ds["comparisons"]["pooled"]
     assert ds["test_games"] == df.loc[df.season >= 2018, "game_id"].nunique()
     # idempotente: reaplicar dá a mesma decisão
     again = W.finalize(res, df)
@@ -642,3 +658,24 @@ def test_real_rows_counts_match_the_design_and_prior_has_no_nulls():
     assert df["won"].isin([0, 1]).all() and 0.49 < df["won"].mean() < 0.52
     assert info["test_rows"] >= 349407  # 2018..semana 12 de 2026 no build do desenho (só cresce)
     assert info["prior_games_train_n_min"] > 500  # 1ª semana de 2013 treinada com os jogos de 2011-2012
+
+
+def test_limitations_state_the_honest_reference_and_known_weaknesses():
+    txt = " ".join(W.limitations({"tie_games": 14, "cutoff_utc": "2026-12-25T00:00:00Z"}))
+    assert "não usa a linha de aposta" in txt and "prior pré-jogo" in txt and "perde em todas as temporadas" in txt
+    assert "últimos 2 minutos" in txt and "subestima quem lidera" in txt and "rotulados pelo vencedor final" in txt
+    assert "logo é otimista para eles" not in txt
+
+
+@pytest.mark.real_data
+def test_vegas_wp_loader_matches_raw_pbp_and_does_not_touch_the_build():
+    import features
+    from hubpaths import hub_home
+    home = hub_home()
+    if not (home / "features" / "current.json").exists():
+        pytest.skip("sem feature store")
+    bid = features.resolve_build(None, home).name
+    v = W.load_vegas_wp(bid, home)
+    plays = features.load_tables(bid, home)["plays"].filter(pl.col("ep_eligible"))
+    j = plays.select("game_id", "play_id").join(v, on=["game_id", "play_id"], how="left", validate="1:1")
+    assert j.height == plays.height and j["vegas_wp"].null_count() == plays["wp"].null_count()
