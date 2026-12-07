@@ -2268,7 +2268,7 @@
     "Regulation plays of games with a winner, 2013 on. Left out and counted: 14 tied games, 3,890 overtime plays and the 2011 and 2012 seasons, which only fit the pre-game chance. It publishes nothing for overtime, and overtime games are labeled by the final winner.",
     "It is beaten by nflverse's vegas_wp in every season and every time band: that model uses the betting line, ours uses only a team-strength prior. The model never uses the market as an input.",
     "It beats nflverse's wp (no betting line) mostly early in the game, where the pre-game prior helps; in the last 10 minutes it is level with it, and in the last 2 minutes it is worse. nflverse fit wp on seasons that overlap this test.",
-    "In the last 2 minutes it underrates the team that is ahead: the 4th-quarter alerts above list where.",
+    "In the last 2 minutes it underrates the team with the ball: the 4th-quarter alerts above list where.",
     "The pre-game chance comes from the pre-game model refit each week on earlier games only; after the freeze it is the frozen pre-game champion. That model's form was picked looking at the same 2018+ years.",
     "Plays in a game are strongly dependent, so every interval resamples whole games, and gaps of a few thousandths show up only in the paired comparison.",
     "It does not see injuries, who is playing quarterback or the coach's choices. Kneel-downs, spikes and no-plays count like any play, and the end-game clock enters only through the numbers in the state.",

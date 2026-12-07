@@ -244,7 +244,7 @@ export function IngamePanels({ d }: { d: WpIngameDetail }) {
           </table>
         </div>
         <p className="mh-note">{cal.alertRule}. The worst of them are in the last two minutes, where the model underrates the team
-          that is ahead: plays it rates at 65% were won about 79% of the time. Over the whole game it is well calibrated.</p>
+          with the ball: plays it rates at 65% were won about 79% of the time. Over the whole game it is well calibrated.</p>
       </Section>
 
       {bySeason.length > 0 && (

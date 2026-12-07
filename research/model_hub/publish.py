@@ -901,7 +901,7 @@ def ingame_section(build_id, home) -> tuple[dict, dict]:
                   "It beats nflverse's wp (no betting line) mostly early in the game, where the pre-game prior helps; "
                   "in the last 10 minutes it is level with it, and in the last 2 minutes it is worse. nflverse fit wp "
                   "on seasons that overlap this test.",
-                  "In the last 2 minutes it underrates the team that is ahead: the 4th-quarter alerts above list where.",
+                  "In the last 2 minutes it underrates the team with the ball: the 4th-quarter alerts above list where.",
                   "The pre-game chance comes from the pre-game model refit each week on earlier games only; after the "
                   "freeze it is the frozen pre-game champion. That model's form was picked looking at the same 2018+ years.",
                   "Plays in a game are strongly dependent, so every interval resamples whole games, and gaps of a few "
