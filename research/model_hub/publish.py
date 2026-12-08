@@ -33,6 +33,12 @@ FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json", 
          "fourth_games.json", "wp_ingame.json")
 COMPACT_FILES = ("fourth_games.json",)
 MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg", "fourth", "wp_ingame")
+# Intervalo pareado da manchete de cada modelo: chave em `prospective` com o mesmo par modelo x referência do
+# `headline`. Modelo novo sem entrada aqui publica `pairedInterval: null` (o site mostra "sem jogos comparáveis").
+HEADLINE_INTERVAL = {"wp_pregame": "vsMarket", "ratings": "vsMarket", "ep": "vsNflverse", "fg": "vsNflverse",
+                     "fourth": "vsTable", "wp_ingame": "vsNflverse"}
+# Unidade e dígitos da métrica do `headline` (o intervalo e os números do cartão usam a mesma escala).
+METRIC_DISPLAY = {"logLoss": ("log loss", 3), "rmse": ("pts RMSE", 2)}
 BOOTSTRAP_B = 2000
 BOOTSTRAP_SEED = 20261125
 DIGITS = 6
@@ -921,6 +927,25 @@ def ingame_section(build_id, home) -> tuple[dict, dict]:
 
 # ------------------------------------------------------------------ montagem e escrita
 
+def freeze_week(games: pd.DataFrame, season: int, cutoff: str) -> int | None:
+    """Semana (da temporada `season`) do primeiro jogo com kickoff >= corte: o modelo foi congelado antes dela."""
+    g = games[games["season"] == season]
+    after = g[PR.after_cutoff(g["kickoff_utc"], cutoff).to_numpy()]
+    return int(after["week"].min()) if len(after) else None
+
+
+def index_entry(d: dict, headline: dict, games: pd.DataFrame, season: int) -> dict:
+    """Item de `index.models`. Campos aditivos (schemaVersion 1): `pairedInterval`, `metricUnit`, `digits`,
+    `frozenBeforeWeek`; o site monta cartões e textos de congelamento só com o índice."""
+    unit, digits = METRIC_DISPLAY.get(headline["metric"], (headline["metric"], 3))
+    ci_key = HEADLINE_INTERVAL.get(d["key"])
+    cutoff = d["prospective"]["cutoffUtc"]
+    return {"key": d["key"], "name": d["name"], "question": d["question"], "champion": d["champion"],
+            "cutoffUtc": cutoff, "headline": headline,
+            "pairedInterval": d["prospective"].get(ci_key) if ci_key else None,
+            "metricUnit": unit, "digits": digits, "frozenBeforeWeek": freeze_week(games, season, cutoff)}
+
+
 def build_payloads(build_id=None, home=None) -> dict:
     """{nome do arquivo: dict} sem `generatedAt` (preenchido na escrita)."""
     import features
@@ -953,8 +978,7 @@ def build_payloads(build_id=None, home=None) -> dict:
                         "rule": ("Champions were frozen before the first kickoff of week 12, 2026; expected field goal "
                                  "joined later and was frozen before week 13, fourth-down decisions before week 15 and in-game "
                                  "win probability before week 16. Nothing was chosen with games played after a model's cutoff.")},
-        "models": [{"key": d["key"], "name": d["name"], "question": d["question"], "champion": d["champion"],
-                    "cutoffUtc": d["prospective"]["cutoffUtc"], "headline": h} for d, h in sections]}
+        "models": [index_entry(d, h, games, through["season"]) for d, h in sections]}
     return out
 
 

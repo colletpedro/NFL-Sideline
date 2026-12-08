@@ -9,7 +9,7 @@ qualquer outro par; uma mudança incompatível exige `schemaVersion: 2` e suport
 
 | Arquivo | Conteúdo |
 |---|---|
-| `index.json` | Semana dos dados, corte prospectivo global e um resumo por modelo (`key`, `name`, `question`, `champion`, `cutoffUtc`, `headline`) |
+| `index.json` | Semana dos dados, corte prospectivo global e um resumo por modelo (`key`, `name`, `question`, `champion`, `cutoffUtc`, `headline`, `pairedInterval`, `metricUnit`, `digits`, `frozenBeforeWeek`) |
 | `wp_pregame.json` | WP pré-jogo: backtest, prospectiva jogo a jogo, próxima semana e aviso de mercado |
 | `ratings.json` | Ratings: backtest, prospectiva, ranking de forças e margem prevista da próxima semana |
 | `ep.json` | Expected points: backtest com calibração, curva em 1ª e 10 e prospectiva por semana |
@@ -41,6 +41,11 @@ Nenhum outro arquivo existe na pasta (testado em `research/model_hub/tests/test_
   em `references.market`, o modelo medido só nesses jogos (`modelLogLossSameGames` ou `modelRmseSameGames`); a série
   semanal correspondente é `modelSameGames`. EP, FG e 4ª descida trazem `games` (jogos que contêm as jogadas, chutes ou tentativas).
 - `headline` (no `index.json`): modelo e referência medidos sempre nos mesmos jogos; `n` é o número desses jogos.
+- Campos aditivos de cada item de `index.models` (o site monta cartões e textos de congelamento só com o índice; todos
+  opcionais para o cliente): `pairedInterval` (o intervalo `vs<Referência>` da manchete, o mesmo par do `headline`,
+  ou `null`; definido em `publish.HEADLINE_INTERVAL`), `metricUnit` (`"log loss"` ou `"pts RMSE"`) e `digits`
+  (casas decimais), de `publish.METRIC_DISPLAY`, e `frozenBeforeWeek` (semana do primeiro jogo com kickoff >=
+  `cutoffUtc`, derivada do calendário do build; `null` se não houver).
 
 Intervalo (`vsMarket`, `vsCoin`, `vsZero`, `vsNflverse`, `vsTable`): `diff` = modelo − referência na métrica de perda (log loss
 ou RMSE), com `lo` e `hi` do intervalo de 95% por bootstrap pareado que reamostra jogos inteiros (`resamples` = 2000,

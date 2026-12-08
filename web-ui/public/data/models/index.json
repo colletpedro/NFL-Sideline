@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T17:13:48Z",
+  "generatedAt": "2026-12-08T16:03:27Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
@@ -35,7 +35,17 @@
         "n": 16,
         "unit": "games with a market line",
         "lowerIsBetter": true
-      }
+      },
+      "pairedInterval": {
+        "diff": -0.018371,
+        "lo": -0.117165,
+        "hi": 0.093283,
+        "resamples": 2000,
+        "clusters": 16
+      },
+      "metricUnit": "log loss",
+      "digits": 3,
+      "frozenBeforeWeek": 12
     },
     {
       "key": "ratings",
@@ -59,7 +69,17 @@
         "n": 16,
         "unit": "games with a market line",
         "lowerIsBetter": true
-      }
+      },
+      "pairedInterval": {
+        "diff": -0.054796,
+        "lo": -1.467585,
+        "hi": 1.776339,
+        "resamples": 2000,
+        "clusters": 16
+      },
+      "metricUnit": "pts RMSE",
+      "digits": 2,
+      "frozenBeforeWeek": 12
     },
     {
       "key": "ep",
@@ -83,7 +103,17 @@
         "n": 2312,
         "unit": "plays",
         "lowerIsBetter": true
-      }
+      },
+      "pairedInterval": {
+        "diff": 0.010166,
+        "lo": -0.004832,
+        "hi": 0.024914,
+        "resamples": 2000,
+        "clusters": 16
+      },
+      "metricUnit": "log loss",
+      "digits": 3,
+      "frozenBeforeWeek": 12
     },
     {
       "key": "fg",
@@ -107,7 +137,11 @@
         "n": 0,
         "unit": "kicks",
         "lowerIsBetter": true
-      }
+      },
+      "pairedInterval": null,
+      "metricUnit": "log loss",
+      "digits": 3,
+      "frozenBeforeWeek": 13
     },
     {
       "key": "fourth",
@@ -131,7 +165,11 @@
         "n": 0,
         "unit": "attempts",
         "lowerIsBetter": true
-      }
+      },
+      "pairedInterval": null,
+      "metricUnit": "log loss",
+      "digits": 3,
+      "frozenBeforeWeek": 15
     },
     {
       "key": "wp_ingame",
@@ -155,7 +193,11 @@
         "n": 0,
         "unit": "plays",
         "lowerIsBetter": true
-      }
+      },
+      "pairedInterval": null,
+      "metricUnit": "log loss",
+      "digits": 3,
+      "frozenBeforeWeek": 16
     }
   ]
 }

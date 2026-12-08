@@ -114,6 +114,27 @@ def test_published_files_follow_contract():
     assert files["wp_ingame.json"]["prospective"]["cutoffUtc"] == "2026-12-25T00:00:00Z"  # H-D19
 
 
+def test_index_entries_carry_the_headline_interval_and_freeze_week():
+    files = _published()
+    expected_week = {"wp_pregame": 12, "ratings": 12, "ep": 12, "fg": 13, "fourth": 15, "wp_ingame": 16}
+    for m in files["index.json"]["models"]:
+        prospective = files[f"{m['key']}.json"]["prospective"]
+        assert m["pairedInterval"] == prospective[P.HEADLINE_INTERVAL[m["key"]]]
+        assert (m["metricUnit"], m["digits"]) == P.METRIC_DISPLAY[m["headline"]["metric"]]
+        assert m["frozenBeforeWeek"] == expected_week[m["key"]]
+
+
+def test_freeze_week_is_the_first_week_with_a_kickoff_at_or_after_the_cutoff():
+    import pandas as pd
+    games = pd.DataFrame({"season": [2025, 2026, 2026, 2026, 2026],
+                          "week": [18, 11, 12, 12, 13],
+                          "kickoff_utc": pd.to_datetime(["2026-01-04T18:00Z", "2026-11-22T18:00Z", "2026-11-26T18:00Z",
+                                                          "2026-11-29T18:00Z", "2026-12-04T01:15Z"], utc=True)})
+    assert P.freeze_week(games, 2026, "2026-11-25T00:00:00Z") == 12
+    assert P.freeze_week(games, 2026, "2026-12-04T00:00:00Z") == 13
+    assert P.freeze_week(games, 2026, "2027-01-01T00:00:00Z") is None
+
+
 def test_published_intervals_bracket_point_estimates():
     for name, d in _published().items():
         if name in ("index.json", "fourth_games.json"):
