@@ -1,0 +1,35 @@
+name: NFL Sideline - Supabase keepalive
+
+# O plano Free do Supabase pausa o projeto após 7 dias com pouca atividade de banco.
+# Duas consultas somente leitura por dia mantêm o projeto ativo entre os ETLs semanais.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+    - cron: "47 18 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -e etl-pipeline
+
+      - name: Read-only ping
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_USER: ${{ secrets.SUPABASE_DB_USER }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: python etl-pipeline/keepalive.py
