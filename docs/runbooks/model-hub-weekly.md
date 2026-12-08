@@ -1,6 +1,6 @@
 # Rotina semanal do hub de modelos
 
-Atualiza os dados e a avaliação prospectiva dos 5 modelos congelados (wp_pregame, ratings, ep, fg, fourth) e
+Atualiza os dados e a avaliação prospectiva dos 6 modelos congelados (wp_pregame, ratings, ep, fg, fourth, wp_ingame) e
 regenera os JSON do site. Implementação: `research/model_hub/refresh.py`.
 
 ## Quando rodar
@@ -31,7 +31,7 @@ O `--check` mostra quais arquivos mudariam; "nenhum (só generatedAt)" significa
 - `dados até`: temporada e semana devem avançar para a semana que acabou de ser jogada.
 - Por modelo: `n` prospectivo deve crescer em relação à semana anterior e a métrica principal ficar plausível
   (sem salto brusco). `n=0` só é normal antes do corte do modelo.
-- `arquivos que mudam`: devem ser os seis JSON de `publish.FILES`; `publicado: não` indica que nada mudou.
+- `arquivos que mudam`: devem ser os JSON de `publish.FILES`; `publicado: não` indica que nada mudou.
 - O relatório completo fica em `<hub_home>/refresh/<UTC>.json` (nunca em `--out`).
 
 ## Se uma checagem falhar

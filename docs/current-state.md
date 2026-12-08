@@ -1,4 +1,21 @@
-# Estado consolidado — 19/10/2026
+# Estado consolidado — 08/12/2026
+
+## Model Lab (hub de modelos) — estado em 08/12/2026
+
+O centro do projeto é o Model Lab em `research/model_hub/` ([ADR-012](adr/012-model-hub-foundation.md), [ADR-013](adr/013-model-hub-publication.md)), publicado em https://nfl-sideline.vercel.app/models. Ele é independente do banco, do ETL Java/Python do dashboard e dos snapshots em `web-ui/public/data/*.json`. Para um leitor externo, o [README](../README.md) (em inglês) e o [estudo de caso](portfolio/model-lab-case-study.md) resumem o assunto.
+
+- **No ar, seis modelos**, cada um com campeão registrado no MLflow local, cartão em `docs/plans/model-hub-v1/cards/` e JSON em `web-ui/public/data/models/` (dados até a semana 12 de 2026, gerados em 2026-12-08): `wp_pregame` (`logit_combo`), `ratings` (`elo`), `ep` (`logit_hinge_hl4`), `fg` (`logit_hinge`), `fourth` (`gbm_ctx_3rd`, com camada de decisão tentar × FG × punt escrita à mão) e `wp_ingame` (`logit_state`).
+- **Resultado honesto:** o mercado de fechamento é melhor que `wp_pregame` e `ratings` no backtest 2018–2026; o `wp_ingame` (log loss 0,4616) bate o `wp` do nflverse sem linha (0,4837) e **perde** para o `vegas_wp` (0,4446), que usa a linha de apostas. Fonte: `wp_ingame.json`, `index.json`.
+- **Avaliação prospectiva:** campeões congelados antes do corte (`research/model_hub/prospective/freeze.json`). Hoje há 16 jogos (semana 12) para `wp_pregame`, `ratings` e `ep`, com intervalos que incluem zero. `fg` (corte 04/12), `fourth` (18/12) e `wp_ingame` (25/12) ainda não têm jogos avaliados.
+- **Registro e páginas genéricas:** o site monta a visão geral e `/models/<key>` a partir de `index.json`; painéis específicos são opcionais, via `web-ui/src/features/model-hub/registry.tsx`. Para adicionar um modelo, veja o [runbook](runbooks/model-hub-weekly.md).
+- **Rotina semanal:** `research/model_hub/cli.py refresh` (aquisição, build, integridade, avaliação prospectiva e publicação dos JSON; `--check` para ensaio sem escrever). O comando existe e é testado, mas é manual: não há agendamento em CI, e publicar no site exige revisar o diff, commitar e fazer o deploy.
+- **Testes (em 08/12/2026):** 343 testes coletados em `research/model_hub` (offline, dados sintéticos; rodam no `research-ci`) e 404 testes em 50 arquivos no `web-ui` (`npx vitest list`).
+- **Pendente:** primeiros jogos prospectivos de `fg`, `fourth` e `wp_ingame` (semanas 13 a 16); acompanhar se os intervalos deixam de incluir zero (hoje nenhum deixa); automatizar o refresh em CI mantendo a revisão humana do diff; página do estudo de caso no site (em andamento em outra frente); modelos por jogador e monitoramento de deriva (lista de espera em `PLAN.md`).
+- **Limites conhecidos:** `fg` subestima chutes longos desde 2020; `ep` tem viés de nível; `wp_pregame` superestima o mandante em cerca de 2,5 pontos percentuais; a checagem da camada de 4ª descida foi feita sobre dados já vistos no desenho (H-D18), então só a amostra prospectiva é limpa.
+
+O restante desta página descreve o produto original (dashboard de confrontos, motor editorial e laboratório de métricas) e mantém a data de sua última atualização, 19/10/2026.
+
+## Produto original (dashboard e laboratório editorial) — estado de 19/10/2026
 
 Esta página sucede os estados operacionais descritos em [avaliação de cobertura](../editorial/coverage-clarity-v1/REPORT.md), [integração local](../editorial/local-integration-v1/REPORT.md) e [validação operacional](../editorial/operational-validation-v1/REPORT.md). Esses relatórios são registros históricos das respectivas entregas; suas pendências e contagens não são afirmações sobre o estado atual.
 

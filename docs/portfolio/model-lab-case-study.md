@@ -4,7 +4,7 @@ Live site: https://nfl-sideline.vercel.app/models
 
 ## TL;DR
 
-1. Five models trained on public NFL data (nflverse): expected points, team ratings, pre-game win probability, expected field goal and fourth-down conversion, plus a hand-written decision layer on top of them.
+1. Six models trained on public NFL data (nflverse): expected points, team ratings, pre-game win probability, expected field goal, fourth-down conversion and in-game win probability, plus a hand-written decision layer on top of some of them. Sections 3 to 7 detail the first five; the sixth (added 2026-12-07, frozen before week 16) is summarized in the table below and in `docs/plans/model-hub-v1/cards/wp_ingame.md`.
 2. The point of the project is the process: content-addressed data, a feature store with leakage tests, a walk-forward harness that forces baselines, selection rules written before the test, and models served as JSON with no pickle.
 3. Each model was frozen in a registry before the games it is graded on were played, and is evaluated in public, week by week, with game-clustered bootstrap intervals.
 4. Early prospective samples are small or empty (16 games for three models, none yet for field goals and fourth downs), and the page says so. None of this is betting advice.
@@ -59,7 +59,7 @@ A few design choices are worth explaining.
 
 **Serving without pickle (H-D5).** Models persist as parameters in JSON plus a pyfunc defined in code. A test fails if any `.pkl`, `.pickle`, `.joblib` or `.cloudpickle` file appears in a registered model. Another test edits `params.json` after registration and confirms the load is refused because the sha256 no longer matches [S5, S9].
 
-## 3. The five models
+## 3. The models
 
 All metrics are pooled over the walk-forward test (2018 to 2026 so far): predictions from all splits are concatenated and the metric is computed once. The nflverse and market rows are references outside the selection rule, not opponents I claim to beat.
 
@@ -71,7 +71,9 @@ All metrics are pooled over the walk-forward test (2018 to 2026 so far): predict
 | Expected FG (`hub-fg`) | Will an average kicker make this kick? | Kick made | `logit_hinge` | `distance_logit` | log loss 0.3680 vs 0.3694 |
 | Fourth-down conversion (`hub-fourth`) | Will this attempt convert? | Converted | `gbm_ctx_3rd` | `ydstogo_table` | log loss 0.6392 vs 0.6454 |
 
-Sources: [S10 to S14] and the published JSON [S15]. Test sizes are 350,829 plays (EP), 2,390 games (ratings), 2,381 games (WP), 9,368 kicks (FG) and 6,554 fourth-down attempts (fourth).
+| In-game WP (`hub-wp-ingame`) | Mid-game, who wins? | Home win, per play | `logit_state` | `formula_prior` | log loss 0.4616 vs 0.5027; nflverse `wp` (no betting line) 0.4837, nflverse `vegas_wp` (with line) 0.4446 |
+
+Sources: [S10 to S14], `docs/plans/model-hub-v1/cards/wp_ingame.md` and the published JSON [S15]. The in-game model beats the nflverse model that has no betting line and loses to the one that does; its test has 349,407 plays and it has no prospective games yet (cutoff 2026-12-25). Test sizes are 350,829 plays (EP), 2,390 games (ratings), 2,381 games (WP), 9,368 kicks (FG) and 6,554 fourth-down attempts (fourth).
 
 Three honest readings of that table.
 

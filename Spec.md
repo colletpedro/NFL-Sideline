@@ -17,7 +17,7 @@ publicação decorrentes desta entrega.
 
 NFL Sideline é uma plataforma de análise tática de confrontos da NFL. Seu objetivo primário é transformar dados semanais de eficiência em uma leitura clara de como o ataque aéreo e terrestre de cada time se contrapõe à defesa adversária.
 
-Uma conclusão preditiva pode surgir naturalmente dessa análise e aparece hoje no campo `veredito`, mas é uma saída secundária. O produto ainda não possui um modelo quantitativo próprio de previsão, calibração ou backtest.
+Uma conclusão preditiva pode surgir naturalmente dessa análise e aparece hoje no campo `veredito`, mas é uma saída secundária. O produto ainda não possui um modelo quantitativo próprio de previsão, calibração ou backtest. Esta limitação vale para o dashboard de confrontos; o Model Lab (`research/model_hub/`, ADR-012 e ADR-013) é uma frente separada, com seis modelos treinados, backtest walk-forward e avaliação prospectiva publicados em `/models`, que não alimentam as análises nem o mercado do dashboard.
 
 Odds, spreads, totais e probabilidades implícitas pertencem ao fluxo de mercado consultável, separado da geração tática. Encontrar assimetrias de mercado não é a tese central atual. As probabilidades exibidas vêm do mercado: a versão fair resulta da remoção proporcional da vig e a versão bruta inclui vig. A normalização não produz uma probabilidade verdadeira nem uma estimativa independente. Esta entrega não exibe indicador de confiança editorial ou vantagem de modelo. Na ausência de probabilidade válida, nenhum favorito ou percentual é mostrado. O caminho Gemini usa claims internas v3; o motor local por regras usa claims v5.
 
