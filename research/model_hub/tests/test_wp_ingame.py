@@ -538,9 +538,17 @@ def test_wp_artifacts_bands_calibration_alerts_and_ids(data):
 
 # ------------------------------------------------------------------ backtest, seleção do desenho, registro, prospectiva, cartão
 
+def _fake_backtest_build(monkeypatch, games):
+    """O build do backtest ("synth-build") só conhece `games` (ids de jogos já disputados)."""
+    import features
+    tables = {"games": pl.DataFrame({"game_id": list(games), "completed": [True] * len(games)})}
+    monkeypatch.setattr(features, "load_tables", lambda build_id, home=None: tables)
+
+
 @pytest.fixture
-def bt(data):  # por teste: o conftest isola o MLflow de cada teste
+def bt(data, monkeypatch):  # por teste: o conftest isola o MLflow de cada teste
     df, info = data
+    _fake_backtest_build(monkeypatch, df["game_id"].unique())
     res = W.run(df, "synth-build")
     ds = W.finalize(res, df)
     return df, info, res, ds
@@ -591,6 +599,24 @@ def test_out_of_sample_predictions_are_the_fold_predictions_in_harness_order(bt)
     assert W.test_frame(df)["won"].shape[0] == len(oos)
     with pytest.raises(W.WpIngameError, match="não casa"):
         W.oos_array(res.parent_run_id, sel, W.test_frame(df).iloc[::-1].reset_index(drop=True))
+
+
+def test_games_after_the_backtest_build_stay_out_of_the_hash_but_changed_history_still_fails(bt, monkeypatch):
+    df, info, res, ds = bt
+    sel = ds["decision"]["selected"]
+    base = W.oos_predictions(res.parent_run_id, sel, df)
+    # um jogo novo (entre o build do backtest e o corte): não pertence ao backtest, a conferência segue passando
+    new = df[df["game_id"] == df["game_id"].iloc[-1]].copy()
+    new["game_id"] = "2020_99_NEW_GAME"
+    both = pd.concat([df, new], ignore_index=True)
+    assert W.oos_predictions(res.parent_run_id, sel, both) == base
+    # histórico DENTRO do recorte reescrito: o erro continua e não manda refazer o backtest
+    changed = both.copy()
+    first = changed[changed["game_id"] == df["game_id"].iloc[-1]].index[0]
+    changed.loc[first, "play_id"] = int(changed.loc[first, "play_id"]) + 100000
+    with pytest.raises(W.WpIngameError, match="decisão registrada") as e:
+        W.oos_predictions(res.parent_run_id, sel, changed)
+    assert "rode `backtest" not in str(e.value)
 
 
 def test_register_json_pyfunc_predict_all_and_prospective(bt, tmp_path, monkeypatch):

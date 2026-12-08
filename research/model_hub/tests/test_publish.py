@@ -392,7 +392,7 @@ def test_published_ingame_example_is_a_real_ordered_game():
     d = _published()["wp_ingame.json"]
     e = d["example"]
     assert re.fullmatch(r"\d{4}_\d\d_[A-Z]+_[A-Z]+", e["gameId"]) and e["season"] == d["dataThrough"]["season"]
-    assert e["week"] == d["dataThrough"]["week"] and e["gameId"].split("_")[2:] == [e["away"], e["home"]]
+    assert e["week"] <= d["dataThrough"]["week"] and e["gameId"].split("_")[2:] == [e["away"], e["home"]]
     clocks = [p["clock"] for p in e["points"]]
     assert clocks == sorted(clocks, reverse=True) and clocks[0] >= 3500 and len(clocks) > 50
     for p in e["points"]:

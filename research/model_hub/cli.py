@@ -6,6 +6,7 @@ o parser e define ``func``. Outros módulos (backtest/register) acrescentam o se
     cli.py build [--acquisition ID] [--allow-partial] [--home DIR]
     cli.py status [--home DIR]
     cli.py backtest|register|predict|card ep [--build ID] [--home DIR]   (modelos em models/)
+    cli.py coverage --season N [--week W] [--home DIR]   (PBP completo da semana na aquisição atual)
     cli.py refresh --out DIR [--skip-acquire] [--check] [--season N] [--home DIR]   (rotina semanal)
     cli.py prospective ep|ratings|wp_pregame [--freeze] [--build ID] [--home DIR]   (H-D15: champion congelado, kickoff >= corte)
 
@@ -219,6 +220,20 @@ def add_refresh(sub):
     def run(args):
         import refresh
         refresh.cmd_refresh(args)
+    p.set_defaults(func=run)
+
+
+@register_command("coverage")
+def add_coverage(sub):
+    p = sub.add_parser("coverage", help="confere, na aquisição atual, se todos os jogos de uma semana têm PBP completo "
+                                        "(rode `acquire` antes e este comando antes do `refresh`)")
+    p.add_argument("--season", type=int, required=True)
+    p.add_argument("--week", type=int, help="padrão: a última semana com PBP")
+    _add_home(p)
+
+    def run(args):
+        import refresh
+        refresh.cmd_coverage(args)
     p.set_defaults(func=run)
 
 

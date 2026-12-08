@@ -134,3 +134,16 @@ def test_cli_failure_exit_2(calls, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(R, "_check_champions", lambda: (_ for _ in ()).throw(RuntimeError("mudou")))
     assert cli.main(["refresh", "--out", str(tmp_path / "o"), "--home", str(tmp_path), "--skip-acquire"]) == 2
     assert "erro:" in capsys.readouterr().err and not (tmp_path / "o").exists()
+
+
+def test_failure_saves_a_partial_report(calls, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(R, "_payloads", lambda b, h: (_ for _ in ()).throw(RuntimeError("não casa")))
+    args = type("A", (), {"home": str(tmp_path / "home"), "out": str(tmp_path / "out"), "season": None,
+                          "skip_acquire": True, "check": False, "build": None})()
+    with pytest.raises(R.RefreshError, match="montar payloads"):
+        R.cmd_refresh(args)
+    saved = list((tmp_path / "home" / "refresh").glob("*.json"))
+    assert len(saved) == 1 and "relatório parcial" in capsys.readouterr().err
+    rep = json.loads(saved[0].read_text())
+    assert "montar payloads" in rep["failed"] and rep["steps"][-1] == {"step": "montar payloads", "status": "failed", "error": "não casa"}
+    assert set(rep["models"]) == set(KEYS)

@@ -94,7 +94,7 @@ semente fixa, `clusters` = jogos). Negativo significa modelo melhor. Pode ser `n
   `formulaPrior`, `nflverse`, `vegas`. `bands.rows[]` (faixas de tempo restante): `band`, `label`, `n`, `logLoss` e `ece` por série
   e `vs` (modelo − `formulaPrior`, `nflverse`, `vegas`, `marketPrior`, como intervalos). `calibrationByBand`: decis das faixas
   do 4º quarto e `alerts[]` (decis com |observado − previsto| > 0,03 e n >= 1.000). `example`: um jogo real da última
-  semana publicada, o de maior oscilação, com `points[]` (`clock`, `model`, `nflverse`, `vegas`, `homeLead`), tudo fora da
+  semana coberta pelo backtest ou pela prospectiva (jogos entre o build do backtest e o corte ficam de fora), o de maior oscilação, com `points[]` (`clock`, `model`, `nflverse`, `vegas`, `homeLead`), tudo fora da
   amostra. A prospectiva traz `vsNflverse`, `vsVegas` e `vsFormulaPrior`, e `references.{nflverse,vegas,formulaPrior}` medidos
   nas mesmas jogadas; corte `2026-12-25T00:00:00Z` (H-D19, antes da semana 16). Com `n = 0` os valores são `null`.
 - `fourth_games/<ano>.json` (sem `key`, `champion` nem `prospective`; só os campos comuns mais): `season` e `throughWeek`

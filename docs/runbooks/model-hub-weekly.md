@@ -8,6 +8,20 @@ regenera os JSON do site. Implementação: `research/model_hub/refresh.py`.
 Às terças, depois do Monday Night Football e depois de o nflverse atualizar o PBP da semana (costuma levar até a
 manhã de terça). Rodar antes só publica dados incompletos.
 
+## Antes do refresh: baixar e conferir o PBP da semana
+
+`refresh --check` NÃO baixa nada (pula acquire e build): ele só enxerga os dados já adquiridos. Para saber se a semana
+acabou de ser publicada pelo nflverse:
+
+```bash
+research/model_hub/.venv/bin/python research/model_hub/cli.py acquire --season <ano>
+research/model_hub/.venv/bin/python research/model_hub/cli.py coverage --season <ano> [--week N]
+```
+
+`coverage` lista, por jogo da semana (padrão: a última com PBP), se há jogadas, se o placar final do PBP bate com o do
+calendário e se o relógio chegou a zero; sai com erro se algum jogo estiver incompleto. Se faltar um (em geral o Monday
+Night), pare e repita mais tarde. Com tudo completo, rode o refresh com `--skip-acquire` (reaproveita o que foi conferido).
+
 ## Comando
 
 ```bash
@@ -35,6 +49,15 @@ O `--check` mostra quais arquivos mudariam; "nenhum (só generatedAt)" significa
 - O relatório completo fica em `<hub_home>/refresh/<UTC>.json` (nunca em `--out`).
 
 ## Se uma checagem falhar
+
+Quando uma etapa falha, o relatório parcial (etapas feitas, modelos avaliados, motivo em `failed`) é gravado em
+`<hub_home>/refresh/` e o caminho vai para o stderr.
+
+O backtest publicado de cada modelo é um artefato FIXO da execução registrada. Jogos que chegam depois do build do
+backtest e antes do corte do modelo não fazem parte dele nem da avaliação prospectiva; o wp_ingame os exclui da
+conferência do hash do `oos_pred.json` (`models/wp_ingame.py: backtest_scope`). Um erro "não casa com as linhas de teste
+dentro do recorte" significa que o histórico DENTRO do recorte mudou: investigue; não refaça o backtest sem decisão
+registrada.
 
 A rotina para antes de publicar; nada em `--out` é alterado.
 

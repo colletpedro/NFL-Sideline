@@ -741,17 +741,39 @@ def run(df: pd.DataFrame, data_id: str, force: bool = False, splits=None) -> B.B
                           extra_artifacts=wp_artifacts, data_columns=EXTRA_COLUMNS)
 
 
+def backtest_scope(parent_run_id: str, test: pd.DataFrame, home=None) -> pd.DataFrame:
+    """Restringe `test` aos jogos que já existiam no build do backtest `parent_run_id` (tag `data_id`).
+
+    O backtest publicado é um artefato FIXO daquela execução: jogos que chegam depois do build dele e antes do corte
+    (semanas seguintes de 2026) não fazem parte do backtest nem da avaliação prospectiva, então não entram na
+    conferência do hash. O histórico DENTRO do recorte continua conferido por `oos_array`."""
+    import features
+    from hubpaths import hub_home
+    data_id = MlflowClient().get_run(parent_run_id).data.tags.get("data_id")
+    if not data_id:
+        return test
+    try:
+        games = features.load_tables(data_id, Path(home) if home else hub_home())["games"].to_pandas()
+    except Exception as exc:
+        raise WpIngameError(f"build {str(data_id)[:12]} do backtest {parent_run_id[:8]} indisponível para delimitar o recorte: {exc}") from exc
+    known = set(games.loc[games["completed"].astype(bool), "game_id"])
+    return test[test["game_id"].isin(known)].reset_index(drop=True)
+
+
 def oos_array(parent_run_id: str, model: str, test: pd.DataFrame) -> np.ndarray:
     """Previsões walk-forward de `model` no pai, conferidas contra os ids das linhas de `test` (hash)."""
     path = MlflowClient().download_artifacts(parent_run_id, f"extras/{model}/oos_pred.json")
     d = json.loads(Path(path).read_text())
     if d["n"] != len(test) or d["ids_sha256"] != ids_sha256(row_ids(test)):
-        raise WpIngameError(f"`oos_pred.json` de {model} não casa com as linhas de teste atuais: rode `backtest` de novo")
+        raise WpIngameError(
+            f"`oos_pred.json` de {model} não casa com as linhas de teste dentro do recorte do backtest {parent_run_id[:8]}: "
+            "os dados históricos desse recorte mudaram (reescrita do nflverse ou do build). Não refaça o backtest para "
+            "fazer isto passar: refazê-lo exige decisão registrada (docs/plans/model-hub-v1/DECISIONS.md)")
     return np.asarray(d["p"], dtype="float64")
 
 
-def oos_predictions(parent_run_id: str, model: str, mdf: pd.DataFrame) -> dict:
-    t = test_frame(mdf)
+def oos_predictions(parent_run_id: str, model: str, mdf: pd.DataFrame, home=None) -> dict:
+    t = backtest_scope(parent_run_id, test_frame(mdf), home)
     return dict(zip(row_ids(t), oos_array(parent_run_id, model, t)))
 
 
@@ -902,7 +924,7 @@ def predict_all(df: pd.DataFrame, info: dict, home) -> Path:
     if hubtrack.sha256_json(selected_model(selected).params()) != mv.tags.get("hyperparams_sha256"):
         raise WpIngameError("hiperparâmetros do código diferem dos do champion: rode `register wp_ingame` de novo")
     src = mv.tags.get("source_run_id")
-    oos = oos_predictions(src, selected, modeled(df))
+    oos = oos_predictions(src, selected, modeled(df), home)
     out = plays_with_p(df, params, oos, info["cutoff_utc"])
     d = Path(home) / "predictions" / MODEL_KEY / info["build_id"]
     d.mkdir(parents=True, exist_ok=True)

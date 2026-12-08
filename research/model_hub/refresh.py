@@ -112,7 +112,9 @@ def run(out_dir, home: Path, season: int | None = None, skip_acquire: bool = Fal
             res = fn(*a, **kw)
         except Exception as exc:
             report["steps"].append({"step": name, "status": "failed", "error": str(exc)})
-            raise RefreshError(f"etapa '{name}' falhou: {exc}") from exc
+            err = RefreshError(f"etapa '{name}' falhou: {exc}")
+            err.report = report  # cmd_refresh grava o relatório parcial
+            raise err from exc
         report["steps"].append({"step": name, "status": "ok"})
         return res
 
@@ -188,8 +190,52 @@ def format_summary(report: dict) -> str:
 def cmd_refresh(args) -> None:
     from hubpaths import hub_home
     home = Path(args.home) if args.home else hub_home()
-    report = run(args.out, home, season=args.season, skip_acquire=args.skip_acquire, check=args.check,
-                 build_id=args.build)
+    try:
+        report = run(args.out, home, season=args.season, skip_acquire=args.skip_acquire, check=args.check,
+                     build_id=args.build)
+    except RefreshError as exc:
+        partial = getattr(exc, "report", None)
+        if partial is not None and not args.check:
+            partial["failed"] = str(exc)
+            print(f"relatório parcial: {save_report(partial, home)}", file=__import__("sys").stderr)
+        raise
     print(format_summary(report))
     if not args.check:
         print(f"relatório: {save_report(report, home)}")
+
+
+# ------------------------------------------------------------------ cobertura da semana (antes do refresh)
+
+def week_coverage(home: Path, season: int, week: int | None = None) -> list[dict]:
+    """Por jogo do calendário de ``season`` (e ``week``; padrão: a última semana com PBP na aquisição atual), diz se o PBP
+    está completo: tem jogadas, o placar final do PBP bate com o do calendário e o relógio chegou a zero."""
+    import acquire
+    import polars as pl
+    home = Path(home)
+    man = acquire.resolve_acquisition(None, home)
+    files = {k: home / man["seasons"][str(season)][k]["path"] for k in ("schedules", "pbp")}
+    pbp = pl.read_parquet(files["pbp"])
+    week = week or int(pbp["week"].max())
+    sched = pl.read_parquet(files["schedules"]).filter((pl.col("season") == season) & (pl.col("week") == week))
+    agg = (pbp.filter(pl.col("week") == week).group_by("game_id")
+           .agg(plays=pl.len(), home=pl.col("total_home_score").max(), away=pl.col("total_away_score").max(),
+                clock=pl.col("game_seconds_remaining").min()))
+    rows = []
+    for r in sched.sort("gameday", "gametime").iter_rows(named=True):
+        a = agg.filter(pl.col("game_id") == r["game_id"]).to_dicts()
+        a = a[0] if a else None
+        complete = bool(a) and a["clock"] == 0 and a["home"] == r["home_score"] and a["away"] == r["away_score"]
+        rows.append({"game_id": r["game_id"], "kickoff": f"{r['gameday']} {r['gametime']}", "plays": a["plays"] if a else 0,
+                     "complete": complete})
+    return rows
+
+
+def cmd_coverage(args) -> None:
+    from hubpaths import hub_home
+    rows = week_coverage(Path(args.home) if args.home else hub_home(), args.season, args.week)
+    for r in rows:
+        print(f"{'ok ' if r['complete'] else 'FALTA'} {r['game_id']:18s} {r['kickoff']}  {r['plays']} jogadas")
+    missing = [r for r in rows if not r["complete"]]
+    print(f"{len(rows) - len(missing)}/{len(rows)} jogos com PBP completo" + ("" if not missing else " - NÃO publique ainda"))
+    if missing:
+        raise RefreshError("há jogos da semana sem PBP completo")

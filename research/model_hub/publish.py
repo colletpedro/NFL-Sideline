@@ -821,7 +821,7 @@ def ingame_example(plays: pd.DataFrame, games: pd.DataFrame, season: int, week: 
     return {"gameId": gid, "season": int(season), "week": int(week), "kickoffUtc": _iso(row["kickoff_utc"]),
             "home": row["home_team"], "away": row["away_team"], "homeScore": int(row["home_score"]),
             "awayScore": int(row["away_score"]),
-            "selection": ("The game of the latest published week where the model's home win chance swung the most. "
+            "selection": ("The game of the latest week covered by the backtest or the prospective test where the model's home win chance swung the most. "
                           "Every probability is out of sample: the model had not seen this game when it was fitted."),
             "points": [{"clock": int(round(r.game_seconds_remaining)), "model": _r(r.p_home, 4), "nflverse": _r(r.wp_home, 4),
                         "vegas": _r(r.vegas_home, 4), "homeLead": int(r.lead_home)} for r in g.itertuples()]}
@@ -843,7 +843,7 @@ def ingame_section(build_id, home) -> tuple[dict, dict]:
     cutoff = PR.cutoff_for(WI.MODEL_KEY)
     params, _mv = WI.champion_params()
     mdf = WI.modeled(df)
-    oos = WI.oos_predictions(src, selected, mdf)
+    oos = WI.oos_predictions(src, selected, mdf, home)
     plays = WI.plays_with_p(df, params, oos, cutoff)
 
     post_mask = PR.after_cutoff(df["kickoff_utc"], cutoff).to_numpy()
@@ -877,7 +877,10 @@ def ingame_section(build_id, home) -> tuple[dict, dict]:
                "pred": _r(a["pred_mean"], 4), "actual": _r(a["actual_mean"], 4), "diff": _r(a["diff"], 4)}
               for a in cal_band["alerts"]]
 
-    last = int(df.loc[df["season"] == df["season"].max(), "week"].max())
+    # a curva é de uma semana coberta pelo backtest ou pela prospectiva (jogos entre o build do backtest e o corte não são)
+    covered = plays["p_source"] != "champion_in_sample"
+    cur_season = int(df["season"].max())
+    last = int(df.loc[(df["season"] == cur_season).to_numpy() & covered.to_numpy(), "week"].max())
     example = ingame_example(plays.assign(pos_is_home=df["pos_is_home"].to_numpy(), nflverse_wp=df["nflverse_wp"].to_numpy(),
                                           nflverse_vegas_wp=df["nflverse_vegas_wp"].to_numpy()),
                              allg, int(df["season"].max()), last)
