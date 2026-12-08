@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-08T16:49:59Z",
+  "generatedAt": "2026-12-08T17:03:15Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
     "season": 2026,
-    "week": 12,
-    "lastGameUtc": "2026-12-01T01:15:00Z"
+    "week": 13,
+    "lastGameUtc": "2026-12-08T01:15:00Z"
   },
-  "buildSha256": "62a52f12c31d",
+  "buildSha256": "6545dd69ed74",
   "key": "wp_ingame",
   "name": "In-game win probability",
   "question": "Mid-game, how likely is the team with the ball to win?",
@@ -1165,7 +1165,7 @@
     "away": "SEA",
     "homeScore": 20,
     "awayScore": 17,
-    "selection": "The game of the latest published week where the model's home win chance swung the most. Every probability is out of sample: the model had not seen this game when it was fitted.",
+    "selection": "The game of the latest week covered by the backtest or the prospective test where the model's home win chance swung the most. Every probability is out of sample: the model had not seen this game when it was fitted.",
     "points": [
       {
         "clock": 3600,

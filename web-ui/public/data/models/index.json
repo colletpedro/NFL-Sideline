@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-08T16:49:59Z",
+  "generatedAt": "2026-12-08T17:03:15Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
     "season": 2026,
-    "week": 12,
-    "lastGameUtc": "2026-12-01T01:15:00Z"
+    "week": 13,
+    "lastGameUtc": "2026-12-08T01:15:00Z"
   },
-  "buildSha256": "62a52f12c31d",
+  "buildSha256": "6545dd69ed74",
   "fourthGamesSeasons": [
     2026
   ],
@@ -30,21 +30,21 @@
       "headline": {
         "metric": "logLoss",
         "label": "Log loss since the freeze",
-        "value": 0.602349,
+        "value": 0.634673,
         "reference": {
           "label": "Closing market",
-          "value": 0.620721
+          "value": 0.634823
         },
-        "n": 16,
+        "n": 30,
         "unit": "games with a market line",
         "lowerIsBetter": true
       },
       "pairedInterval": {
-        "diff": -0.018371,
-        "lo": -0.117165,
-        "hi": 0.093283,
+        "diff": -0.00015,
+        "lo": -0.073476,
+        "hi": 0.070542,
         "resamples": 2000,
-        "clusters": 16
+        "clusters": 30
       },
       "metricUnit": "log loss",
       "digits": 3,
@@ -64,21 +64,21 @@
       "headline": {
         "metric": "rmse",
         "label": "Margin RMSE since the freeze",
-        "value": 11.355862,
+        "value": 11.786967,
         "reference": {
           "label": "Closing spread",
-          "value": 11.410658
+          "value": 11.485861
         },
-        "n": 16,
+        "n": 30,
         "unit": "games with a market line",
         "lowerIsBetter": true
       },
       "pairedInterval": {
-        "diff": -0.054796,
-        "lo": -1.467585,
-        "hi": 1.776339,
+        "diff": 0.301106,
+        "lo": -0.780343,
+        "hi": 1.57127,
         "resamples": 2000,
-        "clusters": 16
+        "clusters": 30
       },
       "metricUnit": "pts RMSE",
       "digits": 2,
@@ -98,21 +98,21 @@
       "headline": {
         "metric": "logLoss",
         "label": "Log loss since the freeze",
-        "value": 1.317908,
+        "value": 1.31711,
         "reference": {
           "label": "nflverse EP",
-          "value": 1.307743
+          "value": 1.302072
         },
-        "n": 2312,
+        "n": 4298,
         "unit": "plays",
         "lowerIsBetter": true
       },
       "pairedInterval": {
-        "diff": 0.010166,
-        "lo": -0.004832,
-        "hi": 0.024914,
+        "diff": 0.015037,
+        "lo": 0.003827,
+        "hi": 0.02458,
         "resamples": 2000,
-        "clusters": 16
+        "clusters": 30
       },
       "metricUnit": "log loss",
       "digits": 3,
@@ -132,16 +132,22 @@
       "headline": {
         "metric": "logLoss",
         "label": "Log loss since the freeze",
-        "value": null,
+        "value": 0.236625,
         "reference": {
           "label": "nflverse fg_prob",
-          "value": null
+          "value": 0.237229
         },
-        "n": 0,
+        "n": 62,
         "unit": "kicks",
         "lowerIsBetter": true
       },
-      "pairedInterval": null,
+      "pairedInterval": {
+        "diff": -0.000604,
+        "lo": -0.030733,
+        "hi": 0.022866,
+        "resamples": 2000,
+        "clusters": 14
+      },
       "metricUnit": "log loss",
       "digits": 3,
       "frozenBeforeWeek": 13

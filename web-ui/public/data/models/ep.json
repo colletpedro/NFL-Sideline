@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-08T16:49:59Z",
+  "generatedAt": "2026-12-08T17:03:15Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
     "season": 2026,
-    "week": 12,
-    "lastGameUtc": "2026-12-01T01:15:00Z"
+    "week": 13,
+    "lastGameUtc": "2026-12-08T01:15:00Z"
   },
-  "buildSha256": "62a52f12c31d",
+  "buildSha256": "6545dd69ed74",
   "key": "ep",
   "name": "Expected points",
   "question": "From this down, distance and field position, how many points is the drive worth?",
@@ -254,89 +254,96 @@
     "points": [
       {
         "yardsToGoal": 15,
-        "model": 4.798,
-        "nflverse": 4.76,
-        "n": 726
+        "model": 4.795,
+        "nflverse": 4.759,
+        "n": 787
       },
       {
         "yardsToGoal": 25,
-        "model": 4.202,
-        "nflverse": 4.133,
-        "n": 828
+        "model": 4.205,
+        "nflverse": 4.137,
+        "n": 888
       },
       {
         "yardsToGoal": 35,
-        "model": 3.488,
-        "nflverse": 3.469,
-        "n": 1007
+        "model": 3.491,
+        "nflverse": 3.472,
+        "n": 1095
       },
       {
         "yardsToGoal": 45,
-        "model": 2.769,
-        "nflverse": 2.822,
-        "n": 1184
+        "model": 2.771,
+        "nflverse": 2.824,
+        "n": 1267
       },
       {
         "yardsToGoal": 55,
-        "model": 2.249,
-        "nflverse": 2.27,
-        "n": 1317
+        "model": 2.257,
+        "nflverse": 2.278,
+        "n": 1419
       },
       {
         "yardsToGoal": 65,
-        "model": 1.64,
-        "nflverse": 1.651,
-        "n": 1734
+        "model": 1.638,
+        "nflverse": 1.65,
+        "n": 1878
       },
       {
         "yardsToGoal": 75,
-        "model": 1.121,
-        "nflverse": 1.166,
-        "n": 1338
+        "model": 1.123,
+        "nflverse": 1.167,
+        "n": 1430
       },
       {
         "yardsToGoal": 85,
-        "model": 0.544,
-        "nflverse": 0.57,
-        "n": 855
+        "model": 0.549,
+        "nflverse": 0.574,
+        "n": 922
       },
       {
         "yardsToGoal": 95,
-        "model": -0.097,
-        "nflverse": -0.004,
-        "n": 294
+        "model": -0.099,
+        "nflverse": -0.007,
+        "n": 319
       }
     ]
   },
   "prospective": {
     "cutoffUtc": "2026-11-25T00:00:00Z",
     "unit": "plays",
-    "n": 2312,
-    "games": 16,
+    "n": 4298,
+    "games": 30,
     "metrics": {
-      "logLoss": 1.317908,
-      "epBias": -0.29881
+      "logLoss": 1.31711,
+      "epBias": -0.174849
     },
     "references": {
       "nflverse": {
-        "logLoss": 1.307743,
-        "epBias": -0.345617
+        "logLoss": 1.302072,
+        "epBias": -0.227457
       }
     },
     "vsNflverse": {
-      "diff": 0.010166,
-      "lo": -0.004832,
-      "hi": 0.024914,
+      "diff": 0.015037,
+      "lo": 0.003827,
+      "hi": 0.02458,
       "resamples": 2000,
-      "clusters": 16
+      "clusters": 30
     },
     "weekly": [
       {
         "season": 2026,
         "week": 12,
         "n": 2312,
-        "model": 1.317908,
+        "model": 1.317911,
         "nflverse": 1.307743
+      },
+      {
+        "season": 2026,
+        "week": 13,
+        "n": 1986,
+        "model": 1.316177,
+        "nflverse": 1.295471
       }
     ],
     "note": "Prospective samples are small: an interval that crosses zero means the data cannot tell the model and the reference apart yet."

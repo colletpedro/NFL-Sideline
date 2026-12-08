@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-08T16:49:59Z",
+  "generatedAt": "2026-12-08T17:03:15Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
     "season": 2026,
-    "week": 12,
-    "lastGameUtc": "2026-12-01T01:15:00Z"
+    "week": 13,
+    "lastGameUtc": "2026-12-08T01:15:00Z"
   },
-  "buildSha256": "62a52f12c31d",
+  "buildSha256": "6545dd69ed74",
   "key": "ratings",
   "name": "Team ratings",
   "question": "How many points better is each team, and what margin should we expect?",
@@ -179,191 +179,200 @@
   },
   "ranking": {
     "season": 2026,
-    "asOfUtc": "2026-12-01T01:15:00Z",
+    "asOfUtc": "2026-12-08T01:15:00Z",
     "note": "Ratings updated game by game with the champion's Elo settings through the latest completed game; 'At freeze' is the frozen champion used in the prospective evaluation.",
     "teams": [
       {
         "rank": 1,
         "team": "BUF",
-        "rating": 7.49,
+        "rating": 7.12,
         "ratingAtFreeze": 7.58,
         "wins": 10,
-        "losses": 1,
+        "losses": 2,
         "ties": 0
       },
       {
         "rank": 2,
-        "team": "JAX",
-        "rating": 7.38,
-        "ratingAtFreeze": 7.36,
-        "wins": 8,
-        "losses": 3,
+        "team": "SEA",
+        "rating": 6.74,
+        "ratingAtFreeze": 5.5,
+        "wins": 7,
+        "losses": 5,
         "ties": 0
       },
       {
         "rank": 3,
         "team": "SF",
-        "rating": 6.22,
+        "rating": 6.59,
         "ratingAtFreeze": 6.2,
-        "wins": 10,
+        "wins": 11,
         "losses": 1,
         "ties": 0
       },
       {
         "rank": 4,
-        "team": "LA",
+        "team": "KC",
         "rating": 6.1,
-        "ratingAtFreeze": 5.66,
-        "wins": 7,
-        "losses": 4,
+        "ratingAtFreeze": 5.34,
+        "wins": 9,
+        "losses": 3,
         "ties": 0
       },
       {
         "rank": 5,
-        "team": "SEA",
-        "rating": 5.48,
-        "ratingAtFreeze": 5.5,
-        "wins": 6,
-        "losses": 5,
+        "team": "JAX",
+        "rating": 6.05,
+        "ratingAtFreeze": 7.36,
+        "wins": 8,
+        "losses": 4,
         "ties": 0
       },
       {
         "rank": 6,
-        "team": "KC",
-        "rating": 5.42,
-        "ratingAtFreeze": 5.34,
-        "wins": 8,
-        "losses": 3,
-        "ties": 0
-      },
-      {
-        "rank": 7,
-        "team": "DET",
-        "rating": 4.53,
-        "ratingAtFreeze": 5.03,
-        "wins": 8,
-        "losses": 3,
-        "ties": 0
-      },
-      {
-        "rank": 8,
         "team": "CHI",
-        "rating": 4.36,
+        "rating": 5.69,
         "ratingAtFreeze": 3.86,
-        "wins": 9,
+        "wins": 10,
         "losses": 2,
         "ties": 0
       },
       {
+        "rank": 7,
+        "team": "LA",
+        "rating": 5.42,
+        "ratingAtFreeze": 5.66,
+        "wins": 7,
+        "losses": 5,
+        "ties": 0
+      },
+      {
+        "rank": 8,
+        "team": "DET",
+        "rating": 4.62,
+        "ratingAtFreeze": 5.03,
+        "wins": 9,
+        "losses": 3,
+        "ties": 0
+      },
+      {
         "rank": 9,
-        "team": "CIN",
-        "rating": 3.99,
-        "ratingAtFreeze": 3.96,
-        "wins": 8,
+        "team": "DEN",
+        "rating": 3.13,
+        "ratingAtFreeze": 3.52,
+        "wins": 9,
         "losses": 3,
         "ties": 0
       },
       {
         "rank": 10,
         "team": "HOU",
-        "rating": 3.2,
+        "rating": 3.02,
         "ratingAtFreeze": 3.56,
         "wins": 5,
-        "losses": 6,
+        "losses": 7,
         "ties": 0
       },
       {
         "rank": 11,
         "team": "MIN",
-        "rating": 2.16,
+        "rating": 2.72,
         "ratingAtFreeze": 1.71,
-        "wins": 8,
+        "wins": 9,
         "losses": 3,
         "ties": 0
       },
       {
         "rank": 12,
         "team": "NE",
-        "rating": 2.14,
+        "rating": 2.51,
         "ratingAtFreeze": 0.61,
-        "wins": 6,
+        "wins": 7,
         "losses": 5,
         "ties": 0
       },
       {
         "rank": 13,
-        "team": "DEN",
-        "rating": 1.88,
-        "ratingAtFreeze": 3.52,
+        "team": "CIN",
+        "rating": 2.39,
+        "ratingAtFreeze": 3.96,
         "wins": 8,
-        "losses": 3,
+        "losses": 4,
         "ties": 0
       },
       {
         "rank": 14,
         "team": "PIT",
-        "rating": 1.74,
+        "rating": 1.91,
         "ratingAtFreeze": 0.1,
-        "wins": 7,
+        "wins": 8,
         "losses": 4,
         "ties": 0
       },
       {
         "rank": 15,
         "team": "GB",
-        "rating": 0.51,
+        "rating": 1.27,
         "ratingAtFreeze": 0.95,
-        "wins": 6,
+        "wins": 7,
         "losses": 5,
         "ties": 0
       },
       {
         "rank": 16,
         "team": "NYG",
-        "rating": -0.43,
+        "rating": -0.81,
         "ratingAtFreeze": -0.59,
         "wins": 7,
-        "losses": 3,
+        "losses": 4,
         "ties": 1
       },
       {
         "rank": 17,
-        "team": "DAL",
-        "rating": -0.51,
-        "ratingAtFreeze": -0.07,
-        "wins": 5,
-        "losses": 7,
+        "team": "TB",
+        "rating": -0.83,
+        "ratingAtFreeze": 0.74,
+        "wins": 4,
+        "losses": 8,
         "ties": 0
       },
       {
         "rank": 18,
-        "team": "TB",
-        "rating": -0.89,
-        "ratingAtFreeze": 0.74,
-        "wins": 3,
-        "losses": 8,
+        "team": "CAR",
+        "rating": -1.47,
+        "ratingAtFreeze": -2.55,
+        "wins": 6,
+        "losses": 6,
         "ties": 0
       },
       {
         "rank": 19,
         "team": "WAS",
-        "rating": -0.89,
+        "rating": -1.7,
         "ratingAtFreeze": -1.31,
         "wins": 5,
-        "losses": 5,
+        "losses": 6,
         "ties": 1
       },
       {
         "rank": 20,
-        "team": "CAR",
-        "rating": -0.92,
-        "ratingAtFreeze": -2.55,
-        "wins": 6,
-        "losses": 5,
+        "team": "DAL",
+        "rating": -1.77,
+        "ratingAtFreeze": -0.07,
+        "wins": 5,
+        "losses": 8,
         "ties": 0
       },
       {
         "rank": 21,
+        "team": "CLE",
+        "rating": -2.24,
+        "ratingAtFreeze": -3.37,
+        "wins": 7,
+        "losses": 5,
+        "ties": 0
+      },
+      {
+        "rank": 22,
         "team": "BAL",
         "rating": -2.3,
         "ratingAtFreeze": -2.66,
@@ -372,39 +381,30 @@
         "ties": 0
       },
       {
-        "rank": 22,
+        "rank": 23,
         "team": "PHI",
-        "rating": -2.83,
+        "rating": -3.11,
         "ratingAtFreeze": -3.26,
         "wins": 4,
-        "losses": 7,
-        "ties": 0
-      },
-      {
-        "rank": 23,
-        "team": "NO",
-        "rating": -3.6,
-        "ratingAtFreeze": -3.56,
-        "wins": 3,
         "losses": 8,
         "ties": 0
       },
       {
         "rank": 24,
-        "team": "CLE",
-        "rating": -3.83,
-        "ratingAtFreeze": -3.37,
-        "wins": 6,
-        "losses": 5,
+        "team": "ATL",
+        "rating": -4.33,
+        "ratingAtFreeze": -3.79,
+        "wins": 3,
+        "losses": 9,
         "ties": 0
       },
       {
         "rank": 25,
-        "team": "ATL",
-        "rating": -4.24,
-        "ratingAtFreeze": -3.79,
+        "team": "NO",
+        "rating": -4.36,
+        "ratingAtFreeze": -3.56,
         "wins": 3,
-        "losses": 8,
+        "losses": 9,
         "ties": 0
       },
       {
@@ -437,36 +437,36 @@
       {
         "rank": 29,
         "team": "LAC",
-        "rating": -6.05,
+        "rating": -6.11,
         "ratingAtFreeze": -4.52,
         "wins": 1,
-        "losses": 10,
+        "losses": 11,
         "ties": 0
       },
       {
         "rank": 30,
-        "team": "MIA",
-        "rating": -6.16,
-        "ratingAtFreeze": -5.15,
-        "wins": 1,
+        "team": "TEN",
+        "rating": -6.63,
+        "ratingAtFreeze": -7.42,
+        "wins": 2,
         "losses": 10,
         "ties": 0
       },
       {
         "rank": 31,
-        "team": "TEN",
-        "rating": -7.44,
-        "ratingAtFreeze": -7.42,
+        "team": "MIA",
+        "rating": -7.42,
+        "ratingAtFreeze": -5.15,
         "wins": 1,
-        "losses": 10,
+        "losses": 11,
         "ties": 0
       },
       {
         "rank": 32,
         "team": "ARI",
-        "rating": -7.79,
+        "rating": -7.52,
         "ratingAtFreeze": -7.38,
-        "wins": 3,
+        "wins": 4,
         "losses": 9,
         "ties": 0
       }
@@ -475,37 +475,37 @@
   "prospective": {
     "cutoffUtc": "2026-11-25T00:00:00Z",
     "unit": "games",
-    "n": 16,
-    "nWithMarket": 16,
+    "n": 30,
+    "nWithMarket": 30,
     "metrics": {
-      "rmse": 11.355862,
-      "mae": 8.217134,
-      "winnerAccuracy": 0.625,
-      "hits": 10
+      "rmse": 11.786967,
+      "mae": 9.046848,
+      "winnerAccuracy": 0.566667,
+      "hits": 17
     },
     "references": {
       "market": {
-        "rmse": 11.410658,
-        "modelRmseSameGames": 11.355862,
-        "n": 16
+        "rmse": 11.485861,
+        "modelRmseSameGames": 11.786967,
+        "n": 30
       },
       "zero": {
-        "rmse": 12.442367
+        "rmse": 13.422618
       }
     },
     "vsMarket": {
-      "diff": -0.054796,
-      "lo": -1.467585,
-      "hi": 1.776339,
+      "diff": 0.301106,
+      "lo": -0.780343,
+      "hi": 1.57127,
       "resamples": 2000,
-      "clusters": 16
+      "clusters": 30
     },
     "vsZero": {
-      "diff": -1.086505,
-      "lo": -4.046789,
-      "hi": 1.189235,
+      "diff": -1.635651,
+      "lo": -3.624008,
+      "hi": 0.300541,
       "resamples": 2000,
-      "clusters": 16
+      "clusters": 30
     },
     "weekly": [
       {
@@ -516,6 +516,15 @@
         "modelSameGames": 11.355862,
         "market": 11.410658,
         "zero": 12.442367
+      },
+      {
+        "season": 2026,
+        "week": 13,
+        "n": 14,
+        "model": 12.261111,
+        "modelSameGames": 12.261111,
+        "market": 11.571208,
+        "zero": 14.461772
       }
     ],
     "games": [
@@ -742,14 +751,7 @@
         "predMargin": 5.29,
         "spread": 3.5,
         "actualMargin": -18
-      }
-    ],
-    "note": "Prospective samples are small: an interval that crosses zero means the data cannot tell the model and the reference apart yet."
-  },
-  "upcoming": {
-    "season": 2026,
-    "week": 13,
-    "games": [
+      },
       {
         "gameId": "2026_13_KC_LA",
         "season": 2026,
@@ -758,11 +760,11 @@
         "home": "LA",
         "away": "KC",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 10,
+        "awayScore": 17,
         "predMargin": 2.32,
-        "spread": -2.5,
-        "actualMargin": null
+        "spread": 1.5,
+        "actualMargin": -7
       },
       {
         "gameId": "2026_13_CIN_CLE",
@@ -772,11 +774,11 @@
         "home": "CLE",
         "away": "CIN",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 27,
+        "awayScore": 10,
         "predMargin": -5.32,
         "spread": -7.0,
-        "actualMargin": null
+        "actualMargin": 17
       },
       {
         "gameId": "2026_13_DET_ATL",
@@ -786,11 +788,11 @@
         "home": "ATL",
         "away": "DET",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 12,
+        "awayScore": 20,
         "predMargin": -6.82,
-        "spread": -5.5,
-        "actualMargin": null
+        "spread": -6.5,
+        "actualMargin": -8
       },
       {
         "gameId": "2026_13_GB_NO",
@@ -800,11 +802,11 @@
         "home": "NO",
         "away": "GB",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 20,
+        "awayScore": 33,
         "predMargin": -2.51,
-        "spread": -7.5,
-        "actualMargin": null
+        "spread": -6.5,
+        "actualMargin": -13
       },
       {
         "gameId": "2026_13_JAX_CHI",
@@ -814,11 +816,11 @@
         "home": "CHI",
         "away": "JAX",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 27,
+        "awayScore": 9,
         "predMargin": -1.5,
-        "spread": 3.5,
-        "actualMargin": null
+        "spread": 3.0,
+        "actualMargin": 18
       },
       {
         "gameId": "2026_13_LAC_TB",
@@ -828,11 +830,11 @@
         "home": "TB",
         "away": "LAC",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 20,
+        "awayScore": 12,
         "predMargin": 7.27,
-        "spread": 7.0,
-        "actualMargin": null
+        "spread": 6.0,
+        "actualMargin": 8
       },
       {
         "gameId": "2026_13_SF_NYG",
@@ -842,11 +844,11 @@
         "home": "NYG",
         "away": "SF",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 23,
+        "awayScore": 33,
         "predMargin": -4.78,
-        "spread": -6.5,
-        "actualMargin": null
+        "spread": -7.0,
+        "actualMargin": -10
       },
       {
         "gameId": "2026_13_WAS_TEN",
@@ -856,11 +858,11 @@
         "home": "TEN",
         "away": "WAS",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 27,
+        "awayScore": 20,
         "predMargin": -4.11,
-        "spread": -5.5,
-        "actualMargin": null
+        "spread": -3.5,
+        "actualMargin": 7
       },
       {
         "gameId": "2026_13_MIA_DEN",
@@ -870,11 +872,11 @@
         "home": "DEN",
         "away": "MIA",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 41,
+        "awayScore": 10,
         "predMargin": 10.67,
-        "spread": 14.5,
-        "actualMargin": null
+        "spread": 16.5,
+        "actualMargin": 31
       },
       {
         "gameId": "2026_13_PHI_ARI",
@@ -884,11 +886,11 @@
         "home": "ARI",
         "away": "PHI",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 39,
+        "awayScore": 38,
         "predMargin": -2.12,
-        "spread": -4.5,
-        "actualMargin": null
+        "spread": -3.5,
+        "actualMargin": 1
       },
       {
         "gameId": "2026_13_BUF_NE",
@@ -898,11 +900,11 @@
         "home": "NE",
         "away": "BUF",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 26,
+        "awayScore": 24,
         "predMargin": -4.97,
-        "spread": -9.5,
-        "actualMargin": null
+        "spread": -8.5,
+        "actualMargin": 2
       },
       {
         "gameId": "2026_13_CAR_MIN",
@@ -912,11 +914,11 @@
         "home": "MIN",
         "away": "CAR",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 30,
+        "awayScore": 17,
         "predMargin": 6.25,
         "spread": 6.5,
-        "actualMargin": null
+        "actualMargin": 13
       },
       {
         "gameId": "2026_13_HOU_PIT",
@@ -926,11 +928,11 @@
         "home": "PIT",
         "away": "HOU",
         "neutral": false,
-        "homeScore": null,
-        "awayScore": null,
+        "homeScore": 13,
+        "awayScore": 10,
         "predMargin": -1.47,
         "spread": -2.5,
-        "actualMargin": null
+        "actualMargin": 3
       },
       {
         "gameId": "2026_13_DAL_SEA",
@@ -940,9 +942,226 @@
         "home": "SEA",
         "away": "DAL",
         "neutral": false,
+        "homeScore": 36,
+        "awayScore": 10,
+        "predMargin": 7.58,
+        "spread": 5.5,
+        "actualMargin": 26
+      }
+    ],
+    "note": "Prospective samples are small: an interval that crosses zero means the data cannot tell the model and the reference apart yet."
+  },
+  "upcoming": {
+    "season": 2026,
+    "week": 14,
+    "games": [
+      {
+        "gameId": "2026_14_MIN_NE",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-11T01:15:00Z",
+        "home": "NE",
+        "away": "MIN",
+        "neutral": false,
         "homeScore": null,
         "awayScore": null,
-        "predMargin": 7.58,
+        "predMargin": 0.9,
+        "spread": -4.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_ATL_CLE",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "CLE",
+        "away": "ATL",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 2.42,
+        "spread": 4.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_CHI_MIA",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "MIA",
+        "away": "CHI",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": -7.01,
+        "spread": -16.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_DEN_NYJ",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "NYJ",
+        "away": "DEN",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": -8.11,
+        "spread": -3.0,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_HOU_WAS",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "WAS",
+        "away": "HOU",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": -2.87,
+        "spread": -3.0,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_IND_PHI",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "PHI",
+        "away": "IND",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 3.13,
+        "spread": 3.0,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_KC_CIN",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "CIN",
+        "away": "KC",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 0.62,
+        "spread": -3.0,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_NO_CAR",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "CAR",
+        "away": "NO",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 3.02,
+        "spread": 5.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_TB_BAL",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "BAL",
+        "away": "TB",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": -1.41,
+        "spread": 2.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_TEN_DET",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T18:00:00Z",
+        "home": "DET",
+        "away": "TEN",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 14.46,
+        "spread": 8.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_LAC_LV",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T21:05:00Z",
+        "home": "LV",
+        "away": "LAC",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 1.45,
+        "spread": 3.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_LA_SF",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T21:25:00Z",
+        "home": "SF",
+        "away": "LA",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 2.54,
+        "spread": 5.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_NYG_SEA",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-13T21:25:00Z",
+        "home": "SEA",
+        "away": "NYG",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 8.09,
+        "spread": 7.0,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_BUF_GB",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-14T01:20:00Z",
+        "home": "GB",
+        "away": "BUF",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": -4.63,
+        "spread": -2.5,
+        "actualMargin": null
+      },
+      {
+        "gameId": "2026_14_PIT_JAX",
+        "season": 2026,
+        "week": 14,
+        "kickoffUtc": "2026-12-15T01:15:00Z",
+        "home": "JAX",
+        "away": "PIT",
+        "neutral": false,
+        "homeScore": null,
+        "awayScore": null,
+        "predMargin": 9.27,
         "spread": 6.5,
         "actualMargin": null
       }

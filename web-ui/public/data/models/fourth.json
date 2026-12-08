@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-08T16:49:59Z",
+  "generatedAt": "2026-12-08T17:03:15Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
     "season": 2026,
-    "week": 12,
-    "lastGameUtc": "2026-12-01T01:15:00Z"
+    "week": 13,
+    "lastGameUtc": "2026-12-08T01:15:00Z"
   },
-  "buildSha256": "62a52f12c31d",
+  "buildSha256": "6545dd69ed74",
   "key": "fourth",
   "name": "Fourth-down decisions",
   "question": "Go for it, kick or punt: how many points is each choice worth?",
@@ -236,69 +236,69 @@
       {
         "action": "go",
         "label": "Go for it",
-        "n": 3972,
-        "predicted": 1.944,
-        "realized": 1.831,
-        "bias": -0.113,
-        "lo": -0.289,
-        "hi": 0.058
+        "n": 3991,
+        "predicted": 1.945,
+        "realized": 1.838,
+        "bias": -0.107,
+        "lo": -0.293,
+        "hi": 0.053
       },
       {
         "action": "fg",
         "label": "Field goal",
-        "n": 6846,
-        "predicted": 2.285,
-        "realized": 2.294,
-        "bias": 0.009,
-        "lo": -0.05,
+        "n": 6890,
+        "predicted": 2.286,
+        "realized": 2.297,
+        "bias": 0.012,
+        "lo": -0.044,
         "hi": 0.069
       },
       {
         "action": "punt",
         "label": "Punt",
-        "n": 16004,
+        "n": 16095,
         "predicted": -1.054,
         "realized": -1.083,
-        "bias": -0.028,
-        "lo": -0.088,
-        "hi": 0.027
+        "bias": -0.029,
+        "lo": -0.087,
+        "hi": 0.021
       },
       {
         "action": "all",
         "label": "All choices",
-        "n": 26822,
-        "predicted": 0.242,
-        "realized": 0.211,
-        "bias": -0.031,
-        "lo": -0.07,
-        "hi": 0.005
+        "n": 26976,
+        "predicted": 0.243,
+        "realized": 0.213,
+        "bias": -0.03,
+        "lo": -0.069,
+        "hi": 0.012
       }
     ],
     "goByPredicted": [
       {
-        "predicted": -0.007,
-        "realized": -0.162,
-        "n": 795
+        "predicted": -0.003,
+        "realized": -0.154,
+        "n": 799
       },
       {
-        "predicted": 1.079,
-        "realized": 0.874,
-        "n": 794
+        "predicted": 1.082,
+        "realized": 0.917,
+        "n": 798
       },
       {
-        "predicted": 1.803,
-        "realized": 1.785,
-        "n": 794
+        "predicted": 1.805,
+        "realized": 1.781,
+        "n": 798
       },
       {
         "predicted": 2.778,
-        "realized": 2.795,
-        "n": 794
+        "realized": 2.786,
+        "n": 798
       },
       {
         "predicted": 4.064,
-        "realized": 3.863,
-        "n": 795
+        "realized": 3.862,
+        "n": 798
       }
     ]
   },
@@ -369,11 +369,11 @@
     },
     {
       "season": 2026,
-      "n": 2049,
-      "agree": 0.6901,
-      "goClear": 530,
-      "wentForIt": 0.4491,
-      "leftPerPlay": 0.183
+      "n": 2203,
+      "agree": 0.69,
+      "goClear": 565,
+      "wentForIt": 0.4425,
+      "leftPerPlay": 0.184
     }
   ],
   "map": {
@@ -2235,79 +2235,39 @@
   },
   "teams": {
     "season": 2026,
-    "throughWeek": 12,
+    "throughWeek": 13,
     "rows": [
       {
         "team": "BUF",
-        "fourthDowns": 57,
-        "wentForIt": 14,
-        "clearMisses": 4,
-        "pointsLeft": 4.89,
-        "perGame": 0.444
+        "fourthDowns": 61,
+        "wentForIt": 15,
+        "clearMisses": 5,
+        "pointsLeft": 6.95,
+        "perGame": 0.579
       },
       {
         "team": "LAC",
-        "fourthDowns": 72,
+        "fourthDowns": 76,
         "wentForIt": 10,
         "clearMisses": 7,
         "pointsLeft": 7.82,
-        "perGame": 0.711
-      },
-      {
-        "team": "DET",
-        "fourthDowns": 57,
-        "wentForIt": 11,
-        "clearMisses": 8,
-        "pointsLeft": 7.84,
-        "perGame": 0.713
+        "perGame": 0.651
       },
       {
         "team": "PIT",
-        "fourthDowns": 70,
-        "wentForIt": 9,
+        "fourthDowns": 75,
+        "wentForIt": 10,
         "clearMisses": 8,
         "pointsLeft": 8.52,
-        "perGame": 0.774
-      },
-      {
-        "team": "TEN",
-        "fourthDowns": 63,
-        "wentForIt": 9,
-        "clearMisses": 9,
-        "pointsLeft": 8.59,
-        "perGame": 0.781
+        "perGame": 0.71
       },
       {
         "team": "MIA",
-        "fourthDowns": 67,
-        "wentForIt": 11,
+        "fourthDowns": 75,
+        "wentForIt": 12,
         "clearMisses": 6,
         "pointsLeft": 9.02,
-        "perGame": 0.82
-      },
-      {
-        "team": "CAR",
-        "fourthDowns": 65,
-        "wentForIt": 16,
-        "clearMisses": 8,
-        "pointsLeft": 9.04,
-        "perGame": 0.821
-      },
-      {
-        "team": "PHI",
-        "fourthDowns": 69,
-        "wentForIt": 9,
-        "clearMisses": 7,
-        "pointsLeft": 9.3,
-        "perGame": 0.845
-      },
-      {
-        "team": "NE",
-        "fourthDowns": 57,
-        "wentForIt": 10,
-        "clearMisses": 9,
-        "pointsLeft": 9.64,
-        "perGame": 0.876
+        "perGame": 0.751
       },
       {
         "team": "LV",
@@ -2319,19 +2279,35 @@
       },
       {
         "team": "NYG",
-        "fourthDowns": 72,
-        "wentForIt": 10,
+        "fourthDowns": 76,
+        "wentForIt": 11,
         "clearMisses": 7,
         "pointsLeft": 10.24,
-        "perGame": 0.931
+        "perGame": 0.854
       },
       {
-        "team": "JAX",
-        "fourthDowns": 54,
-        "wentForIt": 9,
-        "clearMisses": 8,
-        "pointsLeft": 10.3,
-        "perGame": 0.936
+        "team": "CAR",
+        "fourthDowns": 72,
+        "wentForIt": 17,
+        "clearMisses": 10,
+        "pointsLeft": 10.25,
+        "perGame": 0.854
+      },
+      {
+        "team": "DET",
+        "fourthDowns": 64,
+        "wentForIt": 11,
+        "clearMisses": 10,
+        "pointsLeft": 10.27,
+        "perGame": 0.856
+      },
+      {
+        "team": "NE",
+        "fourthDowns": 63,
+        "wentForIt": 11,
+        "clearMisses": 10,
+        "pointsLeft": 10.41,
+        "perGame": 0.867
       },
       {
         "team": "IND",
@@ -2342,14 +2318,6 @@
         "perGame": 0.877
       },
       {
-        "team": "NO",
-        "fourthDowns": 63,
-        "wentForIt": 14,
-        "clearMisses": 12,
-        "pointsLeft": 10.69,
-        "perGame": 0.972
-      },
-      {
         "team": "BAL",
         "fourthDowns": 69,
         "wentForIt": 8,
@@ -2358,52 +2326,44 @@
         "perGame": 0.892
       },
       {
-        "team": "ATL",
-        "fourthDowns": 64,
+        "team": "NO",
+        "fourthDowns": 68,
         "wentForIt": 14,
-        "clearMisses": 11,
-        "pointsLeft": 11.67,
-        "perGame": 1.061
-      },
-      {
-        "team": "GB",
-        "fourthDowns": 65,
-        "wentForIt": 13,
-        "clearMisses": 10,
-        "pointsLeft": 11.77,
-        "perGame": 1.07
-      },
-      {
-        "team": "DAL",
-        "fourthDowns": 56,
-        "wentForIt": 13,
         "clearMisses": 12,
-        "pointsLeft": 11.89,
-        "perGame": 0.991
+        "pointsLeft": 10.94,
+        "perGame": 0.911
+      },
+      {
+        "team": "TEN",
+        "fourthDowns": 71,
+        "wentForIt": 11,
+        "clearMisses": 12,
+        "pointsLeft": 10.95,
+        "perGame": 0.912
+      },
+      {
+        "team": "PHI",
+        "fourthDowns": 72,
+        "wentForIt": 9,
+        "clearMisses": 8,
+        "pointsLeft": 11.54,
+        "perGame": 0.961
       },
       {
         "team": "ARI",
-        "fourthDowns": 76,
-        "wentForIt": 11,
+        "fourthDowns": 80,
+        "wentForIt": 12,
         "clearMisses": 11,
         "pointsLeft": 11.94,
-        "perGame": 0.995
+        "perGame": 0.919
       },
       {
         "team": "DEN",
-        "fourthDowns": 67,
-        "wentForIt": 4,
+        "fourthDowns": 70,
+        "wentForIt": 5,
         "clearMisses": 9,
         "pointsLeft": 12.02,
-        "perGame": 1.093
-      },
-      {
-        "team": "CHI",
-        "fourthDowns": 60,
-        "wentForIt": 14,
-        "clearMisses": 11,
-        "pointsLeft": 12.03,
-        "perGame": 1.093
+        "perGame": 1.002
       },
       {
         "team": "NYJ",
@@ -2414,84 +2374,124 @@
         "perGame": 1.036
       },
       {
+        "team": "ATL",
+        "fourthDowns": 73,
+        "wentForIt": 15,
+        "clearMisses": 12,
+        "pointsLeft": 12.53,
+        "perGame": 1.044
+      },
+      {
         "team": "TB",
-        "fourthDowns": 69,
-        "wentForIt": 6,
+        "fourthDowns": 72,
+        "wentForIt": 7,
         "clearMisses": 12,
         "pointsLeft": 12.89,
-        "perGame": 1.172
+        "perGame": 1.074
+      },
+      {
+        "team": "CHI",
+        "fourthDowns": 70,
+        "wentForIt": 14,
+        "clearMisses": 12,
+        "pointsLeft": 13.02,
+        "perGame": 1.085
       },
       {
         "team": "MIN",
-        "fourthDowns": 68,
-        "wentForIt": 8,
+        "fourthDowns": 71,
+        "wentForIt": 9,
         "clearMisses": 11,
-        "pointsLeft": 13.29,
-        "perGame": 1.208
+        "pointsLeft": 13.31,
+        "perGame": 1.109
       },
       {
-        "team": "SEA",
+        "team": "GB",
+        "fourthDowns": 71,
+        "wentForIt": 14,
+        "clearMisses": 11,
+        "pointsLeft": 13.43,
+        "perGame": 1.119
+      },
+      {
+        "team": "DAL",
+        "fourthDowns": 60,
+        "wentForIt": 14,
+        "clearMisses": 14,
+        "pointsLeft": 13.84,
+        "perGame": 1.065
+      },
+      {
+        "team": "JAX",
         "fourthDowns": 63,
-        "wentForIt": 5,
-        "clearMisses": 10,
-        "pointsLeft": 13.36,
-        "perGame": 1.215
+        "wentForIt": 11,
+        "clearMisses": 12,
+        "pointsLeft": 13.87,
+        "perGame": 1.156
       },
       {
         "team": "HOU",
-        "fourthDowns": 63,
+        "fourthDowns": 67,
         "wentForIt": 7,
         "clearMisses": 9,
-        "pointsLeft": 13.55,
-        "perGame": 1.232
+        "pointsLeft": 13.98,
+        "perGame": 1.165
+      },
+      {
+        "team": "SEA",
+        "fourthDowns": 66,
+        "wentForIt": 6,
+        "clearMisses": 11,
+        "pointsLeft": 14.59,
+        "perGame": 1.216
       },
       {
         "team": "CLE",
-        "fourthDowns": 75,
+        "fourthDowns": 80,
         "wentForIt": 8,
         "clearMisses": 11,
-        "pointsLeft": 14.73,
-        "perGame": 1.339
+        "pointsLeft": 15.2,
+        "perGame": 1.267
       },
       {
         "team": "CIN",
-        "fourthDowns": 46,
+        "fourthDowns": 54,
         "wentForIt": 8,
-        "clearMisses": 14,
-        "pointsLeft": 14.75,
-        "perGame": 1.341
-      },
-      {
-        "team": "WAS",
-        "fourthDowns": 71,
-        "wentForIt": 4,
         "clearMisses": 15,
-        "pointsLeft": 15.13,
-        "perGame": 1.376
+        "pointsLeft": 15.54,
+        "perGame": 1.295
       },
       {
         "team": "KC",
-        "fourthDowns": 57,
-        "wentForIt": 13,
+        "fourthDowns": 63,
+        "wentForIt": 14,
         "clearMisses": 13,
         "pointsLeft": 16.29,
-        "perGame": 1.481
+        "perGame": 1.357
+      },
+      {
+        "team": "WAS",
+        "fourthDowns": 77,
+        "wentForIt": 4,
+        "clearMisses": 19,
+        "pointsLeft": 18.78,
+        "perGame": 1.565
       },
       {
         "team": "SF",
-        "fourthDowns": 44,
+        "fourthDowns": 48,
         "wentForIt": 10,
         "clearMisses": 17,
-        "pointsLeft": 18.01,
-        "perGame": 1.637
+        "pointsLeft": 19.18,
+        "perGame": 1.599
       },
       {
         "team": "LA",
-        "fourthDowns": 57,
+        "fourthDowns": 63,
         "wentForIt": 11,
-        "clearMisses": 20,
-        "pointsLeft": 22.53,
-        "perGame": 2.048
+        "clearMisses": 22,
+        "pointsLeft": 23.96,
+        "perGame": 1.997
       }
     ]
   },
@@ -2579,6 +2579,38 @@
         "pointsLeft": 1.949
       },
       {
+        "gameId": "2026_13_PHI_ARI",
+        "week": 13,
+        "team": "PHI",
+        "opponent": "ARI",
+        "quarter": 1,
+        "toGo": 1,
+        "yardsToGoal": 60,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": 0.936,
+        "fg": null,
+        "punt": -0.972,
+        "pConvert": 0.731,
+        "pointsLeft": 1.907
+      },
+      {
+        "gameId": "2026_13_BUF_NE",
+        "week": 13,
+        "team": "BUF",
+        "opponent": "NE",
+        "quarter": 1,
+        "toGo": 1,
+        "yardsToGoal": 87,
+        "chosen": "punt",
+        "recommended": "go",
+        "go": -0.673,
+        "fg": null,
+        "punt": -2.531,
+        "pConvert": 0.765,
+        "pointsLeft": 1.858
+      },
+      {
         "gameId": "2026_02_CIN_HOU",
         "week": 2,
         "team": "HOU",
@@ -2625,38 +2657,6 @@
         "punt": -0.441,
         "pConvert": 0.737,
         "pointsLeft": 1.762
-      },
-      {
-        "gameId": "2026_11_TB_DET",
-        "week": 11,
-        "team": "TB",
-        "opponent": "DET",
-        "quarter": 3,
-        "toGo": 1,
-        "yardsToGoal": 71,
-        "chosen": "punt",
-        "recommended": "go",
-        "go": 0.101,
-        "fg": null,
-        "punt": -1.645,
-        "pConvert": 0.711,
-        "pointsLeft": 1.747
-      },
-      {
-        "gameId": "2026_05_CHI_GB",
-        "week": 5,
-        "team": "CHI",
-        "opponent": "GB",
-        "quarter": 4,
-        "toGo": 9,
-        "yardsToGoal": 9,
-        "chosen": "go",
-        "recommended": "fg",
-        "go": 1.149,
-        "fg": 2.881,
-        "punt": null,
-        "pConvert": 0.199,
-        "pointsLeft": 1.733
       }
     ]
   },
