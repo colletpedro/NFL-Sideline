@@ -81,7 +81,7 @@ describe("model lab about page", () => {
     expect(strip).toContain(epSel.n.toLocaleString("en-US"));
     // Figures that are not in the data are labelled with their date.
     const quiet = host.querySelector('dl[aria-label^="Figures from the written case study"]')!.textContent!;
-    expect(quiet).toContain("343");
+    expect(quiet).toContain("346");
     expect(quiet).toMatch(/as of Dec 8, 2026/);
   });
 

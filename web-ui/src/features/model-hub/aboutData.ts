@@ -5,7 +5,7 @@ export const REPO = "https://github.com/colletpedro/NFL-Sideline";
 /** Figures counted in the repository (tests: pytest --collect-only; decisions: docs/plans/model-hub-v1/DECISIONS.md); they are not in the published JSON. */
 export const CASE_STUDY_AS_OF = "Dec 8, 2026";
 export const CASE_STUDY_FACTS = {
-  testFunctions: 343,
+  testFunctions: 346,
   testModules: 20,
   decisions: 19,
   seasonsAcquired: 16,

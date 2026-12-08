@@ -21,9 +21,9 @@ Counts as of 2026-12-08, from the commands shown.
 | Walk-forward test period | 2018 to 2026 (nflverse data from 2011) | [model cards](docs/plans/model-hub-v1/cards/) |
 | Backtest sizes | 350,829 plays (EP), 349,407 plays (in-game WP), 2,381 games (pre-game WP), 2,390 games (ratings), 9,368 kicks, 6,554 fourth-down attempts | `index.json` and per-model JSON `backtest.rows[].n` |
 | Pre-registered decisions | 19 (H-D1 to H-D19) | [DECISIONS.md](docs/plans/model-hub-v1/DECISIONS.md) |
-| Model Lab tests (offline, synthetic data) | 343 collected | `cd research/model_hub && python -m pytest --collect-only -q` |
+| Model Lab tests (offline, synthetic data) | 346 collected | `cd research/model_hub && python -m pytest --collect-only -q` |
 | Web UI tests | 404 tests in 50 files | `cd web-ui && npx vitest list` |
-| Prospective sample so far | 16 games (week 12, 2026) for three models; none yet for the other three | `web-ui/public/data/models/*.json` |
+| Prospective sample so far | 30 games (weeks 12–13, 2026) for three models, 14 games for expected field goal; none yet for the other two | `web-ui/public/data/models/*.json` |
 
 The prospective samples are small and every interval published so far includes zero. The site says so on every model page.
 
@@ -43,7 +43,7 @@ Metrics are pooled over the walk-forward test (2018 to 2026), lower is better. "
 Two things worth reading before trusting any row:
 
 - Beating a baseline is not beating the market. In both game-level models the closing market is better than the model, and the market is never used as a feature (decision H-D12).
-- Prospective status (frozen champion graded only on games after its cutoff): pre-game WP, ratings and EP have 16 games in week 12, with intervals that include zero. Expected field goal (cutoff 2026-12-04), fourth down (2026-12-18) and in-game WP (2026-12-25) have no graded games yet.
+- Prospective status (frozen champion graded only on games after its cutoff), through week 13: pre-game WP, ratings and EP have 30 games and expected field goal has 14. Pre-game WP, ratings and expected field goal are level with their references (intervals include zero); EP is slightly worse than nflverse's EP so far (+0.015 log loss, interval excludes zero). Fourth down (cutoff 2026-12-18) and in-game WP (2026-12-25) have no graded games yet.
 
 The [case study](docs/portfolio/model-lab-case-study.md) walks through the process and one failure in detail: the fourth-down reality check caught a one-point error in the author's own value formula, which was fixed as a definition before freezing.
 
@@ -147,7 +147,7 @@ docs/                  specs, contracts, ADRs, runbooks, plans, case study (Port
 
 ## Limitations and what's next
 
-- The prospective evidence is thin: 16 games for three models, none for the others yet. The backtest is the main evidence today, and part of it was chosen looking at the test seasons in one case (the EP recency weights; the model card says so).
+- The prospective evidence is thin: 30 games for three models, 14 for expected field goal, none yet for the other two. The backtest is the main evidence today, and part of it was chosen looking at the test seasons in one case (the EP recency weights; the model card says so).
 - The market beats both game-level models (pre-game WP and ratings), and nflverse's `vegas_wp` beats the in-game model. This is a study of method and calibration, not of beating the market.
 - Known biases are published, not patched: expected field goal underpredicts long kicks since 2020, expected points has a level bias, pre-game WP overrates the home team by about 2.5 points.
 - The fourth-down layer is a descriptive tool. Its reality check cannot observe the option a team did not choose.
