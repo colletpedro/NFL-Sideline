@@ -111,6 +111,7 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
           {" "}Every game played after a model's freeze is one it had never seen.
         </p>
         <MetaStrip index={index} />
+        <p><Link className="mh-aside-link" to="/models/about">About this lab: method, results and code →</Link></p>
       </header>
 
       <ol className="mh-cards">
