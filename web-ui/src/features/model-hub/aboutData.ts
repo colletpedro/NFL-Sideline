@@ -2,12 +2,12 @@ import type { GenericDetail } from "../../services/modelHub";
 
 export const REPO = "https://github.com/colletpedro/NFL-Sideline";
 
-/** Figures quoted from docs/portfolio/model-lab-case-study.md; they are not in the published JSON. */
-export const CASE_STUDY_AS_OF = "Dec 7, 2026";
+/** Figures counted in the repository (tests: pytest --collect-only; decisions: docs/plans/model-hub-v1/DECISIONS.md); they are not in the published JSON. */
+export const CASE_STUDY_AS_OF = "Dec 8, 2026";
 export const CASE_STUDY_FACTS = {
-  testFunctions: 274,
-  testModules: 18,
-  decisions: 18,
+  testFunctions: 343,
+  testModules: 20,
+  decisions: 19,
   seasonsAcquired: 16,
   firstSeason: 2011,
 };

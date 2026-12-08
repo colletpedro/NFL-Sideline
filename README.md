@@ -6,7 +6,7 @@ Six NFL models trained on public data, backtested walk-forward, frozen before th
 
 - Live site: https://nfl-sideline.vercel.app/
 - Model Lab (all six models): https://nfl-sideline.vercel.app/models
-- Case study: [docs/portfolio/model-lab-case-study.md](docs/portfolio/model-lab-case-study.md)
+- Case study: [on the site](https://nfl-sideline.vercel.app/models/about) · [full text](docs/portfolio/model-lab-case-study.md)
 - Model cards: [docs/plans/model-hub-v1/cards/](docs/plans/model-hub-v1/cards/)
 
 The repository started as a tactical NFL matchup dashboard (ETL, Spring API, React). That product is still here and still deployed, but the center of the project is now the **Model Lab** in [`research/model_hub/`](research/model_hub/): a small ML platform that treats evaluation honesty as the main feature. Nothing here is betting advice; no model claims an edge over the market.
