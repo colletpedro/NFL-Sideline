@@ -40,6 +40,8 @@ export interface HubIndex {
   dataThrough: DataThrough;
   buildSha256: string;
   prospective: { cutoffUtc: string; rule: string };
+  /** Seasons with a `fourth_games/<season>.json` file. Optional: older files lack it. */
+  fourthGamesSeasons?: number[];
   models: HubIndexModel[];
 }
 
@@ -279,7 +281,7 @@ export interface FourthDetail extends DetailBase {
   sensitivity: { changedShare: number; note: string };
 }
 
-/** One fourth down in `fourth_games.json` (docs/model-hub-contract.md). `clock` = seconds left in the GAME. */
+/** One fourth down in `fourth_games/<season>.json` (docs/model-hub-contract.md). `clock` = seconds left in the GAME. */
 export interface FourthPlay {
   quarter: number;
   clock: number;
@@ -429,8 +431,14 @@ export class ModelHubClient {
     });
   }
 
-  getFourthGames(): Promise<FourthGames> {
-    return this.load<FourthGames>("fourth_games.json");
+  /**
+   * Fourth downs of one season (`fourth_games/<season>.json`), or null when the index does not list that season,
+   * so a game of another year never costs a request that would 404.
+   */
+  async getFourthGames(season: number): Promise<FourthGames | null> {
+    const index = await this.getIndex();
+    if (!index.fourthGamesSeasons?.includes(season)) return null;
+    return this.load<FourthGames>(`fourth_games/${season}.json`);
   }
 
   clearCache(): void {

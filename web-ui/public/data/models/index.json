@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T16:03:27Z",
+  "generatedAt": "2026-12-08T16:49:59Z",
   "contract": "model-hub",
   "schemaVersion": 1,
   "dataThrough": {
@@ -8,6 +8,9 @@
     "lastGameUtc": "2026-12-01T01:15:00Z"
   },
   "buildSha256": "62a52f12c31d",
+  "fourthGamesSeasons": [
+    2026
+  ],
   "prospective": {
     "cutoffUtc": "2026-11-25T00:00:00Z",
     "rule": "Champions were frozen before the first kickoff of week 12, 2026; expected field goal joined later and was frozen before week 13, fourth-down decisions before week 15 and in-game win probability before week 16. Nothing was chosen with games played after a model's cutoff."

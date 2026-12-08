@@ -46,8 +46,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function stub(status: number, body: unknown) {
-  return vi.fn(async () => ({ ok: status === 200, status, json: async () => body }) as Response);
+const INDEX = { contract: "model-hub", schemaVersion: 1, fourthGamesSeasons: [2026], models: [] };
+
+/** Serves index.json (listing 2026) and fourth_games/2026.json with the given status and body. */
+function stub(status: number, body: unknown, index: unknown = INDEX) {
+  return vi.fn(async (url: RequestInfo | URL) => {
+    const isIndex = String(url).endsWith("/index.json");
+    const [code, json] = isIndex ? [200, index] : [status, body];
+    return { ok: code === 200, status: code, json: async () => json } as Response;
+  });
 }
 
 async function renderPanel(fetchImpl: typeof fetch, gameId = "2026_12_KC_BUF") {
@@ -81,6 +88,22 @@ describe("FourthDownPanel", () => {
   it("renders nothing when the game is not in the file", async () => {
     await renderPanel(stub(200, FILE), "2026_13_DAL_NYG");
     expect(host.innerHTML).toBe("");
+  });
+
+  it("loads only the season of the game, and only when the index lists it", async () => {
+    const fetchImpl = stub(200, FILE);
+    await renderPanel(fetchImpl);
+    expect(fetchImpl.mock.calls.map((c) => String(c[0]))).toEqual(["/data/models/index.json", "/data/models/fourth_games/2026.json"]);
+
+    const other = stub(200, FILE);
+    await renderPanel(other, "2025_12_KC_BUF");
+    expect(host.innerHTML).toBe("");
+    expect(other.mock.calls.map((c) => String(c[0]))).toEqual(["/data/models/index.json"]);
+
+    const old = stub(200, FILE, { ...INDEX, fourthGamesSeasons: undefined });
+    await renderPanel(old);
+    expect(host.innerHTML).toBe("");
+    expect(old).toHaveBeenCalledTimes(1);
   });
 
   it("renders nothing when the file cannot be loaded or has another contract", async () => {

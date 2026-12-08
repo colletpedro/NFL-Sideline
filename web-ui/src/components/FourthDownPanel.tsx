@@ -60,24 +60,36 @@ function Play({ play }: { play: FourthPlay }) {
   );
 }
 
+/** Season of an nflverse game id (`2026_13_KC_BUF`), null when it does not start with a year. */
+function gameSeason(gameId: string): number | null {
+  const m = /^(\d{4})_/.exec(gameId);
+  return m ? Number(m[1]) : null;
+}
+
 /**
- * The fourth downs of a finished game, from the model lab's fourth_games.json. Descriptive only: it shows what
+ * The fourth downs of a finished game, from the model lab's per-season fourth_games file. Descriptive only: it shows what
  * each team chose, what the model favored and the points each option was worth. Hidden when the game is not in
  * the file (future game, other season) or when the file cannot be loaded.
  */
 function FourthDownPanel({ gameId, awayTeam, homeTeam, client = modelHub }: FourthDownPanelProps) {
   const [data, setData] = useState<FourthGames | null | undefined>(undefined);
 
+  const season = gameSeason(gameId);
+
   useEffect(() => {
     let cancelled = false;
-    client.getFourthGames().then(
+    if (season === null) {
+      setData(null);
+      return;
+    }
+    client.getFourthGames(season).then(
       (d) => !cancelled && setData(d),
       () => !cancelled && setData(null),
     );
     return () => {
       cancelled = true;
     };
-  }, [client]);
+  }, [client, season]);
 
   const plays = data?.games?.[gameId];
   if (!plays || plays.length === 0) return null;

@@ -8,7 +8,7 @@ Fail-fast: qualquer etapa que falhe interrompe a rotina e nada é publicado. Ord
   3. integridade: champions de ``prospective/freeze.json`` intactos e tabelas congeladas da 4ª descida
      recalculadas idênticas (antes de qualquer publicação);
   4. ``prospective.evaluate`` de cada modelo do freeze (grava no MLflow só se houver dados após o corte);
-  5. publicação em ``--out`` (só os arquivos de ``publish.FILES``).
+  5. publicação em ``--out`` (``publish.FILES`` e os ``fourth_games/<ano>.json``).
 Relatório JSON em ``<hub_home>/refresh/<UTC>.json`` (nunca dentro de ``--out``).
 
 ``--check``: sem acquire, sem build, sem avaliação (que grava no MLflow) e sem escrever em ``--out``; publica num
@@ -81,10 +81,12 @@ def changed_files(payloads: dict, out_dir) -> list[str]:
     """Arquivos de ``out_dir`` que diferem de ``payloads`` (ignorando ``generatedAt``); ausentes contam como mudados."""
     out_dir = Path(out_dir)
     changed = []
-    for f in PUB.FILES:
+    for f in payloads:
         p = out_dir / f
         if not p.exists() or PUB._without_generated(p.read_text()) != json.loads(PUB._dump(payloads[f])):
             changed.append(f)
+    if out_dir.exists():  # arquivos que deixam de existir (ex.: layout antigo) também são mudança
+        changed += sorted(PUB.existing_files(out_dir) - set(payloads))
     return changed
 
 

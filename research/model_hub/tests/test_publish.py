@@ -92,12 +92,16 @@ def test_write_requires_all_files(tmp_path):
 def _published():
     if not PUBLISHED.exists():
         pytest.skip("JSON do hub ainda não publicados")
-    return {f: json.loads((PUBLISHED / f).read_text()) for f in P.FILES}
+    idx = json.loads((PUBLISHED / "index.json").read_text())
+    names = (*P.FILES, *(P.games_file(s) for s in idx["fourthGamesSeasons"]))
+    return {f: json.loads((PUBLISHED / f).read_text()) for f in names}
 
 
 def test_published_files_follow_contract():
     files = _published()
-    assert sorted(p.name for p in PUBLISHED.iterdir()) == sorted(P.FILES)
+    assert sorted(p.relative_to(PUBLISHED).as_posix() for p in PUBLISHED.rglob("*") if p.is_file()) == sorted(files)
+    assert files["index.json"]["fourthGamesSeasons"] and files["index.json"]["fourthGamesSeasons"] == sorted(
+        files["index.json"]["fourthGamesSeasons"])
     for name, d in files.items():
         assert d["contract"] == "model-hub" and d["schemaVersion"] == 1, name
         assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", d["generatedAt"])
@@ -137,7 +141,7 @@ def test_freeze_week_is_the_first_week_with_a_kickoff_at_or_after_the_cutoff():
 
 def test_published_intervals_bracket_point_estimates():
     for name, d in _published().items():
-        if name in ("index.json", "fourth_games.json"):
+        if name == "index.json" or P.is_games_file(name):
             continue
         for k, ci in d["prospective"].items():
             if k.startswith("vs") and ci is not None:
@@ -271,26 +275,46 @@ def test_published_fourth_down_is_consistent():
 
 def test_published_fourth_games_are_consistent():
     files = _published()
-    fg = files["fourth_games.json"]
-    assert fg["season"] == files["fourth.json"]["teams"]["season"] and fg["throughWeek"] == files["fourth.json"]["teams"]["throughWeek"]
-    assert fg["games"]
-    options = {"go", "fg", "punt"}
-    for game_id, plays in fg["games"].items():
-        assert re.fullmatch(rf"{fg['season']}_\d\d_[A-Z]+_[A-Z]+", game_id) and plays
-        order = [(p["quarter"], -p["clock"]) for p in plays]
-        assert order == sorted(order), game_id  # na ordem do jogo: o relógio do jogo só diminui
-        for p in plays:
-            assert p["recommended"] in options
-            assert p[p["recommended"]] is not None
-            assert p["team"] in game_id.split("_")[2:]
-            assert 1 <= p["quarter"] <= 5 and p["clock"] >= 0
-            if p["pointsLeft"] is not None:
-                assert p["pointsLeft"] >= 0 and p[p["chosen"]] is not None
-            elif p["chosen"] in options:
-                assert p[p["chosen"]] is None
-            assert (p["converted"] is None) == (p["chosen"] != "go")
-            assert isinstance(p["close"], bool) and isinstance(p["late"], bool)
-    assert sum(len(v) for v in fg["games"].values()) > 1000
+    seasons = files["index.json"]["fourthGamesSeasons"]
+    assert files["fourth.json"]["teams"]["season"] in seasons
+    for season in seasons:
+        fg = files[P.games_file(season)]
+        assert fg["season"] == season
+        if season == files["fourth.json"]["teams"]["season"]:
+            assert fg["throughWeek"] == files["fourth.json"]["teams"]["throughWeek"]
+        assert fg["games"]
+        options = {"go", "fg", "punt"}
+        for game_id, plays in fg["games"].items():
+            assert re.fullmatch(rf"{season}_\d\d_[A-Z]+_[A-Z]+", game_id) and plays
+            order = [(p["quarter"], -p["clock"]) for p in plays]
+            assert order == sorted(order), game_id  # na ordem do jogo: o relógio do jogo só diminui
+            for p in plays:
+                assert p["recommended"] in options
+                assert p[p["recommended"]] is not None
+                assert p["team"] in game_id.split("_")[2:]
+                assert 1 <= p["quarter"] <= 5 and p["clock"] >= 0
+                if p["pointsLeft"] is not None:
+                    assert p["pointsLeft"] >= 0 and p[p["chosen"]] is not None
+                elif p["chosen"] in options:
+                    assert p[p["chosen"]] is None
+                assert (p["converted"] is None) == (p["chosen"] != "go")
+                assert isinstance(p["close"], bool) and isinstance(p["late"], bool)
+        assert sum(len(v) for v in fg["games"].values()) > 1000
+
+
+def test_write_creates_one_file_per_season_and_removes_stale_files(tmp_path):
+    out = tmp_path / "models"
+    out.mkdir()
+    (out / "fourth_games.json").write_text("{}")  # layout antigo
+    payloads = {f: {"contract": "model-hub"} for f in P.FILES}
+    payloads["index.json"] = {"contract": "model-hub", "fourthGamesSeasons": [2026, 2027]}
+    payloads[P.games_file(2026)] = {"season": 2026}
+    payloads[P.games_file(2027)] = {"season": 2027}
+    assert P.write(payloads, out, now="2026-12-08T00:00:00Z")
+    assert P.existing_files(out) == set(payloads)
+    assert not P.write(payloads, out)  # nada mudou
+    with pytest.raises(P.PublishError):
+        P.write({k: v for k, v in payloads.items() if k != P.games_file(2027)}, out)
 
 
 # ------------------------------------------------------------------ WP dentro do jogo

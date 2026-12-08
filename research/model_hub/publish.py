@@ -1,5 +1,5 @@
 """Exporter público do hub de modelos (ADR-013): grava `index.json`, `wp_pregame.json`, `ratings.json`, `ep.json`,
-`fg.json`, `fourth.json` e `wp_ingame.json` (mais `fourth_games.json`, que não é um modelo).
+`fg.json`, `fourth.json` e `wp_ingame.json` (mais `fourth_games/<ano>.json`, que não é um modelo).
 
 Contrato: `docs/model-hub-contract.md` (`contract: "model-hub"`, `schemaVersion: 1`, independente dos snapshots).
 Lê só o feature store, os champions e o backtest de origem de cada champion no MLflow local; sem rede, banco ou Gemini.
@@ -29,9 +29,9 @@ import prospective as PR
 
 SCHEMA_VERSION = 1
 CONTRACT = "model-hub"
-FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json", "fourth.json",
-         "fourth_games.json", "wp_ingame.json")
-COMPACT_FILES = ("fourth_games.json",)
+FILES = ("index.json", "wp_pregame.json", "ratings.json", "ep.json", "fg.json", "fourth.json", "wp_ingame.json")
+# Um arquivo por temporada em `fourth_games/<ano>.json` (JSON compacto); as temporadas saem de `index.json`.
+GAMES_DIR = "fourth_games"
 MODEL_ORDER = ("wp_pregame", "ratings", "ep", "fg", "fourth", "wp_ingame")
 # Intervalo pareado da manchete de cada modelo: chave em `prospective` com o mesmo par modelo x referência do
 # `headline`. Modelo novo sem entrada aqui publica `pairedInterval: null` (o site mostra "sem jogos comparáveis").
@@ -606,8 +606,16 @@ def _opt(v, digits=3):
     return None if v is None or (isinstance(v, float) and np.isnan(v)) else _r(float(v), digits)
 
 
+def games_file(season: int) -> str:
+    return f"{GAMES_DIR}/{int(season)}.json"
+
+
+def is_games_file(name: str) -> bool:
+    return name.startswith(f"{GAMES_DIR}/")
+
+
 def fourth_games_section(dec: pd.DataFrame, season: int) -> dict:
-    """4ªs descidas por jogo da temporada publicada, na ordem do jogo (play_id). Arquivo à parte (`fourth_games.json`)
+    """4ªs descidas por jogo de UMA temporada, na ordem do jogo (play_id). Arquivo à parte (`fourth_games/<ano>.json`)
     para não pesar a página do modelo; sai do MESMO `dec` de `fourth_section`. Só há jogos já disputados."""
     cur = dec[dec["season"] == season].copy()
     cur["_pid"] = pd.to_numeric(cur["play_id"])
@@ -722,7 +730,10 @@ def fourth_section(build_id, home) -> tuple[dict, dict, dict]:
     head = {"metric": "logLoss", "label": "Conversion log loss since the freeze", "value": prospective["metrics"]["logLoss"],
             "reference": {"label": "Yards-to-go table", "value": prospective["references"]["ydstogo_table"]["logLoss"]},
             "n": prospective["n"], "unit": "attempts", "lowerIsBetter": True}
-    return detail, head, fourth_games_section(dec, season)
+    # uma temporada por arquivo: da temporada do corte em diante (o painel só descreve a era prospectiva)
+    first = int(PR.cutoff_for(F4.MODEL_KEY)[:4])
+    games = {int(s): fourth_games_section(dec, int(s)) for s in sorted(dec["season"].unique()) if int(s) >= first}
+    return detail, head, games
 
 
 # ------------------------------------------------------------------ WP dentro do jogo
@@ -965,15 +976,17 @@ def build_payloads(build_id=None, home=None) -> dict:
     rt, rt_head = ratings_section(build_id, home)
     ep, ep_head = ep_section(build_id, home)
     fg, fg_head = fg_section(build_id, home)
-    fo, fo_head, fo_games = fourth_section(build_id, home)
+    fo, fo_head, fo_seasons = fourth_section(build_id, home)
     wi, wi_head = ingame_section(build_id, home)
     sections = ((wp, wp_head), (rt, rt_head), (ep, ep_head), (fg, fg_head), (fo, fo_head), (wi, wi_head))
     common = {"contract": CONTRACT, "schemaVersion": SCHEMA_VERSION, "dataThrough": through,
               "buildSha256": _short(build_id)}
     out = {f"{d['key']}.json": {**common, **d} for d, _h in sections}
-    out["fourth_games.json"] = {**common, **fo_games}
+    for season, section in fo_seasons.items():
+        out[games_file(season)] = {**common, **section}
     out["index.json"] = {
         **common,
+        "fourthGamesSeasons": sorted(fo_seasons),
         "prospective": {"cutoffUtc": PR.CUTOFF_UTC,
                         "rule": ("Champions were frozen before the first kickoff of week 12, 2026; expected field goal "
                                  "joined later and was frozen before week 13, fourth-down decisions before week 15 and in-game "
@@ -983,7 +996,7 @@ def build_payloads(build_id=None, home=None) -> dict:
 
 
 def _dump(obj, compact: bool = False) -> str:
-    if compact:  # fourth_games.json: milhares de jogadas, sem indentação para ficar pequeno
+    if compact:  # fourth_games/<ano>.json: milhares de jogadas, sem indentação para ficar pequeno
         return json.dumps(obj, separators=(",", ":"), ensure_ascii=False) + "\n"
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
@@ -994,22 +1007,37 @@ def _without_generated(text: str) -> dict:
     return d
 
 
+def check_payload_names(payloads: dict) -> None:
+    """Os arquivos fixos de `FILES` mais um `fourth_games/<ano>.json` por temporada listada em `index.json`."""
+    games = {games_file(s) for s in payloads["index.json"].get("fourthGamesSeasons", [])} if "index.json" in payloads else set()
+    expected = set(FILES) | games
+    if set(payloads) != expected:
+        raise PublishError(f"arquivos esperados {sorted(expected)}, recebidos {sorted(payloads)}")
+
+
+def existing_files(out_dir) -> set[str]:
+    """Caminhos (relativos, com `/`) de todos os arquivos de `out_dir`."""
+    out_dir = Path(out_dir)
+    return {p.relative_to(out_dir).as_posix() for p in out_dir.rglob("*")
+            if p.is_file() and not p.name.startswith(".")}
+
+
 def write(payloads: dict, out_dir, now: str | None = None) -> bool:
     """Escreve atomicamente. Devolve False (nada muda) se só o `generatedAt` mudaria."""
     out_dir = Path(out_dir)
-    if set(payloads) != set(FILES):
-        raise PublishError(f"arquivos esperados {FILES}, recebidos {sorted(payloads)}")
+    check_payload_names(payloads)
     if out_dir.exists():
-        same = all((out_dir / f).exists() and _without_generated((out_dir / f).read_text()) ==
-                   json.loads(_dump(payloads[f])) for f in FILES)
+        same = (existing_files(out_dir) == set(payloads) and
+                all(_without_generated((out_dir / f).read_text()) == json.loads(_dump(payloads[f])) for f in payloads))
         if same:
             return False
     now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}-", dir=out_dir.parent))
     try:
-        for f in FILES:
-            (tmp / f).write_text(_dump({"generatedAt": now, **payloads[f]}, compact=f in COMPACT_FILES))
+        for f in payloads:
+            (tmp / f).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / f).write_text(_dump({"generatedAt": now, **payloads[f]}, compact=is_games_file(f)))
         backup = None
         if out_dir.exists():
             backup = out_dir.parent / f".{out_dir.name}-old"
