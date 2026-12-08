@@ -51,3 +51,26 @@ A rotina para antes de publicar; nada em `--out` é alterado.
 O comando só grava os JSON em `web-ui/public/data/models`. Publicar no site exige commit + push no `main`
 (decisão do dono; a Vercel faz o deploy). Antes: revise o diff, rode `pytest research/model_hub` e
 `npm --prefix web-ui test`.
+
+## Adicionar um novo modelo ao site
+
+O site lê `index.json` e monta tudo a partir dele; não há lista de modelos para editar no frontend.
+
+Obrigatório (só Python, `research/model_hub/publish.py`):
+
+1. Uma seção `<nome>_section(build_id, home)` que devolve `(detalhe, headline)`; o detalhe segue `DetailBase` do
+   contrato (`key`, `name`, `question`, `summary`, `target`, `champion`, `backtest`, `prospective`, `limitations`).
+2. Incluir a seção em `MODEL_ORDER`, em `FILES` e em `sections` de `build_payloads` (a ordem define a numeração
+   "01, 02, …" e o título "N models" do site).
+3. Em `HEADLINE_INTERVAL`, a chave do intervalo pareado da manchete (`vsMarket`, `vsNflverse`, `vsTable`…); se a
+   métrica do `headline` não for `logLoss` ou `rmse`, adicioná-la em `METRIC_DISPLAY` (unidade e casas decimais).
+4. O corte do modelo em `prospective.MODEL_CUTOFFS` (a semana `frozenBeforeWeek` sai do calendário sozinha).
+5. Regenerar com `cli.py publish`, rodar `pytest research/model_hub` e conferir o diff (só o modelo novo e o
+   `generatedAt` mudam nos outros arquivos).
+
+Com isso o modelo já aparece na visão geral (cartão, intervalo, história de congelamento) e em `/models/<key>`
+numa página genérica (campeão, prospectiva, backtest, limitações).
+
+Opcional (frontend): painéis específicos. Criar `web-ui/src/features/model-hub/<nome>.tsx` e uma linha em
+`registry.tsx` (`MODEL_REGISTRY`), mais um tipo `<Nome>Detail` em `services/modelHub.ts` se os painéis usarem campos
+próprios. `shortLabel` é o nome curto da linha "Frozen" da visão geral; sem ele vale o nome em minúsculas.

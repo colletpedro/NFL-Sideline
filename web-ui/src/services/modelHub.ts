@@ -6,6 +6,7 @@
 
 export const HUB_CONTRACT = "model-hub";
 export const HUB_SCHEMA_VERSION = 1;
+/** Keys with dedicated typed detail panels. The site accepts any other key present in `index.json` generically. */
 export const MODEL_KEYS = ["wp_pregame", "ratings", "ep", "fg", "fourth", "wp_ingame"] as const;
 export type ModelKey = (typeof MODEL_KEYS)[number];
 
@@ -39,7 +40,24 @@ export interface HubIndex {
   dataThrough: DataThrough;
   buildSha256: string;
   prospective: { cutoffUtc: string; rule: string };
-  models: { key: ModelKey; name: string; question: string; champion: Champion; cutoffUtc?: string; headline: Headline }[];
+  models: HubIndexModel[];
+}
+
+export interface HubIndexModel {
+  key: string;
+  name: string;
+  question: string;
+  champion: Champion;
+  cutoffUtc?: string;
+  headline: Headline;
+  /** Paired interval of the headline (model minus its reference). Optional: older files lack it. */
+  pairedInterval?: Interval | null;
+  /** Metric unit shown next to the interval, e.g. "log loss" or "pts RMSE". */
+  metricUnit?: string;
+  /** Decimal places for the headline and the interval. */
+  digits?: number;
+  /** Week whose first kickoff came after the freeze. */
+  frozenBeforeWeek?: number | null;
 }
 
 export interface Interval {
@@ -131,7 +149,7 @@ export interface RatingsGame extends GameBase {
   actualMargin: number | null;
 }
 
-interface DetailBase {
+export interface DetailBase {
   contract: string;
   schemaVersion: number;
   generatedAt: string;
@@ -363,12 +381,25 @@ export interface WpIngameDetail extends DetailBase {
   prospective: Prospective;
 }
 
+/** What every model file has; enough to render a model the site has no dedicated panels for. */
+export interface GenericDetail extends DetailBase {
+  key: string;
+  prospective: Prospective;
+}
+
 export type ModelDetail = WpDetail | RatingsDetail | EpDetail | FgDetail | FourthDetail | WpIngameDetail;
 
 export class ModelHubError extends Error {}
 
 export function isModelKey(value: string | undefined): value is ModelKey {
   return value !== undefined && (MODEL_KEYS as readonly string[]).includes(value);
+}
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/** Count in words up to twelve, digits beyond. */
+export function countWord(n: number): string {
+  return Number.isInteger(n) && n >= 0 && n < NUMBER_WORDS.length ? NUMBER_WORDS[n] : String(n);
 }
 
 function checkContract<T extends { contract?: unknown; schemaVersion?: unknown }>(data: T, file: string): T {
@@ -387,7 +418,11 @@ export class ModelHubClient {
     return this.load<HubIndex>("index.json");
   }
 
-  getModel(key: ModelKey): Promise<ModelDetail> {
+  /**
+   * Detail file of one model. Typed as the closed union because the specific panels narrow on `key`; for a key
+   * the site does not know, the file is whatever the contract guarantees (`GenericDetail`) and is only read generically.
+   */
+  getModel(key: string): Promise<ModelDetail> {
     return this.load<ModelDetail>(`${key}.json`).then((d) => {
       if (d.key !== key) throw new ModelHubError(`Unexpected model in ${key}.json`);
       return d;

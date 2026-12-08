@@ -11,10 +11,11 @@ import fgJson from "../../../public/data/models/fg.json";
 import fourthJson from "../../../public/data/models/fourth.json";
 import ingameJson from "../../../public/data/models/wp_ingame.json";
 import {
-  fieldSpot, gameDate, intervalVerdict, kickersBeforeWeek, modelSideWon, ModelHubClient, ModelHubError, pct, signed, type FgKickers,
+  fieldSpot, gameDate, type HubIndex, intervalVerdict, kickersBeforeWeek, modelSideWon, ModelHubClient, ModelHubError, pct, signed, type FgKickers,
 } from "../../services/modelHub";
 import KickerComparison from "../../components/KickerComparison";
 import { ModelDetailPage, ModelsOverview } from "./pages";
+import { freezeStory, freezeSummary, modelsTitle } from "./freeze";
 
 const FILES: Record<string, unknown> = {
   "/data/models/index.json": indexJson,
@@ -246,11 +247,11 @@ describe("model detail", () => {
     expect(fieldSpot(30)).toBe("Opp 30");
   });
 
-  it("answers unknown models without fetching", async () => {
+  it("answers models missing from the index without fetching any model file", async () => {
     const fetchImpl = stubFetch();
     await render("/models/nope", new ModelHubClient(fetchImpl as unknown as typeof fetch));
     expect(host.textContent).toContain("No model with that name");
-    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(fetchImpl.mock.calls.map((c) => c[0])).toEqual(["/data/models/index.json"]);
   });
 });
 
@@ -325,5 +326,85 @@ describe("matchup kicker panel", () => {
     expect(host.querySelector(".kickers")).toBeNull();
     await renderPanel({ fg: true }, 13, 2025);
     expect(host.querySelector(".kickers")).toBeNull();
+  });
+});
+
+// A seventh model the site has never heard of: it must still get a card and a generic page.
+const NEW_ENTRY = {
+  key: "xg", name: "Expected goals", question: "How many goals?", champion: epJson.champion,
+  cutoffUtc: "2027-01-08T00:00:00Z", frozenBeforeWeek: 18, metricUnit: "log loss", digits: 3,
+  pairedInterval: epJson.prospective.vsNflverse,
+  headline: { metric: "logLoss", label: "Log loss since the freeze", value: 0.5, reference: { label: "Reference", value: 0.6 },
+    n: 7, unit: "shots", lowerIsBetter: true },
+};
+const NEW_DETAIL = {
+  contract: "model-hub", schemaVersion: 1, generatedAt: indexJson.generatedAt, dataThrough: indexJson.dataThrough,
+  buildSha256: indexJson.buildSha256, key: "xg", name: NEW_ENTRY.name, question: NEW_ENTRY.question, summary: "Counts goals.",
+  target: "goal", champion: epJson.champion, backtest: epJson.backtest, limitations: ["Only a test."],
+  prospective: { cutoffUtc: NEW_ENTRY.cutoffUtc, unit: "shots", n: 7, metrics: {}, references: {}, weekly: [], note: "Seven shots so far.",
+    vsNflverse: epJson.prospective.vsNflverse },
+};
+const SEVEN = { ...indexJson, models: [...indexJson.models, NEW_ENTRY] };
+
+describe("a model the site does not know", () => {
+  it("overview builds cards from the index alone, without fetching any model file for them", async () => {
+    const fetchImpl = stubFetch({ ...FILES, "/data/models/index.json": SEVEN, "/data/models/xg.json": NEW_DETAIL });
+    await render("/models", new ModelHubClient(fetchImpl as unknown as typeof fetch));
+    const urls = fetchImpl.mock.calls.map((c) => c[0]);
+    expect(urls).toContain("/data/models/index.json");
+    for (const k of ["ep", "fg", "fourth", "wp_ingame", "xg"]) expect(urls).not.toContain(`/data/models/${k}.json`);
+    const numbers = [...host.querySelectorAll(".mh-card-n")].map((e) => e.textContent);
+    expect(numbers).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    expect(host.querySelector('a[href="/models/xg"]')?.textContent).toContain("Expected goals");
+    expect(host.querySelector(".mh-title")?.textContent).toBe("Seven models, frozen before kickoff and graded every week since.");
+  });
+
+  it("renders the generic page with what every model has", async () => {
+    const fetchImpl = stubFetch({ ...FILES, "/data/models/index.json": SEVEN, "/data/models/xg.json": NEW_DETAIL });
+    await render("/models/xg", new ModelHubClient(fetchImpl as unknown as typeof fetch));
+    const text = host.textContent ?? "";
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(text).toContain("Model 07 · Expected goals");
+    expect(text).toContain("Only a test.");
+    expect(text).toContain("Seven shots so far.");
+    expect(text).toContain("How the champion was chosen");
+  });
+
+  it("copes with an index that lacks the new optional fields", async () => {
+    const bare = { ...NEW_ENTRY } as Record<string, unknown>;
+    for (const k of ["pairedInterval", "metricUnit", "digits", "frozenBeforeWeek"]) delete bare[k];
+    const index = { ...indexJson, models: [...indexJson.models, bare] };
+    await render("/models", new ModelHubClient(stubFetch({ ...FILES, "/data/models/index.json": index }) as unknown as typeof fetch));
+    expect(host.querySelectorAll(".mh-card")).toHaveLength(7);
+    expect(host.textContent).toContain("No comparable games yet");
+  });
+
+  it("keeps the overview when a model file fails", async () => {
+    const files = { ...FILES };
+    delete files["/data/models/ratings.json"];
+    await render("/models", new ModelHubClient(stubFetch(files) as unknown as typeof fetch));
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(host.querySelectorAll(".mh-card")).toHaveLength(6);
+  });
+});
+
+describe("freeze copy from the index", () => {
+  it("counts the models and tells the freeze story as before", () => {
+    expect(modelsTitle(6)).toBe("Six models, frozen before kickoff and graded every week since.");
+    expect(modelsTitle(13)).toBe("13 models, frozen before kickoff and graded every week since.");
+    expect(freezeStory(indexJson as unknown as HubIndex)).toBe(
+      "On Nov 25 the first three champions were frozen; expected field goal joined later and was frozen before week 13, "
+      + "fourth-down decisions before week 15 and in-game win probability before week 16.");
+    const label = (m: { key: string; name: string }) => ({ fg: "FG", fourth: "4th down" })[m.key as "fg"] ?? m.name.toLowerCase();
+    expect(freezeSummary(indexJson as unknown as HubIndex, label)).toBe(
+      "Nov 25, before week 12 (FG: week 13; 4th down: week 15; in-game win probability: week 16)");
+  });
+
+  it("groups a new model by its week and names it", () => {
+    const index = SEVEN as unknown as HubIndex;
+    expect(freezeStory(index)).toContain("in-game win probability before week 16 and expected goals before week 18.");
+    expect(freezeSummary(index, (m) => m.name.toLowerCase())).toContain("expected goals: week 18)");
+    const same = { ...SEVEN, models: [...SEVEN.models.slice(0, 5), { ...NEW_ENTRY, frozenBeforeWeek: 15 }] } as unknown as HubIndex;
+    expect(freezeStory(same)).toContain("fourth-down decisions and expected goals before week 15");
   });
 });

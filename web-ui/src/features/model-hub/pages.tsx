@@ -1,23 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  isModelKey,
-  MODEL_KEYS,
   modelHub,
   num,
   shortDate,
+  type GenericDetail,
   type HubIndex,
-  type ModelDetail,
+  type HubIndexModel,
   type ModelHubClient,
-  type ModelKey,
 } from "../../services/modelHub";
 import { BacktestTable, ChampionChip, IntervalPlot, Limitations, Section } from "./parts";
-import { EpPanels } from "./ep";
-import { FgPanels } from "./fg";
-import { FourthPanels } from "./fourth";
-import { IngamePanels } from "./ingame";
-import { RatingsPanels } from "./ratings";
-import { spreadIndex, WpBoard, WpPanels } from "./wp";
+import { freezeStory, freezeSummary, modelsTitle } from "./freeze";
+import { GenericProspective } from "./generic";
+import { modelEntry } from "./registry";
+import { spreadIndex, WpBoard } from "./wp";
 import "./models.css";
 
 type Load<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
@@ -63,46 +59,56 @@ function PageState({ state, retry }: { state: "loading" | "error"; retry: () => 
   );
 }
 
-const ORDINAL = ["01", "02", "03", "04", "05", "06"];
-const CI_KEY: Record<ModelKey, "vsMarket" | "vsNflverse" | "vsTable"> = {
-  wp_pregame: "vsMarket", ratings: "vsMarket", ep: "vsNflverse", fg: "vsNflverse", fourth: "vsTable", wp_ingame: "vsNflverse",
-};
-const CI_UNIT: Record<ModelKey, [string, number]> = { wp_pregame: ["log loss", 3], ratings: ["pts RMSE", 2], ep: ["log loss", 3], fg: ["log loss", 3], fourth: ["log loss", 3], wp_ingame: ["log loss", 3] };
+const ordinal = (i: number) => String(i + 1).padStart(2, "0");
 
 function MetaStrip({ index }: { index: HubIndex }) {
+  const label = (m: HubIndexModel) => modelEntry(m.key)?.shortLabel ?? m.name.toLowerCase();
   return (
     <dl className="mh-meta">
       <div><dt>Data through</dt><dd>{index.dataThrough.season} · Week {index.dataThrough.week}</dd></div>
-      <div><dt>Frozen</dt><dd>{shortDate(index.prospective.cutoffUtc)}, before week 12 (FG: week 13; 4th down: week 15; in-game win probability: week 16)</dd></div>
+      <div><dt>Frozen</dt><dd>{freezeSummary(index, label)}</dd></div>
       <div><dt>Published</dt><dd>{shortDate(index.generatedAt)}</dd></div>
       <div><dt>Source</dt><dd>nflverse play-by-play, 2011–{index.dataThrough.season}</dd></div>
     </dl>
   );
 }
 
-export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient }) {
-  const [state, retry] = useLoad(
-    () => Promise.all([client.getIndex(), ...MODEL_KEYS.map((k) => client.getModel(k))])
-      .then(([index, ...details]) => ({ index: index as HubIndex, details: details as ModelDetail[] })),
+/** "This week" board: needs the win-probability and ratings files, and must never take the overview down with it. */
+function NextWeek({ client }: { client: ModelHubClient }) {
+  const [state] = useLoad(
+    () => Promise.all([client.getModel("wp_pregame"), client.getModel("ratings").catch(() => null)])
+      .then(([wp, ratings]) => (wp.key === "wp_pregame" ? { wp, ratings } : null))
+      .catch(() => null),
     [client],
   );
+  if (state.status !== "ready" || !state.data) return null;
+  const { wp, ratings } = state.data;
+  if (!wp.upcoming || wp.upcoming.games.length === 0) return null;
+  return (
+    <Section id="next-week" kicker={`${wp.upcoming.season} · Week ${wp.upcoming.week}`} title="This week: win probability, model next to market"
+      aside={<Link className="mh-aside-link" to="/models/wp_pregame">How the model works →</Link>}>
+      <WpBoard games={wp.upcoming.games} threshold={wp.largeGapThresholdPp} notice={wp.marketNotice}
+        spreads={spreadIndex(ratings)} />
+    </Section>
+  );
+}
+
+export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient }) {
+  const [state, retry] = useLoad(() => client.getIndex(), [client]);
   useDocumentTitle("Model Lab — NFL Sideline");
   if (state.status !== "ready") return <PageState state={state.status} retry={() => { client.clearCache(); retry(); }} />;
-  const { index, details } = state.data;
-  const byKey = Object.fromEntries(details.map((d) => [d.key, d])) as Record<ModelKey, ModelDetail>;
-  const wp = byKey.wp_pregame.key === "wp_pregame" ? byKey.wp_pregame : null;
+  const index = state.data;
+  const hasWp = index.models.some((m) => m.key === "wp_pregame");
 
   return (
     <div className="mh">
       <header className="mh-hero">
         <p className="mh-kicker">Model lab</p>
-        <h1 className="mh-title">Six models, frozen before kickoff and graded every week since.</h1>
+        <h1 className="mh-title">{modelsTitle(index.models.length)}</h1>
         <p className="mh-lede">
           Each model was trained on nflverse data from 2011, tested walk-forward on every week (every season, for field goals and fourth downs) from 2018 on, and chosen by
-          a rule written down before the test. On {shortDate(index.prospective.cutoffUtc)} the first three champions were
-          frozen; expected field goal joined later and was frozen before week 13, fourth-down decisions before week 15 and in-game win
-          probability before week 16.
-          Every game played after a model's freeze is one it had never seen.
+          a rule written down before the test. {freezeStory(index)}
+          {" "}Every game played after a model's freeze is one it had never seen.
         </p>
         <MetaStrip index={index} />
       </header>
@@ -110,12 +116,11 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
       <ol className="mh-cards">
         {index.models.map((m, i) => {
           const h = m.headline;
-          const ci = byKey[m.key]?.prospective[CI_KEY[m.key]] ?? null;
-          const [unit, digits] = CI_UNIT[m.key];
+          const digits = m.digits ?? 3;
           return (
             <li key={m.key} className="mh-card">
               <Link to={`/models/${m.key}`} className="mh-card-link">
-                <p className="mh-card-n">{ORDINAL[i]}</p>
+                <p className="mh-card-n">{ordinal(i)}</p>
                 <h2 className="mh-card-name">{m.name}</h2>
                 <p className="mh-card-q">{m.question}</p>
                 <div className="mh-card-score">
@@ -124,7 +129,7 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
                   <p className="mh-stat ref"><span className="mh-stat-num">{num(h.reference.value, digits)}</span>
                     <span className="mh-stat-label">{h.reference.label}</span></p>
                 </div>
-                <IntervalPlot ci={ci} label={h.reference.label.toLowerCase()} unit={unit} digits={digits} />
+                <IntervalPlot ci={m.pairedInterval ?? null} label={h.reference.label.toLowerCase()} unit={m.metricUnit ?? ""} digits={digits} />
                 <p className="mh-card-foot">
                   <span>{h.n.toLocaleString("en-US")} {h.unit} since {m.cutoffUtc ? shortDate(m.cutoffUtc) : "the freeze"}</span>
                   <span className="mh-card-go">Open model →</span>
@@ -135,13 +140,7 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
         })}
       </ol>
 
-      {wp && wp.upcoming && wp.upcoming.games.length > 0 && (
-        <Section id="next-week" kicker={`${wp.upcoming.season} · Week ${wp.upcoming.week}`} title="This week: win probability, model next to market"
-          aside={<Link className="mh-aside-link" to="/models/wp_pregame">How the model works →</Link>}>
-          <WpBoard games={wp.upcoming.games} threshold={wp.largeGapThresholdPp} notice={wp.marketNotice}
-            spreads={spreadIndex(byKey.ratings)} />
-        </Section>
-      )}
+      {hasWp && <NextWeek client={client} />}
 
       <Section id="method" kicker="Method" title="How the grading works">
         <ol className="mh-steps">
@@ -170,11 +169,19 @@ export function ModelsOverview({ client = modelHub }: { client?: ModelHubClient 
 
 export function ModelDetailPage({ client = modelHub }: { client?: ModelHubClient }) {
   const { key } = useParams();
-  const valid = isModelKey(key);
-  const [state, retry] = useLoad<ModelDetail | null>(() => (valid ? client.getModel(key) : Promise.resolve(null)), [client, key]);
-  const current = state.status === "ready" && state.data && state.data.key === key ? state.data : null;
-  useDocumentTitle(current ? `${current.name} — Model Lab — NFL Sideline` : null);
-  if (!valid || (state.status === "ready" && state.data === null)) {
+  // The index decides which keys exist; a model file is only requested for a key the index lists.
+  const [state, retry] = useLoad<{ d: GenericDetail; entry: HubIndexModel; position: number } | null>(
+    async () => {
+      const index = await client.getIndex();
+      const position = index.models.findIndex((m) => m.key === key);
+      if (position < 0) return null;
+      return { d: await client.getModel(key as string), entry: index.models[position], position };
+    },
+    [client, key],
+  );
+  const current = state.status === "ready" && state.data && state.data.d.key === key ? state.data : null;
+  useDocumentTitle(current ? `${current.d.name} — Model Lab — NFL Sideline` : null);
+  if (state.status === "ready" && state.data === null) {
     return (
       <div className="page-state" role="alert">
         No model with that name. <Link className="page-state-retry" to="/models">All models</Link>
@@ -183,8 +190,9 @@ export function ModelDetailPage({ client = modelHub }: { client?: ModelHubClient
   }
   if (state.status === "error") return <PageState state="error" retry={() => { client.clearCache(); retry(); }} />;
   if (!current) return <PageState state="loading" retry={retry} />;
-  const d = current;
-  const n = ORDINAL[MODEL_KEYS.indexOf(d.key)];
+  const { d, entry } = current;
+  const n = ordinal(current.position);
+  const registered = modelEntry(d.key);
   const sel = d.backtest.rows.find((r) => r.selected);
 
   return (
@@ -201,12 +209,7 @@ export function ModelDetailPage({ client = modelHub }: { client?: ModelHubClient
         <ChampionChip champion={d.champion} />
       </header>
 
-      {d.key === "wp_pregame" && <WpPanels d={d} client={client} />}
-      {d.key === "ratings" && <RatingsPanels d={d} />}
-      {d.key === "ep" && <EpPanels d={d} />}
-      {d.key === "fg" && <FgPanels d={d} />}
-      {d.key === "fourth" && <FourthPanels d={d} />}
-      {d.key === "wp_ingame" && <IngamePanels d={d} />}
+      {registered ? <registered.Panels d={d} client={client} /> : <GenericProspective d={d} entry={entry} />}
 
       <Section id="backtest" kicker={`Backtest ${d.backtest.testSeasons[0]}–${d.backtest.testSeasons[1]} · ${d.backtest.splits} splits`}
         title="How the champion was chosen">
