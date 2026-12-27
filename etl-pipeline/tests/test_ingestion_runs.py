@@ -560,7 +560,8 @@ def test_error_sanitization_keeps_source_keys_and_counters() -> None:
         (f"{HTTPS}a.test:443/{HTTPS}u:{SECRET}@h/x", f"{HTTPS}a.test:443/{HTTPS}{{}}@h/x"),
         # Quando a primeira URL também tem credencial.
         (f"{PG}u:{SECRET}@h/x?next={HTTPS}v:{SECRET}@h2", f"{PG}{{}}@h/x?next={HTTPS}{{}}@h2"),
-        (f"{HTTPS}{SECRET}@h/x?next={HTTPS}u:{SECRET}@h2/y", f"{HTTPS}{{}}@h/x?next={HTTPS}{{}}@h2/y"),
+        # O primeiro host some: não dá para saber se ele era parte do token.
+        (f"{HTTPS}{SECRET}@h/x?next={HTTPS}u:{SECRET}@h2/y", f"{HTTPS}{{}}@h2/y"),
     ],
 )
 def test_error_sanitization_redacts_every_url_glued_together(text: str, expected: str) -> None:
@@ -570,9 +571,34 @@ def test_error_sanitization_redacts_every_url_glued_together(text: str, expected
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        (f"{{'secret': '{SECRET}'}}\"token: {SECRET} x", f"{{'secret': {MASK}token: {MASK} x"),
-        (f"{HTTPS}u:{SECRET}@h)(api_key=a@{SECRET} x", f"{HTTPS}***:***@h)(api_key={MASK} x"),
+        (f"{{'secret': '{SECRET}'}}\"token: {SECRET} x", f"{{'secret': {MASK} x"),
+        (f"{HTTPS}u:{SECRET}@h)(api_key=a@{SECRET} x", f"{HTTPS}***:*** x"),
     ],
 )
 def test_error_sanitization_redacts_glued_secret_fields(text: str, expected: str) -> None:
     assert sanitize(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "secret"),
+    [
+        ("login with password=Password2024: authentication failed", "2024"),
+        ("SUPABASE_DB_PASSWORD=SuperSecret2024: connection refused", "Secret2024"),
+        ("token=secret_Ab12Cd34Ef56: 401 Unauthorized", "Ab12Cd34Ef56"),
+        (f"{HTTPS}h.test/x?token=secret_Zebra99: 404 Client Error", "Zebra99"),
+        ("AWS_SECRET_ACCESS_KEY=abcd/1234jwtQWERTYUIOP= region=us", "QWERTYUIOP"),
+        (f"{PG}u:My@SecretZebra99:x@h/db", "Zebra99"),
+        ("password=pwd=Zebra99; x", "Zebra99"),
+        # O nome do segundo campo some junto com a senha da URL; o valor dele também precisa sumir.
+        (f"{PG}u:a@jwt_b=@h/db\"token: Zebra99 x", "Zebra99"),
+        (f"{PG}u:a@secret:b:@h/db\"PGPASSWORD=c|{HTTPS}Zebra99/d@h/x fim", "Zebra99"),
+        (f"{HTTPS}a@/Zebra99@h.test/x", "Zebra99"),
+        # URL colada depois de uma query: a senha pode ter "/", "?" ou "#".
+        (f"{HTTPS}h.test/x?token=a&b=1|{HTTPS}Zebra99/c@h.test/x failed", "Zebra99"),
+        (f"{HTTPS}h.test/x?token=a&b=1{HTTPS}c#Zebra99@h.test/x failed", "Zebra99"),
+    ],
+)
+def test_error_sanitization_never_splits_value_that_contains_a_field_name(
+    text: str, secret: str
+) -> None:
+    assert secret not in sanitize(text)
