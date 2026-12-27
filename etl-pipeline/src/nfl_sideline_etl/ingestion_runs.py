@@ -152,7 +152,8 @@ def _extend(message: str, start: int, end: int) -> int:
     value_start = -1
     while True:
         while (field := _FIELD.search(message, start, end + 64)) and field.start() < end:
-            start = value_start = _FIELD.match(message, field.start()).end()
+            # O limite da busca pode cair no meio do separador; aí vale o que ela achou.
+            start = value_start = (_FIELD.match(message, field.start()) or field).end()
         value = _FIELD_VALUE.match(message, value_start) if value_start >= 0 else None
         if not value or value.end() <= end:
             return end
@@ -213,12 +214,20 @@ def _replace(message: str, pattern: re.Pattern[str], mask: _Mask) -> str:
     return "".join(parts) + message[position:]
 
 
-def sanitize_error_message(stage: str, exc: BaseException) -> str:
-    """Produz mensagem de auditoria sem quebras, credenciais ou payloads extensos."""
-    message = " ".join(str(exc).splitlines()).strip()
+def _mask_secrets(message: str) -> str:
     message = _replace(message, _URL, _mask_url)
     for secret in _SECRETS:
         message = _replace(message, secret, _mask_field)
+    return message
+
+
+def sanitize_error_message(stage: str, exc: BaseException) -> str:
+    """Produz mensagem de auditoria sem quebras, credenciais ou payloads extensos."""
+    try:
+        message = _mask_secrets(" ".join(str(exc).splitlines()).strip())
+    except Exception:
+        # Um erro na limpeza não pode impedir o registro da falha nem expor a mensagem original.
+        message = "[REDACTED]"
     sanitized = f"stage={stage} exception={type(exc).__name__}:"
     if message:
         sanitized += f" {message}"

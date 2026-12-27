@@ -589,6 +589,8 @@ def test_error_sanitization_redacts_glued_secret_fields(text: str, expected: str
         ("AWS_SECRET_ACCESS_KEY=abcd/1234jwtQWERTYUIOP= region=us", "QWERTYUIOP"),
         (f"{PG}u:My@SecretZebra99:x@h/db", "Zebra99"),
         ("password=pwd=Zebra99; x", "Zebra99"),
+        # O limite da busca cai no meio do separador do campo.
+        ("password=Hunter2token" + " " * 60 + "= host=x", "Hunter2"),
         # O nome do segundo campo some junto com a senha da URL; o valor dele também precisa sumir.
         (f"{PG}u:a@jwt_b=@h/db\"token: Zebra99 x", "Zebra99"),
         (f"{PG}u:a@secret:b:@h/db\"PGPASSWORD=c|{HTTPS}Zebra99/d@h/x fim", "Zebra99"),
@@ -602,3 +604,18 @@ def test_error_sanitization_never_splits_value_that_contains_a_field_name(
     text: str, secret: str
 ) -> None:
     assert secret not in sanitize(text)
+
+
+def test_error_sanitization_hides_whole_message_when_masking_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken(message: str) -> str:
+        raise AttributeError(message)
+
+    monkeypatch.setattr(ingestion_runs, "_mask_secrets", broken)
+
+    sanitized = ingestion_runs.sanitize_error_message(
+        "pbp", RuntimeError(f"falha original password={SECRET}")
+    )
+
+    assert sanitized == "stage=pbp exception=RuntimeError: [REDACTED]"
