@@ -497,7 +497,9 @@ def legacy_sanitize(text: str) -> str:
     "template",
     [PG + "app:{}@db.interno/nfl fim", PG + "app:{}@localhost:5432/nfl", HTTPS + "ana:{}@git.interno/repo",
      "url='" + PG + "app:{}@db.interno/nfl' fim", "password={} fim", "token: {} fim",
-     "'secret={}' fim", "password='{}' fim", 'api_key="{}", host=x', "SUPABASE_DB_URL={} fim"],
+     "'secret={}' fim", "password='{}' fim", 'api_key="{}", host=x', "SUPABASE_DB_URL={} fim",
+     '["' + HTTPS + 'a.test/x","' + HTTPS + 'u:{}@b.test/y"]',
+     HTTPS + "u:zz@a.test/x?next=" + PG + "app:{}@db.interno/nfl"],
 )
 def test_error_sanitization_never_reveals_what_legacy_version_hid(template: str) -> None:
     generator = random.Random(template)
@@ -545,3 +547,32 @@ def test_error_sanitization_redacts_known_formats(text: str, expected: str) -> N
 def test_error_sanitization_keeps_source_keys_and_counters() -> None:
     text = "source_key=nflverse stat_key: epa home_key=KC api_keys_missing=2 token_count=4"
     assert sanitize(text) == text
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (f'["{HTTPS}a.test/x","{HTTPS}u:{SECRET}@b.test/y"]', f'["{HTTPS}a.test/x","{HTTPS}{{}}@b.test/y"]'),
+        (f"{HTTPS}a.test/login?next={HTTPS}u:{SECRET}@h.test/x", f"{HTTPS}a.test/login?next={HTTPS}{{}}@h.test/x"),
+        (f"dict(a='{HTTPS}a.test/x',b='{HTTPS}u:{SECRET}@h/db')", f"dict(a='{HTTPS}a.test/x',b='{HTTPS}{{}}@h/db')"),
+        (f"{HTTPS}a.test/x\\n{PG}u:{SECRET}@h/db", f"{HTTPS}a.test/x\\n{PG}{{}}@h/db"),
+        (f"{HTTPS}proxy.test/{HTTPS}u:{SECRET}@h.test/x", f"{HTTPS}proxy.test/{HTTPS}{{}}@h.test/x"),
+        (f"{HTTPS}a.test:443/{HTTPS}u:{SECRET}@h/x", f"{HTTPS}a.test:443/{HTTPS}{{}}@h/x"),
+        # Quando a primeira URL também tem credencial.
+        (f"{PG}u:{SECRET}@h/x?next={HTTPS}v:{SECRET}@h2", f"{PG}{{}}@h/x?next={HTTPS}{{}}@h2"),
+        (f"{HTTPS}{SECRET}@h/x?next={HTTPS}u:{SECRET}@h2/y", f"{HTTPS}{{}}@h/x?next={HTTPS}{{}}@h2/y"),
+    ],
+)
+def test_error_sanitization_redacts_every_url_glued_together(text: str, expected: str) -> None:
+    assert sanitize(text) == expected.replace("{}", "***:***")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (f"{{'secret': '{SECRET}'}}\"token: {SECRET} x", f"{{'secret': {MASK}token: {MASK} x"),
+        (f"{HTTPS}u:{SECRET}@h)(api_key=a@{SECRET} x", f"{HTTPS}***:***@h)(api_key={MASK} x"),
+    ],
+)
+def test_error_sanitization_redacts_glued_secret_fields(text: str, expected: str) -> None:
+    assert sanitize(text) == expected
